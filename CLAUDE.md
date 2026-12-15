@@ -1,0 +1,64 @@
+# NFC Lichnov web
+
+New public website of NFC Lichnov, z.s., a Czech amateur football club. It is a Next.js frontend
+on top of Daniel's existing Supabase project `honbljogigtdhidsglgg`. Supabase stays the backend:
+tables, RLS, Edge Functions, auth and storage. FAČR data (fixtures, results, standings, players,
+match events) is synced daily by a Supabase Edge Function; the frontend only reads it. Nothing in
+Supabase changes from this repo unless a task says so explicitly.
+
+## Stack
+
+- Next.js 16.5 (App Router, Turbopack), React 19, TypeScript strict, `src/` dir, pnpm.
+- This Next.js version differs from older docs and training data. Before using an API you are not
+  sure about, read the bundled docs in `node_modules/next/dist/docs/`.
+- `cacheComponents` is off: pages use route segment config such as `export const revalidate`.
+- Tailwind CSS v4 via `@tailwindcss/postcss`. Tokens, type scale and utilities live in
+  `src/app/globals.css`. Tailwind's default colours, shadows and radii are cleared on purpose.
+- Figtree variable, self-hosted in `src/app/fonts/` (OFL), loaded with `next/font/local`.
+- Supabase: `@/lib/supabase/server` (server, publishable key, no cookies, public reads) and
+  `@/lib/supabase/browser` (client components). Types in `src/lib/supabase/types.ts` are
+  hand-written; regenerate with `supabase gen types typescript --project-id honbljogigtdhidsglgg`
+  once the CLI is available.
+- Env names are documented in `.env.example`; local values live in `.env.local` (never committed).
+- `supabase/` mirrors Daniel's migrations and Edge Functions (Deno). It is excluded from
+  TypeScript and ESLint here.
+
+Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`.
+CI runs install, lint, typecheck and build on every PR into `next`.
+
+## Git workflow
+
+- `main`: Daniel's live site, untouched until launch.
+- `next`: integration branch of the new site. Never commit to it directly; changes land only via
+  PR, squash merge.
+- Every change on its own short-lived branch from `next`: `feat/<scope>-<short>`, `fix/...`,
+  `chore/...`, `docs/...`. One focus per branch.
+- Conventional Commits. No Co-Authored-By trailer, never mention Claude or AI in commits or PRs,
+  never add collaborators.
+- After a PR is squash-merged: delete the branch locally and on origin.
+- Milestones get annotated tags on `next`: v0.1.0, v0.2.0, ... Launch = merge `next` into
+  `main`, tag v1.0.0.
+- Before any push: `gh auth switch -u spacekf` and verify with `gh auth status`.
+- Reports in chat only (commit hash, PR link, 1 to 3 sentences, anything to watch). No report
+  files in the repo. No screenshots saved to disk.
+
+## Design
+
+DESIGN.md is mandatory for all UI. Read it before any UI change and follow it exactly: tokens,
+type scale, components, photography, language and the forbidden list.
+
+## Data rules
+
+- A played match is `state = 3`, scheduled is `state = 2`; never infer it from `final_score`
+  (future matches carry 0:0). Use `MATCH_STATE` from `src/lib/matches.ts`.
+- Youth team FAČR ids live in `team_seasons`, not `teams`.
+- Never select `players.birth_date` or any `source_payload` in frontend code. ESLint rejects
+  string literals that name them.
+- `matches.playing_at` holds the Prague kickoff wall clock labelled as UTC (`15:00+00` means
+  15:00 in Lichnov). Never format or compare it directly: use `src/lib/kickoff.ts`
+  (`formatKickoff`, `kickoffInstant`, `toPlayingAt`).
+
+## Copy
+
+- Czech UI copy with correct diacritics, Czech quotes „ ".
+- No em dashes anywhere: UI copy, code, comments, docs, commits and PRs.

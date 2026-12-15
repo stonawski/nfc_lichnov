@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">NFC Lichnov, full-color logo</title>
+  <desc id="logo-desc">Circular NFC Lichnov football club emblem with a central football.</desc>
+  <style>
+    .field-fill { fill: #00923F; }
+    .paper-fill { fill: #FFFFFF; }
+    .ink-fill { fill: #1F1A17; }
+    .ink-stroke { stroke: #1F1A17; }
+  </style>
+  <defs>
+    <clipPath id="ball-clip"><circle cx="505.00" cy="497.00" r="291.00"/></clipPath>
+    <path id="glyph-0041" d="M14 0V345H159L458 1247H243V1592H1231L1605 345H1750V0H853V345H1018L972 520H560L508 345H673V0ZM634 770H906L779 1256Z"/>
+    <path id="glyph-0042" d="M64 0V345H224V1247H64V1592H927Q1247 1592 1410.5 1482.0Q1574 1372 1574 1154Q1574 1039 1517.5 950.0Q1461 861 1354 814Q1469 768 1535.0 675.5Q1601 583 1601 454Q1601 235 1441.0 117.5Q1281 0 983 0ZM866 1257H732V951H866Q1052 951 1052 1104Q1052 1257 866 1257ZM732 335H887Q1079 335 1079 504Q1079 673 887 673H732Z"/>
+    <path id="glyph-0043" d="M957 -29Q686 -29 487.5 75.0Q289 179 181.0 372.0Q73 565 73 831Q73 1022 129.5 1169.0Q186 1316 285.5 1417.0Q385 1518 514.0 1569.5Q643 1621 788 1621Q940 1621 1051.0 1573.0Q1162 1525 1234 1433L1285 1592H1560V930H1195Q1187 1122 1119.5 1195.0Q1052 1268 943 1268Q863 1268 793.5 1223.0Q724 1178 681.5 1085.0Q639 992 639 847Q639 633 750.5 519.5Q862 406 1064 406Q1183 406 1297.0 446.0Q1411 486 1509 569L1536 557V135Q1420 50 1262.5 10.5Q1105 -29 957 -29Z"/>
+    <path id="glyph-0044" d="M54 0V345H214V1247H54V1592H780Q1223 1592 1454.0 1388.5Q1685 1185 1685 794Q1685 404 1455.0 202.0Q1225 0 779 0ZM734 335H789Q965 335 1041.0 441.5Q1117 548 1117 797Q1117 1045 1041.0 1151.0Q965 1257 789 1257H734Z"/>
+    <path id="glyph-0046" d="M64 0V345H224V1247H64V1592H1460V930H1130L1095 1252H732V982H992V642H732V345H1022V0Z"/>
+    <path id="glyph-0048" d="M64 0V345H224V1247H64V1592H867V1247H732V967H1152V1247H1017V1592H1820V1247H1660V345H1820V0H1017V345H1152V639H732V345H867V0Z"/>
+    <path id="glyph-0049" d="M54 0V345H224V1247H54V1592H914V1247H744V345H914V0Z"/>
+    <path id="glyph-004C" d="M64 0V345H224V1247H64V1592H964V1247H744V340H1070L1110 713H1440V0Z"/>
+    <path id="glyph-004E" d="M1097 -1 550 910V345H710V0H64V345H224V1247H64V1592H779L1328 681V1247H1168V1592H1814V1247H1654V0Z"/>
+    <path id="glyph-004F" d="M873 -29Q626 -29 446.5 70.5Q267 170 170.0 355.0Q73 540 73 794Q73 1050 170.0 1235.5Q267 1421 446.5 1521.0Q626 1621 873 1621Q1121 1621 1300.0 1521.0Q1479 1421 1576.0 1235.5Q1673 1050 1673 794Q1673 540 1576.0 355.0Q1479 170 1300.0 70.5Q1121 -29 873 -29ZM873 316Q985 316 1045.0 438.0Q1105 560 1105 797Q1105 1034 1045.0 1156.0Q985 1278 873 1278Q761 1278 701.0 1156.0Q641 1034 641 797Q641 560 701.0 438.0Q761 316 873 316Z"/>
+    <path id="glyph-0052" d="M64 0V345H224V1247H64V1592H983Q1281 1592 1441.0 1480.5Q1601 1369 1601 1154Q1601 1015 1532.0 923.0Q1463 831 1345 792Q1439 761 1484.5 695.0Q1530 629 1532 534L1534 451Q1536 398 1557.5 371.5Q1579 345 1631 345H1737V0H1389Q1198 0 1106.5 88.5Q1015 177 1013 348L1011 481Q1008 641 863 641H732V345H867V0ZM887 1257H732V919H887Q1079 919 1079 1088Q1079 1257 887 1257Z"/>
+    <path id="glyph-0054" d="M305 0V345H595V1267H416L376 930H46V1592H1664V930H1334L1294 1267H1115V345H1405V0Z"/>
+    <path id="glyph-0055" d="M916 -29Q579 -29 393.5 141.0Q208 311 208 685V1247H48V1592H893V1247H728V684Q728 368 990 368Q1115 368 1176.5 450.0Q1238 532 1238 684V1247H1073V1592H1732V1247H1572V645Q1572 -29 916 -29Z"/>
+    <path id="glyph-0056" d="M553 0 159 1247H14V1592H913V1247H748L1003 354L1258 1247H1093V1592H1758V1247H1613L1220 0Z"/>
+  </defs>
+  <g id="bg"><!-- Transparent canvas --></g>
+  <g id="shield"><!-- No shield is present in the source artwork --></g>
+  <g id="ring">
+    <circle class="field-fill" cx="500.00" cy="500.00" r="490.00"/>
+  </g>
+  <g id="symbol">
+    <!-- Manually reconstructed football geometry -->
+    <g clip-path="url(#ball-clip)">
+      <circle class="paper-fill" cx="505.00" cy="497.00" r="291.00"/>
+
+      <!-- Dark panels -->
+      <path class="ink-fill" d="M433.00 214.00 C386.00 223.00 347.00 245.00 311.00 279.00 L310.00 330.00 420.00 314.00 503.00 246.00Z"/>
+      <path class="ink-fill" d="M594.00 260.00 657.00 255.00 C700.00 271.00 730.00 300.00 744.00 328.00 L744.00 359.00 643.00 359.00Z"/>
+      <path class="ink-fill" d="M460.00 396.00 590.00 413.00 610.00 540.00 495.00 598.00 403.00 512.00Z"/>
+      <path class="ink-fill" d="M259.00 441.00 311.00 530.00 285.00 633.00 C247.00 616.00 220.00 578.00 208.00 533.00 L208.00 493.00Z"/>
+      <path class="ink-fill" d="M768.00 510.00 797.00 568.00 C790.00 622.00 758.00 668.00 712.00 689.00 L677.00 690.00 696.00 581.00Z"/>
+      <path class="ink-fill" d="M375.00 722.00 476.00 692.00 579.00 743.00 550.00 773.00 C494.00 790.00 436.00 782.00 390.00 763.00Z"/>
+
+      <!-- Panel seams -->
+      <g class="ink-stroke" fill="none" stroke-width="6.00" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M433.00 214.00 503.00 246.00 594.00 260.00 657.00 255.00"/>
+        <path d="M311.00 279.00 310.00 330.00 259.00 441.00"/>
+        <path d="M310.00 330.00 420.00 314.00 503.00 246.00"/>
+        <path d="M420.00 314.00 460.00 396.00 590.00 413.00 643.00 359.00 594.00 260.00"/>
+        <path d="M259.00 441.00 311.00 530.00 403.00 512.00 460.00 396.00"/>
+        <path d="M643.00 359.00 738.00 380.00 768.00 510.00 696.00 581.00 610.00 540.00 590.00 413.00"/>
+        <path d="M403.00 512.00 495.00 598.00 610.00 540.00"/>
+        <path d="M311.00 530.00 285.00 633.00 375.00 722.00 476.00 692.00 495.00 598.00"/>
+        <path d="M696.00 581.00 677.00 690.00 579.00 743.00 476.00 692.00"/>
+        <path d="M375.00 722.00 390.00 763.00"/>
+        <path d="M579.00 743.00 550.00 773.00"/>
+      </g>
+    </g>
+    <circle class="ink-stroke" cx="505.00" cy="497.00" r="291.00" fill="none" stroke-width="7.00"/>
+  </g>
+  <g id="text-top" class="paper-fill">
+    <use href="#glyph-004E" xlink:href="#glyph-004E" transform="translate(160.69 382.48) rotate(296.62) scale(0.05 -0.06)"/>
+    <use href="#glyph-0046" xlink:href="#glyph-0046" transform="translate(206.20 295.51) rotate(310.83) scale(0.05 -0.06)"/>
+    <use href="#glyph-0043" xlink:href="#glyph-0043" transform="translate(257.97 235.68) rotate(324.14) scale(0.05 -0.06)"/>
+    <use href="#glyph-004C" xlink:href="#glyph-004C" transform="translate(351.46 174.34) rotate(341.44) scale(0.05 -0.06)"/>
+    <use href="#glyph-0049" xlink:href="#glyph-0049" transform="translate(426.18 150.90) rotate(351.95) scale(0.05 -0.06)"/>
+    <use href="#glyph-0043" xlink:href="#glyph-0043" transform="translate(478.23 142.27) rotate(363.13) scale(0.05 -0.06)"/>
+    <use href="#glyph-0048" xlink:href="#glyph-0048" transform="translate(565.25 146.88) rotate(378.01) scale(0.05 -0.06)"/>
+    <use href="#glyph-004E" xlink:href="#glyph-004E" transform="translate(658.95 178.01) rotate(393.79) scale(0.05 -0.06)"/>
+    <use href="#glyph-004F" xlink:href="#glyph-004F" transform="translate(740.09 233.55) rotate(409.01) scale(0.05 -0.06)"/>
+    <use href="#glyph-0056" xlink:href="#glyph-0056" transform="translate(799.90 303.13) rotate(423.81) scale(0.05 -0.06)"/>
+  </g>
+  <g id="text-bottom" class="paper-fill">
+    <use href="#glyph-004E" xlink:href="#glyph-004E" transform="translate(104.86 676.18) rotate(60.99) scale(0.04 -0.06)"/>
+    <use href="#glyph-004F" xlink:href="#glyph-004F" transform="translate(142.14 742.72) rotate(51.22) scale(0.04 -0.06)"/>
+    <use href="#glyph-0052" xlink:href="#glyph-0052" transform="translate(186.67 798.01) rotate(41.79) scale(0.04 -0.06)"/>
+    <use href="#glyph-0044" xlink:href="#glyph-0044" transform="translate(239.84 845.42) rotate(32.32) scale(0.04 -0.06)"/>
+    <use href="#glyph-0046" xlink:href="#glyph-0046" transform="translate(316.48 891.12) rotate(21.17) scale(0.04 -0.06)"/>
+    <use href="#glyph-004F" xlink:href="#glyph-004F" transform="translate(373.21 913.41) rotate(12.42) scale(0.04 -0.06)"/>
+    <use href="#glyph-0054" xlink:href="#glyph-0054" transform="translate(442.56 928.52) rotate(3.10) scale(0.04 -0.06)"/>
+    <use href="#glyph-0042" xlink:href="#glyph-0042" transform="translate(512.00 932.13) rotate(-6.02) scale(0.04 -0.06)"/>
+    <use href="#glyph-0041" xlink:href="#glyph-0041" transform="translate(579.63 925.06) rotate(-15.31) scale(0.04 -0.06)"/>
+    <use href="#glyph-004C" xlink:href="#glyph-004C" transform="translate(648.87 905.56) rotate(-24.10) scale(0.04 -0.06)"/>
+    <use href="#glyph-0043" xlink:href="#glyph-0043" transform="translate(719.78 872.22) rotate(-34.94) scale(0.04 -0.06)"/>
+    <use href="#glyph-004C" xlink:href="#glyph-004C" transform="translate(774.66 833.48) rotate(-43.42) scale(0.04 -0.06)"/>
+    <use href="#glyph-0055" xlink:href="#glyph-0055" transform="translate(818.89 792.12) rotate(-52.23) scale(0.04 -0.06)"/>
+    <use href="#glyph-0042" xlink:href="#glyph-0042" transform="translate(862.98 734.78) rotate(-61.54) scale(0.04 -0.06)"/>
+  </g>
+</svg>
