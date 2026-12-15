@@ -1,19 +1,9 @@
 import { Container } from '@/components/container'
 import { ClubMark } from '@/components/matches/club-mark'
-import { RESULT_LABEL, STATUS_LABEL, venueLabel } from '@/components/matches/match-row'
+import { RESULT_LABEL, SCORE_COLOR, STATUS_LABEL, venueLabel } from '@/components/matches/match-row'
 import { cx } from '@/lib/cx'
 import { formatDateTime, formatTime } from '@/lib/kickoff'
-import { type MatchClub, type MatchResult, type MatchView, roundLabel } from '@/lib/match-view'
-
-/**
- * DESIGN.md score colours on forest: club green for a win (44px only), paper for a draw,
- * paper at 70 % for a loss.
- */
-const SCORE_COLOR: Record<MatchResult, string> = {
-  win: 'text-club-green',
-  draw: 'text-paper',
-  loss: 'text-paper/70',
-}
+import { type MatchClub, type MatchView, roundLabel } from '@/lib/match-view'
 
 function Club({ club }: { club: MatchClub }) {
   return (
