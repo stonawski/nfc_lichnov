@@ -1,47 +1,53 @@
 name: CI
 
+# Next.js frontend on the `next` integration branch. `main` keeps its own copy of this file
+# for the live Vite site until launch.
 on:
   pull_request:
-  push:
     branches:
-      - main
+      - next
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    name: TypeScript + Vite build
+  verify:
+    name: Lint, typecheck, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Hermetic build: placeholders instead of the real project. Data fetches fail fast at
+      # build time and the pages render their fallback; real values come from the host's env.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+      NEXT_PUBLIC_SITE_URL: https://example.invalid
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
+          node-version: lts/*
+          cache: pnpm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install
+        run: pnpm install --frozen-lockfile
 
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=moderate
+      - name: Lint
+        run: pnpm lint
 
-      - name: Regression tests
-        run: npm test
+      - name: Typecheck
+        run: pnpm typecheck
 
       - name: Build
-        run: npm run build
-        env:
-          VITE_SITE_URL: https://example.invalid
-
-      - name: Verify generated SEO files
-        run: |
-          test -f dist/robots.txt
-          test -f dist/sitemap.xml
-          grep -q "https://example.invalid/" dist/sitemap.xml
-          grep -q "Disallow: /admin" dist/robots.txt
+        run: pnpm build

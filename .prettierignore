@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+
+# Kept verbatim: designer's spec, Daniel's backend and docs.
+DESIGN.md
+docs
+supabase
+public
+src/app/fonts

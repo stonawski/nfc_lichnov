@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from DESIGN.md section 2 (Tokeny), names and values verbatim.
+ * Tailwind's default palette, shadows and radii are cleared so only brand tokens exist
+ * (DESIGN.md: no shadows, no radius over 2 px). `static` emits every token as a CSS variable.
+ */
+/* prettier-ignore */
+@theme static {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --radius-*: initial;
+
+  --color-club-green: #00923F;  /* akcenty, štítky, pruhy, podtržení */
+  --color-green-deep: #006B2E;  /* plná tlačítka, „doma/venku" na papíru */
+  --color-forest:     #0F3B2A;  /* header, patička, karty zápasů, panely */
+  --color-forest-2:   #0B2E1F;  /* vnitřní plochy v lesní, číslice odpočtu */
+  --color-paper:      #FAF8F3;  /* pozadí stránek */
+  --color-paper-2:    #F2EEE4;  /* střídavé sekce */
+  --color-ink:        #1F1A17;  /* text, přechody na fotkách */
+  --color-white:      #FFFFFF;  /* jen text na zelených plochách */
+  --color-line:       rgb(31 26 23 / 0.15);
+  --color-error:      #B3261E;  /* chyby formulářů, zrušené zápasy */
+
+  --team-muzi: #00923F; --team-dorost: #1F6FB2; --team-starsi-zaci: #C0392B;
+  --team-starsi-pripravka: #E67E22; --team-mladsi-pripravka: #8E44AD; --team-predpripravka: #16A085;
+}
+
+/*
+ * Team colours as utilities (bg-team-muzi, border-team-dorost, ...).
+ * DESIGN.md: decorative only (chip stripe, card dot, calendar). Never a surface, never text.
+ */
+@theme inline {
+  --color-team-muzi: var(--team-muzi);
+  --color-team-dorost: var(--team-dorost);
+  --color-team-starsi-zaci: var(--team-starsi-zaci);
+  --color-team-starsi-pripravka: var(--team-starsi-pripravka);
+  --color-team-mladsi-pripravka: var(--team-mladsi-pripravka);
+  --color-team-predpripravka: var(--team-predpripravka);
+
+  /* Figtree variable, self-hosted via next/font/local in src/app/layout.tsx. */
+  --font-sans: var(--font-figtree);
+}
+
+/* Type scale from DESIGN.md section 3 (Typografie). Times and scores always use tabular-nums. */
+@utility text-display-xl {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+@utility text-display-lg {
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+@utility text-display-md {
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+/* Skóre: 28 až 44 px podle komponenty (výsledek 44 px, odpočet 40 px desktop / 28 px mobil). */
+@utility text-score {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Eyebrow / štítek: tracking +0.06 až +0.10em; štítek (chip) +0.06em. */
+@utility text-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+@utility text-body-lg {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+/* Body: 400 or 500 (font-medium). */
+@utility text-body {
+  font-size: 18px;
+  letter-spacing: 0;
+  line-height: 1.55;
+
+  @media (width < 768px) {
+    font-size: 17px;
+  }
+}
+
+@utility text-small {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+@utility text-button {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+@layer base {
+  /* Light only: no dark mode. */
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply text-body;
+  }
+
+  /* Italic only in rich-text quotes; the italic face is loaded on demand (not preloaded). */
+  :where(em, i, cite, .italic) {
+    font-family: var(--font-figtree-italic), var(--font-sans);
+  }
+}
