@@ -93,3 +93,46 @@ export function CloseIcon(props: IconProps) {
     </Svg>
   )
 }
+
+/** Match event: goal. Simple ball, inherits the text colour. */
+export function GoalIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth={2} />
+      <path fill="currentColor" d="m12 7.5 4.3 3.1-1.6 5h-5.4l-1.6-5z" />
+    </Svg>
+  )
+}
+
+/**
+ * Match event: booking. Card colours are universal signals, not brand colours: yellow has no
+ * token, red uses --color-error.
+ */
+export function CardIcon({ color, ...props }: IconProps & { color: 'yellow' | 'red' }) {
+  return (
+    <Svg {...props}>
+      <rect
+        x="6"
+        y="3"
+        width="12"
+        height="18"
+        rx="1.5"
+        fill={color === 'yellow' ? '#F2C200' : 'var(--color-error)'}
+      />
+    </Svg>
+  )
+}
+
+/** Match event: substitution, a player coming on (arrow up) or going off (arrow down). */
+export function SubstitutionIcon({ direction, ...props }: IconProps & { direction: 'on' | 'off' }) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="none"
+        stroke={direction === 'on' ? 'var(--color-club-green)' : 'var(--color-error)'}
+        strokeWidth={2.5}
+        d={direction === 'on' ? 'M12 20V5m-6 6 6-6 6 6' : 'M12 4v15m-6-6 6 6 6-6'}
+      />
+    </Svg>
+  )
+}

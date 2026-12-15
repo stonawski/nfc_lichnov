@@ -23,8 +23,9 @@ Supabase changes from this repo unless a task says so explicitly.
 - `supabase/` mirrors Daniel's migrations and Edge Functions (Deno). It is excluded from
   TypeScript and ESLint here.
 
-Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm format`.
-CI runs install, lint, typecheck and build on every PR into `next`.
+Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (vitest),
+`pnpm format`, `pnpm format:check`.
+CI runs install, lint, typecheck, test and build on every PR into `next`.
 
 ## Git workflow
 
@@ -50,13 +51,28 @@ type scale, components, photography, language and the forbidden list.
 ## Data rules
 
 - A played match is `state = 3`, scheduled is `state = 2`; never infer it from `final_score`
-  (future matches carry 0:0). Use `MATCH_STATE` from `src/lib/matches.ts`.
+  (future matches carry 0:0). Use `MATCH_STATE` from `src/lib/match-view.ts`. Any other state
+  (one `state = 1` row in 2026/2027, meaning not documented) shows as "neuvedeno" and never
+  counts as a result.
+- Match data goes through `src/lib/matches.ts` (server-only queries, cached 300 s) and
+  `src/lib/match-view.ts` (pure mapping to `MatchView`, unit tested). Only played matches show
+  events and lineups: other states can carry draft report data.
+- Přípravky play without results: FAČR stores their played matches as 0:0. Never show a score,
+  result or goals for them (`recordsScores` in `src/config/competitions.ts`).
+- Readable competition names come from `src/config/competitions.ts`, not `competition_name`.
 - Youth team FAČR ids live in `team_seasons`, not `teams`.
 - Never select `players.birth_date` or any `source_payload` in frontend code. ESLint rejects
   string literals that name them.
 - `matches.playing_at` holds the Prague kickoff wall clock labelled as UTC (`15:00+00` means
   15:00 in Lichnov). Never format or compare it directly: use `src/lib/kickoff.ts`
   (`formatKickoff`, `kickoffInstant`, `toPlayingAt`).
+
+## Privacy
+
+- No names of youth players publicly unless consent exists; FAČR data has no consent flag, so
+  youth names stay hidden. Only teams allowlisted in `src/config/teams.ts` (`showsPlayerNames`,
+  today Muži) show names; everyone else is "Hráč". This covers scorers, events and lineups of
+  both sides, and names are stripped in the data layer, not only in the UI.
 
 ## Copy
 

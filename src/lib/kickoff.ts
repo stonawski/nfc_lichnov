@@ -5,6 +5,9 @@
  * Lichnov is stored as `15:00:00+00:00`. Reading it with `new Date()` and formatting it in
  * Europe/Prague would add the Czech offset a second time (+1 h in winter, +2 h in summer).
  * Everything that filters, compares or formats `playing_at` goes through this module.
+ *
+ * `kickoffInstant` turns a stored value into the real point in time. The `format*` helpers
+ * take such an instant and print it in Prague time.
  */
 
 const CLUB_TIME_ZONE = 'Europe/Prague'
@@ -20,17 +23,26 @@ const pragueParts = new Intl.DateTimeFormat('en-US', {
   second: 'numeric',
 })
 
-const kickoffFormat = new Intl.DateTimeFormat('cs-CZ', {
-  timeZone: CLUB_TIME_ZONE,
-  dateStyle: 'full',
-  timeStyle: 'short',
-})
+function czech(options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat('cs-CZ', { timeZone: CLUB_TIME_ZONE, ...options })
+}
+
+const dateTimeFormat = czech({ dateStyle: 'full', timeStyle: 'short' })
+const timeFormat = czech({ hour: 'numeric', minute: '2-digit' })
+const shortDateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric' })
+const dayFormat = czech({ weekday: 'long', day: 'numeric', month: 'long' })
+const monthFormat = czech({ month: 'long', year: 'numeric' })
+
+/** Prague calendar and clock fields at `instantMs`. */
+function pragueFields(instantMs: number) {
+  return Object.fromEntries(
+    pragueParts.formatToParts(new Date(instantMs)).map(({ type, value }) => [type, Number(value)]),
+  ) as Record<'year' | 'month' | 'day' | 'hour' | 'minute' | 'second', number>
+}
 
 /** Prague wall clock at `instantMs`, written into a UTC timestamp. */
 function pragueWallClockMs(instantMs: number): number {
-  const part = Object.fromEntries(
-    pragueParts.formatToParts(new Date(instantMs)).map(({ type, value }) => [type, Number(value)]),
-  )
+  const part = pragueFields(instantMs)
   return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute, part.second)
 }
 
@@ -50,5 +62,43 @@ export function toPlayingAt(instant: Date): string {
 
 /** "neděle 21. března 2027 v 15:00" */
 export function formatKickoff(playingAt: string): string {
-  return kickoffFormat.format(kickoffInstant(playingAt))
+  return formatDateTime(kickoffInstant(playingAt))
+}
+
+/** "neděle 21. března 2027 v 15:00" */
+export function formatDateTime(instant: Date): string {
+  return dateTimeFormat.format(instant)
+}
+
+/** "15:00", "9:30" */
+export function formatTime(instant: Date): string {
+  return timeFormat.format(instant)
+}
+
+/** "ne 21. 3." */
+export function formatShortDate(instant: Date): string {
+  return shortDateFormat.format(instant)
+}
+
+/** "neděle 21. března" */
+export function formatDay(instant: Date): string {
+  return dayFormat.format(instant)
+}
+
+/** "březen 2027" */
+export function formatMonth(instant: Date): string {
+  return monthFormat.format(instant)
+}
+
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** Prague calendar day of `instant` as "2027-03-21", for grouping. */
+export function pragueDayKey(instant: Date): string {
+  const { year, month, day } = pragueFields(instant.getTime())
+  return `${year}-${pad(month)}-${pad(day)}`
+}
+
+/** Prague calendar month of `instant` as "2027-03", for grouping. */
+export function pragueMonthKey(instant: Date): string {
+  return pragueDayKey(instant).slice(0, 7)
 }

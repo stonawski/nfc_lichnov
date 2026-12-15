@@ -25,14 +25,16 @@ Web poběží na http://localhost:3000.
 
 ## Skripty
 
-| Příkaz           | Co dělá                     |
-| ---------------- | --------------------------- |
-| `pnpm dev`       | vývojový server             |
-| `pnpm build`     | produkční build             |
-| `pnpm start`     | spuštění produkčního buildu |
-| `pnpm lint`      | ESLint                      |
-| `pnpm typecheck` | kontrola typů               |
-| `pnpm format`    | Prettier                    |
+| Příkaz              | Co dělá                     |
+| ------------------- | --------------------------- |
+| `pnpm dev`          | vývojový server             |
+| `pnpm build`        | produkční build             |
+| `pnpm start`        | spuštění produkčního buildu |
+| `pnpm lint`         | ESLint                      |
+| `pnpm typecheck`    | kontrola typů               |
+| `pnpm test`         | unit testy (Vitest)         |
+| `pnpm format`       | Prettier                    |
+| `pnpm format:check` | kontrola formátování        |
 
 ## Dokumenty
 
