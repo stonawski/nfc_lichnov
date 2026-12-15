@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import { toPlayingAt } from '@/lib/kickoff'
 import { createClient } from '@/lib/supabase/server'
 
@@ -29,3 +31,19 @@ export async function getNextMatch(teamSlug: string) {
 
   return data
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Match by `matches.id`, or null. Ids that are not UUIDs never reach the database. */
+export const getMatch = cache(async (id: string) => {
+  if (!UUID.test(id)) return null
+
+  const { data, error } = await createClient()
+    .from('matches')
+    .select('id, home_team_name, away_team_name, playing_at, competition_name')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) throw new Error(`Loading match "${id}" failed: ${error.message}`)
+  return data
+})

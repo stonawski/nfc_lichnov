@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { Container } from '@/components/container'
 import { formatKickoff } from '@/lib/kickoff'
 import { getNextMatch } from '@/lib/matches'
 
@@ -20,10 +21,10 @@ export default async function HomePage() {
   const line = await nextMatchLine()
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-5xl flex-col items-start justify-center gap-8 px-6 py-16">
+    <Container className="flex flex-col items-start gap-8 py-16 md:py-24">
       <Image src="/brand/logo.svg" alt="Znak NFC Lichnov" width={112} height={112} preload />
       <h1 className="text-display-xl text-forest">NFC Lichnov</h1>
       <p className="text-body-lg tabular-nums">{line}</p>
-    </main>
+    </Container>
   )
 }

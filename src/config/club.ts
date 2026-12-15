@@ -1,0 +1,46 @@
+/**
+ * Club facts. Supabase has no club-info table, so this constant is the single source for the
+ * header, footer and contact data.
+ */
+
+export type SocialNetwork = 'facebook' | 'instagram' | 'tiktok'
+
+export type Club = {
+  /** Full legal name. DESIGN.md: only in the footer and in documents. */
+  legalName: string
+  shortName: string
+  ico: string
+  address: { street: string; zip: string; city: string }
+  gps: { lat: number; lng: number }
+  email: string
+  /** Czech number as written for people, e.g. "604 277 488". */
+  phone: string
+  founded: number
+  socials: Record<SocialNetwork, string>
+  eshopUrl: string
+}
+
+export const club = {
+  legalName: 'NFC Lichnov, z.s.',
+  shortName: 'NFC Lichnov',
+  ico: '60798572',
+  address: { street: 'Lichnov 286', zip: '742 75', city: 'Lichnov' },
+  gps: { lat: 49.5681739, lng: 18.1676489 },
+  email: 'nfclichnov@seznam.cz',
+  phone: '604 277 488',
+  founded: 1963,
+  socials: {
+    facebook: 'https://www.facebook.com/NFCLichnov/',
+    instagram: 'https://www.instagram.com/nfc_lichnov_z.s',
+    tiktok: 'https://www.tiktok.com/@nfc.lichnov',
+  },
+  eshopUrl: 'https://nfclichnov.kastomi.com/',
+} as const satisfies Club
+
+/** `tel:` link with the Czech country code. */
+export const clubPhoneHref = `tel:+420${club.phone.replace(/\s/g, '')}`
+
+export const clubEmailHref = `mailto:${club.email}`
+
+/** Mapy.cz pin on the club grounds (Mapy.com URL API, longitude first). */
+export const clubMapUrl = `https://mapy.com/fnc/v1/showmap?mapset=basic&center=${club.gps.lng},${club.gps.lat}&zoom=17&marker=true`

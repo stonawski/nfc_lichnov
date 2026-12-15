@@ -45,6 +45,11 @@
   --font-sans: var(--font-figtree);
 }
 
+/* Motion from DESIGN.md section 6 (Pohyb): 150 to 300 ms on this curve (ease-brand). */
+@theme {
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Type scale from DESIGN.md section 3 (Typografie). Times and scores always use tabular-nums. */
 @utility text-display-xl {
   font-size: clamp(40px, 5vw, 72px);
@@ -127,6 +132,31 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    /* Keeps in-page targets clear of the sticky header (4px bar + 80px row). */
+    scroll-padding-top: 84px;
+  }
+
+  /* Visible focus on every interactive element: 2px club green, 2px offset. */
+  :focus-visible {
+    outline: 2px solid var(--color-club-green);
+    outline-offset: 2px;
+  }
+
+  /* <main> takes focus from the skip link; it is a landmark, not a control. */
+  main[tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /* DESIGN.md: all motion off under prefers-reduced-motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   body {
