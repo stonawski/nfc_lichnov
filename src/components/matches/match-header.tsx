@@ -1,6 +1,6 @@
 import { Container } from '@/components/container'
 import { ClubMark } from '@/components/matches/club-mark'
-import { RESULT_LABEL, venueLabel } from '@/components/matches/match-row'
+import { RESULT_LABEL, STATUS_LABEL, venueLabel } from '@/components/matches/match-row'
 import { cx } from '@/lib/cx'
 import { formatDateTime, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchResult, type MatchView, roundLabel } from '@/lib/match-view'
@@ -52,8 +52,15 @@ function Centre({ match }: { match: MatchView }) {
           <span className="text-small font-bold text-[#7FD6A3]">{venueLabel(match)}</span>
         </span>
       ) : (
-        <span aria-hidden="true" className="text-small font-bold text-paper/80">
-          {match.status === 'played' ? 'odehráno' : 'neuvedeno'}
+        // On forest, paper at 80 % stands in for the rows' ink at 70 %.
+        <span
+          aria-hidden="true"
+          className={cx(
+            'text-small text-paper/80',
+            match.status !== 'awaiting-report' && 'font-bold',
+          )}
+        >
+          {STATUS_LABEL[match.status]}
         </span>
       )}
     </>
@@ -95,6 +102,10 @@ export function MatchHeader({ match }: { match: MatchView }) {
           </span>
           <Club club={match.away} />
         </h1>
+
+        {!match.score && match.status !== 'scheduled' && (
+          <p className="sr-only">{STATUS_LABEL[match.status]}</p>
+        )}
 
         {extras.length > 0 && (
           <p className="mt-6 text-small text-paper/80 tabular-nums md:mt-8">{extras.join(' · ')}</p>

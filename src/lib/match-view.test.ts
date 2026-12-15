@@ -6,6 +6,7 @@ import {
   type LineupRecord,
   OUR_CREST,
   halftimeFromEvents,
+  isUpcoming,
   matchResult,
   matchStatus,
   ourSide,
@@ -18,6 +19,8 @@ import {
 
 const LICHNOV = 315190
 const OPPONENT = 315196
+const NOW = Date.parse('2026-12-16T12:00:00Z')
+const HOUR = 60 * 60 * 1000
 
 function match(overrides: Partial<DetailRecord> = {}): DetailRecord {
   return {
@@ -66,15 +69,49 @@ function event(overrides: Partial<EventRecord> & Pick<EventRecord, 'event_key'>)
 }
 
 describe('matchStatus', () => {
-  it('maps 3 to played and 2 to scheduled', () => {
-    expect(matchStatus(3)).toBe('played')
-    expect(matchStatus(2)).toBe('scheduled')
+  const kickoff = new Date('2026-12-15T12:00:00Z')
+  const after = (hours: number) => kickoff.getTime() + hours * HOUR
+
+  it('maps 3 to played at any time', () => {
+    expect(matchStatus(3, kickoff, after(-1))).toBe('played')
+    expect(matchStatus(3, kickoff, after(100))).toBe('played')
+  })
+
+  it('keeps state 2 scheduled until 24 hours after kickoff', () => {
+    expect(matchStatus(2, kickoff, after(-48))).toBe('scheduled')
+    expect(matchStatus(2, kickoff, after(2))).toBe('scheduled')
+    expect(matchStatus(2, kickoff, after(24))).toBe('scheduled')
+  })
+
+  it('marks state 2 as awaiting its report more than 24 hours after kickoff', () => {
+    expect(matchStatus(2, kickoff, after(24) + 1)).toBe('awaiting-report')
+    expect(matchStatus(2, kickoff, after(24 * 60))).toBe('awaiting-report')
   })
 
   it('treats state 1 and missing states as unknown', () => {
-    expect(matchStatus(1)).toBe('unknown')
-    expect(matchStatus(null)).toBe('unknown')
-    expect(matchStatus(0)).toBe('unknown')
+    expect(matchStatus(1, kickoff, after(100))).toBe('unknown')
+    expect(matchStatus(null, kickoff, after(-1))).toBe('unknown')
+    expect(matchStatus(0, kickoff, after(-1))).toBe('unknown')
+  })
+})
+
+describe('isUpcoming', () => {
+  const at = (playing_at: string, state = 2) =>
+    toMatchView(match({ state, playing_at }), LICHNOV, NOW)
+
+  it('accepts a scheduled match that has not kicked off', () => {
+    expect(isUpcoming(at('2027-03-21T15:00:00+00:00'), NOW)).toBe(true)
+  })
+
+  it('rejects a match that kicked off, even within the 24 hours', () => {
+    const justStarted = at('2026-12-16T12:00:00+00:00') // 11:00Z, an hour before NOW
+    expect(justStarted.status).toBe('scheduled')
+    expect(isUpcoming(justStarted, NOW)).toBe(false)
+  })
+
+  it('rejects matches awaiting their report, and played ones', () => {
+    expect(isUpcoming(at('2026-10-16T16:00:00+00:00'), NOW)).toBe(false)
+    expect(isUpcoming(at('2027-03-21T15:00:00+00:00', 3), NOW)).toBe(false)
   })
 })
 
@@ -188,6 +225,7 @@ describe('toMatchView', () => {
         ],
       }),
       LICHNOV,
+      NOW,
     )
 
     expect(view).toMatchObject({
@@ -225,6 +263,7 @@ describe('toMatchView', () => {
         ],
       }),
       LICHNOV,
+      NOW,
     )
     expect(view.isHome).toBe(false)
     expect(view.result).toBe('win')
@@ -233,15 +272,38 @@ describe('toMatchView', () => {
   })
 
   it('never shows the 0:0 of a scheduled match as a score', () => {
-    const view = toMatchView(match({ state: 2, score_home: 0, score_away: 0 }), LICHNOV)
+    const view = toMatchView(
+      match({ state: 2, playing_at: '2027-03-21T15:00:00+00:00', score_home: 0, score_away: 0 }),
+      LICHNOV,
+      NOW,
+    )
     expect(view.status).toBe('scheduled')
     expect(view.score).toBeNull()
     expect(view.halftime).toBeNull()
     expect(view.result).toBeNull()
   })
 
+  it('marks a scheduled match more than 24 hours past kickoff as awaiting its report', () => {
+    const view = toMatchView(
+      match({ state: 2, playing_at: '2026-10-16T16:00:00+00:00', score_home: 0, score_away: 0 }),
+      LICHNOV,
+      NOW,
+    )
+    expect(view.status).toBe('awaiting-report')
+    expect(view.score).toBeNull()
+    expect(view.result).toBeNull()
+  })
+
+  it('measures the 24 hours from the Prague kickoff, not the stored wall clock', () => {
+    // 13:00 in Prague on 15 Dec is 12:00Z: exactly 24 hours before NOW. Read naively as
+    // 13:00Z it would be only 23 hours and the boundary would move by the CET offset.
+    const row = match({ state: 2, playing_at: '2026-12-15T13:00:00+00:00' })
+    expect(toMatchView(row, LICHNOV, NOW).status).toBe('scheduled')
+    expect(toMatchView(row, LICHNOV, NOW + 1).status).toBe('awaiting-report')
+  })
+
   it('keeps state 1 out of the results', () => {
-    const view = toMatchView(match({ state: 1, score_home: 0, score_away: 0 }), LICHNOV)
+    const view = toMatchView(match({ state: 1, score_home: 0, score_away: 0 }), LICHNOV, NOW)
     expect(view.status).toBe('unknown')
     expect(view.score).toBeNull()
     expect(view.result).toBeNull()
@@ -257,6 +319,7 @@ describe('toMatchView', () => {
         score_away: 0,
       }),
       LICHNOV,
+      NOW,
     )
     expect(view.status).toBe('played')
     expect(view.score).toBeNull()
@@ -268,6 +331,7 @@ describe('toMatchView', () => {
     const view = toMatchView(
       match({ score_home: 2, score_away: 2, penalty_score_home: 2, penalty_score_away: 3 }),
       LICHNOV,
+      NOW,
     )
     expect(view.result).toBe('draw')
     expect(view.penalties).toEqual({ home: 2, away: 3 })
@@ -282,18 +346,23 @@ describe('toMatchView', () => {
         match_events: [event({ event_key: 'first_half|0|goal|5' })],
       }),
       LICHNOV,
+      NOW,
     )
     expect(view.score).toEqual({ home: 1, away: 0 })
     expect(view.scorers).toEqual([])
   })
 
   it('falls back to the FAČR competition name for an unknown competition', () => {
-    const view = toMatchView(match({ facr_competition_id: 1, competition_name: 'Pohár' }), LICHNOV)
+    const view = toMatchView(
+      match({ facr_competition_id: 1, competition_name: 'Pohár' }),
+      LICHNOV,
+      NOW,
+    )
     expect(view.competition).toBe('Pohár')
   })
 
   it('treats an audience of 0 as unknown', () => {
-    expect(toMatchView(match({ audience_count: 0 }), LICHNOV).audience).toBeNull()
+    expect(toMatchView(match({ audience_count: 0 }), LICHNOV, NOW).audience).toBeNull()
   })
 })
 
@@ -359,6 +428,7 @@ describe('toMatchDetail', () => {
         match_players: players,
       }),
       LICHNOV,
+      NOW,
     )
     expect(detail.showsNames).toBe(true)
     expect(detail.events).toHaveLength(1)
@@ -369,6 +439,7 @@ describe('toMatchDetail', () => {
     const detail = toMatchDetail(
       match({ state: 1, match_events: draftGoals, match_players: players }),
       LICHNOV,
+      NOW,
     )
     expect(detail.status).toBe('unknown')
     expect(detail.events).toEqual([])
@@ -376,7 +447,7 @@ describe('toMatchDetail', () => {
   })
 
   it('shows no draft events for a scheduled match', () => {
-    const detail = toMatchDetail(match({ state: 2, match_events: draftGoals }), LICHNOV)
+    const detail = toMatchDetail(match({ state: 2, match_events: draftGoals }), LICHNOV, NOW)
     expect(detail.events).toEqual([])
   })
 
@@ -390,6 +461,7 @@ describe('toMatchDetail', () => {
         match_players: players,
       }),
       LICHNOV,
+      NOW,
     )
     expect(detail.showsNames).toBe(false)
     expect(detail.events).toEqual([])

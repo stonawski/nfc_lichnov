@@ -15,10 +15,17 @@ export const MATCH_STATE = {
 } as const
 
 /**
- * `unknown` covers every other state, such as the one state 1 row in 2026/2027 (meaning not
- * documented). It shows as "neuvedeno" and never counts as a result.
+ * - `played`: state 3, a closed FAČR report.
+ * - `scheduled`: state 2 with a kickoff less than `REPORT_GRACE_MS` ago, or in the future.
+ * - `awaiting-report`: state 2 whose kickoff is longer ago than that. FAČR has no closed report
+ *   yet, so the match is neither upcoming nor a result. Shows as "čeká na zápis".
+ * - `unknown`: every other state, such as the one state 1 row in 2026/2027 (meaning not
+ *   documented). Shows as "neuvedeno" and never counts as a result.
  */
-export type MatchStatus = 'played' | 'scheduled' | 'unknown'
+export type MatchStatus = 'played' | 'scheduled' | 'awaiting-report' | 'unknown'
+
+/** How long after kickoff a scheduled match still counts as scheduled. */
+export const REPORT_GRACE_MS = 24 * 60 * 60 * 1000
 export type Side = 'home' | 'away'
 export type Score = { home: number; away: number }
 export type MatchResult = 'win' | 'draw' | 'loss'
@@ -157,10 +164,18 @@ export type LineupRecord = Pick<
   players: { first_name: string | null; last_name: string | null } | null
 }
 
-export function matchStatus(state: number | null): MatchStatus {
+/** Status at `now` (ms) of a match with FAČR `state` and real `kickoff` instant. */
+export function matchStatus(state: number | null, kickoff: Date, now: number): MatchStatus {
   if (state === MATCH_STATE.played) return 'played'
-  if (state === MATCH_STATE.scheduled) return 'scheduled'
+  if (state === MATCH_STATE.scheduled) {
+    return now - kickoff.getTime() > REPORT_GRACE_MS ? 'awaiting-report' : 'scheduled'
+  }
   return 'unknown'
+}
+
+/** Scheduled and not kicked off yet at `now`: the only matches that count as upcoming. */
+export function isUpcoming(match: Pick<MatchView, 'status' | 'kickoff'>, now: number): boolean {
+  return match.status === 'scheduled' && match.kickoff.getTime() >= now
 }
 
 function scorePair(home: number | null, away: number | null): Score | null {
@@ -283,11 +298,17 @@ export function scorersOf(events: EventRecord[], side: Side): Scorer[] {
 
 /**
  * Maps a match row. `ourFacrTeamId` is the team's FAČR id for the match's season
- * (`team_seasons.facr_team_id`; `teams.facr_team_id` is null for youth).
+ * (`team_seasons.facr_team_id`; `teams.facr_team_id` is null for youth). `now` (ms) decides
+ * whether a scheduled match is already awaiting its report.
  */
-export function toMatchView(row: MatchRecord, ourFacrTeamId: number | null): MatchView {
+export function toMatchView(
+  row: MatchRecord,
+  ourFacrTeamId: number | null,
+  now: number,
+): MatchView {
   const side = ourSide(row, ourFacrTeamId)
-  const status = matchStatus(row.state)
+  const kickoff = kickoffInstant(row.playing_at)
+  const status = matchStatus(row.state, kickoff, now)
   const slug = row.teams.slug
   const stored = selectScores(row)
   const played = status === 'played' && recordsScores(slug)
@@ -296,7 +317,7 @@ export function toMatchView(row: MatchRecord, ourFacrTeamId: number | null): Mat
   return {
     id: row.id,
     team: { slug, name: row.teams.name, color: teamColor(slug) },
-    kickoff: kickoffInstant(row.playing_at),
+    kickoff,
     home: { name: row.home_team_name, logo: side === 'home' ? OUR_CREST : row.home_team_logo },
     away: { name: row.away_team_name, logo: side === 'away' ? OUR_CREST : row.away_team_logo },
     isHome: side === 'home',
@@ -389,8 +410,12 @@ export type DetailRecord = MatchRecord & { match_players: LineupRecord[] }
  * 0:0 score), so they show neither. Competitions without scores show no events either, since
  * their goals would give away the result.
  */
-export function toMatchDetail(row: DetailRecord, ourFacrTeamId: number | null): MatchDetail {
-  const view = toMatchView(row, ourFacrTeamId)
+export function toMatchDetail(
+  row: DetailRecord,
+  ourFacrTeamId: number | null,
+  now: number,
+): MatchDetail {
+  const view = toMatchView(row, ourFacrTeamId, now)
   const showsNames = showsPlayerNames(view.team.slug)
   const closed = view.status === 'played'
 

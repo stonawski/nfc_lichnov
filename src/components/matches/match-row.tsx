@@ -4,6 +4,7 @@ import { TeamChip } from '@/components/matches/team-chip'
 import { formatShortDate, formatTime } from '@/lib/kickoff'
 import {
   type MatchResult,
+  type MatchStatus,
   type MatchView,
   type Scorer,
   opponentOf,
@@ -14,6 +15,13 @@ export const RESULT_LABEL: Record<MatchResult, string> = {
   win: 'výhra',
   draw: 'remíza',
   loss: 'prohra',
+}
+
+/** Shown instead of a score or kickoff time. */
+export const STATUS_LABEL: Record<Exclude<MatchStatus, 'scheduled'>, string> = {
+  played: 'odehráno',
+  'awaiting-report': 'čeká na zápis',
+  unknown: 'neuvedeno',
 }
 
 /** "Petr Novák 2, Jan Svoboda" */
@@ -43,12 +51,12 @@ function Outcome({ match }: { match: MatchView }) {
       </span>
     )
   }
+  // Kicked off more than a day ago without a closed report: never show the time as upcoming.
+  if (match.status === 'awaiting-report') {
+    return <span className="text-small text-ink/70">{STATUS_LABEL[match.status]}</span>
+  }
   // Přípravky play without a recorded score; other states are not documented by FAČR.
-  return (
-    <span className="text-small font-bold text-ink/70">
-      {match.status === 'played' ? 'odehráno' : 'neuvedeno'}
-    </span>
-  )
+  return <span className="text-small font-bold text-ink/70">{STATUS_LABEL[match.status]}</span>
 }
 
 type MatchRowProps = {
