@@ -1,0 +1,29 @@
+/** Per-team display rules, keyed by `teams.slug`. */
+
+/** Slugs with a `--team-*` colour token in globals.css (DESIGN.md section 2). */
+const TEAM_COLOR_SLUGS: ReadonlySet<string> = new Set([
+  'muzi',
+  'dorost',
+  'starsi-zaci',
+  'starsi-pripravka',
+  'mladsi-pripravka',
+  'predpripravka',
+])
+
+/**
+ * CSS colour of a team. DESIGN.md: decorative only (chip stripe, dot), never a surface or text.
+ * Unknown teams get forest.
+ */
+export function teamColor(slug: string): string {
+  return TEAM_COLOR_SLUGS.has(slug) ? `var(--team-${slug})` : 'var(--color-forest)'
+}
+
+/**
+ * Teams whose player names may appear on the public site. Youth names stay hidden: FAČR data
+ * carries no consent flag (CLAUDE.md). An allowlist, so a new team starts hidden.
+ */
+const TEAMS_WITH_PUBLIC_NAMES: ReadonlySet<string> = new Set(['muzi'])
+
+export function showsPlayerNames(slug: string): boolean {
+  return TEAMS_WITH_PUBLIC_NAMES.has(slug)
+}

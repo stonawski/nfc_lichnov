@@ -1,49 +1,192 @@
 import 'server-only'
 
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
-import { toPlayingAt } from '@/lib/kickoff'
+import { showsPlayerNames } from '@/config/teams'
+import {
+  type EventRecord,
+  type MatchDetail,
+  type MatchView,
+  toMatchDetail,
+  toMatchView,
+} from '@/lib/match-view'
 import { createClient } from '@/lib/supabase/server'
 
-/** FAČR match state. Never infer it from final_score: future matches carry 0:0. */
-export const MATCH_STATE = {
-  scheduled: 2,
-  played: 3,
-} as const
+/**
+ * Match data from the FAČR sync (daily). Raw rows are cached for five minutes; mapping to
+ * `MatchView` happens per request, so "next" and "upcoming" use the current time.
+ */
+const REVALIDATE_SECONDS = 300
+const CACHE_TAGS = ['matches']
 
-/** Next scheduled match of a team (by `teams.slug`), or null when none is in the fixture list. */
-export async function getNextMatch(teamSlug: string) {
-  const supabase = createClient()
+const MATCH_COLUMNS =
+  'id, team_id, season, playing_at, home_team_facr_id, home_team_name, home_team_logo, away_team_facr_id, away_team_name, away_team_logo, facr_competition_id, competition_name, round, state, score_home, score_away, penalty_score_home, penalty_score_away, manual_override, manual_score_home, manual_score_away, manual_penalty_score_home, manual_penalty_score_away, pitch_name, referee_name, audience_count'
+const EVENT_COLUMNS =
+  'event_key, event_type, team_side, player_name, opponent_name, match_minute, extra_minute'
 
-  const { data, error } = await supabase
-    .from('matches')
-    .select('id, playing_at, home_team_name, away_team_name, teams!inner(slug)')
-    .eq('teams.slug', teamSlug)
-    .eq('state', MATCH_STATE.scheduled)
-    .gte('playing_at', toPlayingAt(new Date()))
-    .order('playing_at', { ascending: true })
-    .limit(1)
-    .maybeSingle()
+const SEASON_SELECT =
+  `${MATCH_COLUMNS}, teams!inner(slug, name, sort_order, facr_team_id), match_events(${EVENT_COLUMNS})` as const
+const DETAIL_SELECT =
+  `${MATCH_COLUMNS}, teams!inner(slug, name, facr_team_id), match_events(${EVENT_COLUMNS}), match_players(id, team_side, lineup_type, number, captain, players(first_name, last_name))` as const
 
-  if (error) {
-    throw new Error(`Loading the next match for "${teamSlug}" failed: ${error.message}`)
+type TeamSeason = { team_id: string; season: string; facr_team_id: number; active: boolean }
+
+/** Our FAČR team id per team and season (youth ids live here, not in `teams`). */
+const loadTeamSeasons = unstable_cache(
+  async (): Promise<TeamSeason[]> => {
+    const { data, error } = await createClient()
+      .from('team_seasons')
+      .select('team_id, season, facr_team_id, active')
+
+    if (error) throw new Error(`Loading team seasons failed: ${error.message}`)
+    return data
+  },
+  ['team-seasons'],
+  { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
+)
+
+/** Latest season with an active team ("2026/2027"), or null. */
+function currentSeason(teamSeasons: TeamSeason[]): string | null {
+  const seasons = teamSeasons.filter((row) => row.active).map((row) => row.season)
+  return seasons.sort().at(-1) ?? null
+}
+
+function ourFacrTeamId(
+  row: { team_id: string; season: string | null; teams: { facr_team_id: number | null } },
+  teamSeasons: TeamSeason[],
+): number | null {
+  const teamSeason = teamSeasons.find(
+    (candidate) => candidate.team_id === row.team_id && candidate.season === row.season,
+  )
+  return teamSeason?.facr_team_id ?? row.teams.facr_team_id
+}
+
+/** Youth names never leave the loaders: FAČR data has no consent flag (CLAUDE.md). */
+function redactEvents(slug: string, events: EventRecord[]): EventRecord[] {
+  if (showsPlayerNames(slug)) return events
+  return events.map((event) => ({ ...event, player_name: null, opponent_name: null }))
+}
+
+const loadSeasonMatches = unstable_cache(
+  async (season: string) => {
+    const { data, error } = await createClient()
+      .from('matches')
+      .select(SEASON_SELECT)
+      .eq('season', season)
+      .order('playing_at', { ascending: true })
+      .order('id', { ascending: true })
+
+    if (error) throw new Error(`Loading matches of ${season} failed: ${error.message}`)
+    return data.map((row) => ({
+      ...row,
+      match_events: redactEvents(row.teams.slug, row.match_events),
+    }))
+  },
+  ['season-matches'],
+  { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
+)
+
+export type SeasonTeam = { slug: string; name: string }
+
+type Season = { matches: MatchView[]; teams: SeasonTeam[] }
+
+/** The current season's matches in kickoff order, and the teams that play in it. */
+const getSeason = cache(async (): Promise<Season> => {
+  const teamSeasons = await loadTeamSeasons()
+  const season = currentSeason(teamSeasons)
+  if (!season) return { matches: [], teams: [] }
+
+  const rows = await loadSeasonMatches(season)
+  const matches = rows
+    .map((row) => toMatchView(row, ourFacrTeamId(row, teamSeasons)))
+    .sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime())
+
+  const teams = new Map<string, SeasonTeam & { order: number }>()
+  for (const { teams: team } of rows) {
+    teams.set(team.slug, {
+      slug: team.slug,
+      name: team.name,
+      order: team.sort_order ?? Number.MAX_SAFE_INTEGER,
+    })
   }
 
-  return data
+  return {
+    matches,
+    teams: [...teams.values()]
+      .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'cs'))
+      .map(({ slug, name }) => ({ slug, name })),
+  }
+})
+
+/** All matches of the current season in kickoff order, optionally of one team (`teams.slug`). */
+export async function getSeasonMatches(teamSlug?: string): Promise<MatchView[]> {
+  const { matches } = await getSeason()
+  return teamSlug ? matches.filter((match) => match.team.slug === teamSlug) : matches
+}
+
+/** Teams with matches in the current season, by `teams.sort_order`. */
+export async function getSeasonTeams(): Promise<SeasonTeam[]> {
+  return (await getSeason()).teams
+}
+
+/** Next scheduled match of a team that has not kicked off yet, or null. */
+export async function getNextMatch(teamSlug: string): Promise<MatchView | null> {
+  const now = Date.now()
+  const matches = await getSeasonMatches(teamSlug)
+  return (
+    matches.find((match) => match.status === 'scheduled' && match.kickoff.getTime() >= now) ?? null
+  )
+}
+
+/** Latest played matches of a team, newest first. State 1 and scheduled matches never count. */
+export async function getRecentResults(teamSlug: string, limit: number): Promise<MatchView[]> {
+  const matches = await getSeasonMatches(teamSlug)
+  return matches
+    .filter((match) => match.status === 'played')
+    .reverse()
+    .slice(0, limit)
+}
+
+/** Scheduled matches kicking off within the next `days` days, soonest first. */
+export async function getUpcoming(days: number, teamSlug?: string): Promise<MatchView[]> {
+  const now = Date.now()
+  const until = now + days * 24 * 60 * 60 * 1000
+  const matches = await getSeasonMatches(teamSlug)
+  return matches.filter((match) => {
+    const kickoff = match.kickoff.getTime()
+    return match.status === 'scheduled' && kickoff >= now && kickoff < until
+  })
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** Match by `matches.id`, or null. Ids that are not UUIDs never reach the database. */
-export const getMatch = cache(async (id: string) => {
+const loadMatch = unstable_cache(
+  async (id: string) => {
+    const { data, error } = await createClient()
+      .from('matches')
+      .select(DETAIL_SELECT)
+      .eq('id', id)
+      .maybeSingle()
+
+    if (error) throw new Error(`Loading match "${id}" failed: ${error.message}`)
+    if (!data || showsPlayerNames(data.teams.slug)) return data
+    return {
+      ...data,
+      match_events: redactEvents(data.teams.slug, data.match_events),
+      match_players: data.match_players.map((player) => ({ ...player, players: null })),
+    }
+  },
+  ['match-detail'],
+  { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
+)
+
+/** Match by `matches.id` with events and lineups, or null. Non-UUIDs never reach the database. */
+export const getMatchDetail = cache(async (id: string): Promise<MatchDetail | null> => {
   if (!UUID.test(id)) return null
 
-  const { data, error } = await createClient()
-    .from('matches')
-    .select('id, home_team_name, away_team_name, playing_at, competition_name')
-    .eq('id', id)
-    .maybeSingle()
+  const [row, teamSeasons] = await Promise.all([loadMatch(id), loadTeamSeasons()])
+  if (!row) return null
 
-  if (error) throw new Error(`Loading match "${id}" failed: ${error.message}`)
-  return data
+  return toMatchDetail(row, ourFacrTeamId(row, teamSeasons))
 })

@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  images: {
+    // Club logos from the FAČR sync (matches.home_team_logo / away_team_logo).
+    remotePatterns: [
+      { protocol: 'https', hostname: 'media.datastore1.fotbal.cz', pathname: '/media/**' },
+    ],
+  },
 }
 
 export default nextConfig

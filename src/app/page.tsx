@@ -1,7 +1,7 @@
 import Image from 'next/image'
 
 import { Container } from '@/components/container'
-import { formatKickoff } from '@/lib/kickoff'
+import { formatDateTime } from '@/lib/kickoff'
 import { getNextMatch } from '@/lib/matches'
 
 export const revalidate = 300
@@ -10,7 +10,7 @@ async function nextMatchLine() {
   try {
     const match = await getNextMatch('muzi')
     if (!match) return 'Příští zápas mužů zatím není v rozpisu.'
-    return `Příští zápas: ${match.home_team_name} vs ${match.away_team_name}, ${formatKickoff(match.playing_at)}`
+    return `Příští zápas: ${match.home.name} vs ${match.away.name}, ${formatDateTime(match.kickoff)}`
   } catch (error) {
     console.error(error)
     return 'Rozpis zápasů se teď nepodařilo načíst.'
