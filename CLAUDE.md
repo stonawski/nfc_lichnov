@@ -53,7 +53,8 @@ type scale, components, photography, language and the forbidden list.
 - A played match is `state = 3`, scheduled is `state = 2`; never infer it from `final_score`
   (future matches carry 0:0). Use `MATCH_STATE` from `src/lib/match-view.ts`. Any other state
   (one `state = 1` row in 2026/2027, meaning not documented) shows as "neuvedeno" and never
-  counts as a result.
+  counts as a result. A `state = 2` match more than 24 h past its kickoff is `awaiting-report`
+  ("čeká na zápis"): never upcoming, never a result, no kickoff time shown as if ahead.
 - Match data goes through `src/lib/matches.ts` (server-only queries, cached 300 s) and
   `src/lib/match-view.ts` (pure mapping to `MatchView`, unit tested). Only played matches show
   events and lineups: other states can carry draft report data.

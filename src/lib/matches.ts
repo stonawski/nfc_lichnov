@@ -8,6 +8,7 @@ import {
   type EventRecord,
   type MatchDetail,
   type MatchView,
+  isUpcoming,
   toMatchDetail,
   toMatchView,
 } from '@/lib/match-view'
@@ -98,8 +99,10 @@ const getSeason = cache(async (): Promise<Season> => {
   if (!season) return { matches: [], teams: [] }
 
   const rows = await loadSeasonMatches(season)
+  // Mapped per request (rows are cached), so statuses follow the clock.
+  const now = Date.now()
   const matches = rows
-    .map((row) => toMatchView(row, ourFacrTeamId(row, teamSeasons)))
+    .map((row) => toMatchView(row, ourFacrTeamId(row, teamSeasons), now))
     .sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime())
 
   const teams = new Map<string, SeasonTeam & { order: number }>()
@@ -130,13 +133,14 @@ export async function getSeasonTeams(): Promise<SeasonTeam[]> {
   return (await getSeason()).teams
 }
 
-/** Next scheduled match of a team that has not kicked off yet, or null. */
+/**
+ * Next scheduled match of a team that has not kicked off yet, or null. Matches awaiting their
+ * report are never "next".
+ */
 export async function getNextMatch(teamSlug: string): Promise<MatchView | null> {
   const now = Date.now()
   const matches = await getSeasonMatches(teamSlug)
-  return (
-    matches.find((match) => match.status === 'scheduled' && match.kickoff.getTime() >= now) ?? null
-  )
+  return matches.find((match) => isUpcoming(match, now)) ?? null
 }
 
 /** Latest played matches of a team, newest first. State 1 and scheduled matches never count. */
@@ -148,15 +152,15 @@ export async function getRecentResults(teamSlug: string, limit: number): Promise
     .slice(0, limit)
 }
 
-/** Scheduled matches kicking off within the next `days` days, soonest first. */
+/**
+ * Scheduled matches kicking off within the next `days` days, soonest first. Matches awaiting
+ * their report are never upcoming.
+ */
 export async function getUpcoming(days: number, teamSlug?: string): Promise<MatchView[]> {
   const now = Date.now()
   const until = now + days * 24 * 60 * 60 * 1000
   const matches = await getSeasonMatches(teamSlug)
-  return matches.filter((match) => {
-    const kickoff = match.kickoff.getTime()
-    return match.status === 'scheduled' && kickoff >= now && kickoff < until
-  })
+  return matches.filter((match) => isUpcoming(match, now) && match.kickoff.getTime() < until)
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -188,5 +192,5 @@ export const getMatchDetail = cache(async (id: string): Promise<MatchDetail | nu
   const [row, teamSeasons] = await Promise.all([loadMatch(id), loadTeamSeasons()])
   if (!row) return null
 
-  return toMatchDetail(row, ourFacrTeamId(row, teamSeasons))
+  return toMatchDetail(row, ourFacrTeamId(row, teamSeasons), Date.now())
 })
