@@ -3,15 +3,24 @@
 ## Stav v repozitáři k 16. 12. 2026
 
 - Ve větvi `chatgpt/facr-data-privacy-hardening` jsou připravené změny frontendových dotazů, databázová migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql` a read-only kontrola `supabase/audit/20261216_facr_security_and_scheduler.sql`.
-- **`sync-all` stažena z uživatelem poskytnutého exportu Supabase Dashboardu a přesně zaverzována:** `supabase/functions/sync-all/index.ts`. Kontrolní Git blob SHA `6cca45b54cfcefac5948c52df249e060707708d3` přesně odpovídá obsahu souboru `source/index.ts` ze ZIPu. **Zbývá stáhnout a zaverzovat tři nasazené podfunkce** `sync-team`, `sync-standings`, `sync-match-details`; samotná `sync-all` jejich zdrojový kód neobsahuje.
+- **Všechny čtyři nasazené FAČR Edge Functions jsou zazálohovány ve verzované podobě podle čtyř exportů Supabase Dashboardu:** `sync-all`, `sync-team`, `sync-standings` a `sync-match-details`. Jejich `source/index.ts` byly uloženy do `supabase/functions/<name>/index.ts` beze změn a kontrolní Git SHA každého souboru odpovídá ZIPu. Neproběhl redeploy.
 - **Spouštěč FAČR synchronizace zatím není ověřený.** V repozitáři není naplánovaný GitHub Actions workflow; `pg_cron`, cron-job.org, externí server a jiný scheduler lze rozlišit teprve kontrolou skutečného projektu.
 - **Nezapisujte žádný FAČR token ani service-role klíč do GitHubu, SQL audit výsledků nebo PR komentářů.** Nasazené secrets se obnovují zvlášť.
 
 ## 1. Verzionování nasazené FAČR Edge Function
 
-### Aktuální export: `sync-all`
+### Kompletní export všech čtyř funkcí (16. 12. 2026)
 
-Uživatel nahrál `sync-all.zip` stažený z Dashboardu. Archiv obsahuje pouze `source/index.ts`, který je přesně zkopírován do `supabase/functions/sync-all/index.ts` bez úprav a redeploye. Tajné hodnoty jsou čteny ze `SYNC_SECRET` a `SUPABASE_SERVICE_ROLE_KEY` přes `Deno.env.get`, nejsou vloženy do repozitáře.
+Uživatel nahrál čtyři ZIP archivy stažené ze Supabase Dashboardu. Každý obsahoval jeden soubor `source/index.ts`, který je přesně zkopírován do `supabase/functions/<function>/index.ts` bez úprav a bez nového nasazení.
+
+| Funkce | Kontrolní Git blob SHA (shodné s exportem) |
+| --- | --- |
+| `sync-all` | `6cca45b54cfcefac5948c52df249e060707708d3` |
+| `sync-team` | `d32536f433b444000a0d64b49a6ef3ecba41ab05` |
+| `sync-standings` | `cb9967e739b1ea062a1f772fbd701682278e1b1f` |
+| `sync-match-details` | `806fd1d6f490733d1227b7478543d13b302867de` |
+
+Všechny funkce čtou přístupové údaje přes `Deno.env.get`, žádné natvrdo zapsané hodnoty tokenů či service-role klíčů nebyly nalezeny. Názvy potřebných proměnných: `SYNC_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, a u tří podfunkcí také `FACR_BEARER_TOKEN`. Jejich **hodnoty nejsou v GitHubu**. Tento export neobsahuje konfiguraci Supabase secrets ani nastavení případného plánovače. Před obnovou nasazení je nutné tyto provozní podmínky samostatně ověřit.
 
 `sync-all` postupně volá tyto **samostatně nasazené funkce**, každou pomocí POST, `Authorization: Bearer <server-only-key>` a `x-sync-secret`:
 
@@ -19,7 +28,7 @@ Uživatel nahrál `sync-all.zip` stažený z Dashboardu. Archiv obsahuje pouze `
 2. `sync-standings` – synchronizace tabulek. Případná chyba nezastaví následující krok.
 3. `sync-match-details` – detaily zápasů a hráči.
 
-**Tyto tři funkce je nutné exportovat zvlášť.** Supabase Dashboard → Edge Functions → rozkliknout název funkce → **Download** (v pravém horním rohu). Po bezpečnostní kontrole ZIPů uložit jejich `source/index.ts` do odpovídající složky v `supabase/functions/`. Na nasazených funkcích nic neměnit.
+**Všechny tři podfunkce již byly samostatně exportovány, zkontrolovány a commitnuty.** Pro případné budoucí obnovení zálohy: Supabase Dashboard → Edge Functions → vybrat konkrétní funkci → Download. Nezaměňovat aktuální ZIP s jinou verzí deploye; po změně kódu zálohu aktualizovat.
 
 ### Zjištění k plánování
 
@@ -36,7 +45,7 @@ npx --yes supabase functions list --project-ref <PROJECT_REF>
 bash scripts/download-facr-function.sh <PROJECT_REF> <EXACT_FUNCTION_NAME>
 ```
 
-Poté zkontrolujte `supabase/functions/<EXACT_FUNCTION_NAME>/` včetně konfiguračních souborů a případných importů. Zkontrolujte, že nejsou přítomny tokeny, osobní údaje nebo připojovací řetězce. Až po kontrole:
+Pokud dojde k novému nasazení a je potřeba obnovit export, nejprve porovnejte existující verzovanou funkci s nasazením a zabezpečte zálohu. Skript úmyslně odmítá přepis už existující složky. Pro aktualizaci zálohy si vytvořte novou větev a po kontrole:
 
 ```bash
 git add supabase/functions/<EXACT_FUNCTION_NAME>
