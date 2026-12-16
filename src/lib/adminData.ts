@@ -393,8 +393,11 @@ export async function fetchNewsMatchOptions(teamId?: string): Promise<NewsMatchO
   return [...(future.data ?? []), ...(past.data ?? [])] as NewsMatchOption[]
 }
 
+// Ordinary authenticated users must not be able to read minors' birth dates
+// just by using a browser's publishable key. The editor gets DOB only through
+// the permission-checked RPC below.
 const playerSelect =
-  'id,team_id,facr_player_id,first_name,last_name,birth_date,number,position,photo_url,facr_photo_url,bio,matches_count,goals_count,yellow_cards,red_cards,active,sort_order'
+  'id,team_id,facr_player_id,first_name,last_name,number,position,photo_url,facr_photo_url,bio,matches_count,goals_count,yellow_cards,red_cards,active,sort_order'
 
 export type CreatePlayerInput = {
   team_id: string
@@ -472,7 +475,25 @@ export async function fetchAdminPlayerById(id: string): Promise<Player | null> {
     .maybeSingle()
 
   if (error) throw error
-  return data as Player | null
+  if (!data) return null
+
+  const { data: birthDate, error: birthDateError } = await supabase.rpc(
+    'nfc_admin_player_birth_date',
+    { p_player_id: id },
+  )
+
+  if (birthDateError) {
+    // During rollout the frontend can precede the security migration. Only
+    // use the legacy read when the RPC itself is not installed yet.
+    if (!['PGRST202', '42883'].includes(birthDateError.code ?? '')) {
+      throw birthDateError
+    }
+    const legacy = await supabase.from('players').select('birth_date').eq('id', id).maybeSingle()
+    if (legacy.error) throw legacy.error
+    return { ...data, birth_date: legacy.data?.birth_date ?? null } as Player
+  }
+
+  return { ...data, birth_date: birthDate ?? null } as Player
 }
 
 export async function updatePlayerProfile(
