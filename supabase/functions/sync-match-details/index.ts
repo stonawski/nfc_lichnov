@@ -2,6 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const FACR_BASE_URL = "https://is.mobil-api.fotbal.cz/v1";
 
+// Avoid waiting ~130 seconds for an unreachable FAČR TCP endpoint.
+// Never retry automatically: the nightly job will try again tomorrow.
+const FACR_FETCH_TIMEOUT_MS = 20_000;
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
@@ -301,6 +305,9 @@ Deno.serve(async (req) => {
     .select("id")
     .single();
 
+  // Ensure a sequence of slow pages cannot hit the Supabase worker limit.
+  const facrDeadlineAtMs = Date.now() + 100_000;
+
   try {
     let processedMatches = 0;
     let totalEvents = 0;
@@ -316,6 +323,11 @@ Deno.serve(async (req) => {
     for (
       const match of matches ?? []
     ) {
+      const remainingMs = facrDeadlineAtMs - Date.now();
+      if (remainingMs <= 5_000) {
+        throw new Error("FAČR synchronization run budget exhausted");
+      }
+
       const response =
         await fetch(
           `${FACR_BASE_URL}/matches/${match.facr_match_id}/timeline`,
@@ -327,6 +339,7 @@ Deno.serve(async (req) => {
               Accept:
                 "application/json",
             },
+            signal: AbortSignal.timeout(Math.min(FACR_FETCH_TIMEOUT_MS, remainingMs - 2_000)),
           }
         );
 
@@ -1140,8 +1153,14 @@ Deno.serve(async (req) => {
         discoveredPlayers.size,
     });
   } catch (error) {
-    const message =
-      error instanceof Error
+    const timeout =
+      error instanceof Error &&
+      (error.name === "TimeoutError" ||
+        error.name === "AbortError" ||
+        /timed out|timeout/i.test(error.message));
+    const message = timeout
+      ? `FAČR upstream request timed out after ${FACR_FETCH_TIMEOUT_MS / 1000}s without a complete response`
+      : error instanceof Error
         ? error.message
         : String(error);
 
@@ -1174,7 +1193,7 @@ Deno.serve(async (req) => {
         success: false,
         error: message,
       },
-      500
+      timeout ? 503 : 500
     );
   }
 });
