@@ -167,14 +167,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/*
- * Big figures (facts row on /klub): display-xl size with the score's weight 900 and tabular
- * digits (DESIGN.md section 1: data are content, numbers big and bold).
- */
+/* Číslo (fakta): big fact numbers such as the /klub facts row, display-xl size at weight 900. */
 @utility text-figure {
   font-size: clamp(40px, 5vw, 72px);
   font-weight: 900;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

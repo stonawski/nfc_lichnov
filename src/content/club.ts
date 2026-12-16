@@ -31,8 +31,8 @@ export const clubLeads = {
 export const clubIntro: readonly string[] = [
   // ověřit s klubem: old site, „Historie klubu".
   'Fotbalový klub byl založen na podzim roku 1963 pod názvem TJ Sokol Lichnov.',
-  // ověřit s klubem: old site, „Historie klubu". The full name Nord Fotbal Club comes from the
-  // brief for this page, the old site only says NFC Lichnov.
+  // Old site, „Historie klubu". The full name Nord Fotbal Club Lichnov is written in the club
+  // crest (confirmed by the club).
   'Fotbalový oddíl NFC Lichnov (Nord Fotbal Club Lichnov) vznikl na ustavující valné hromadě 3.\u00a03.\u00a01994 a je přímým pokračovatelem fotbalového oddílu TJ Sokol Lichnov.',
   // ověřit s klubem: today's teams and league, colours from the old site, „O klubu".
   'Dnes je NFC Lichnov zapsaný spolek. Mládež hraje od předpřípravky po dorost, muži hrají Okresní přebor Nový Jičín. Klubové barvy jsou zelená, modrá a bílá.',

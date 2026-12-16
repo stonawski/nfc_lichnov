@@ -54,6 +54,7 @@ Figtree variable (OFL, self-hosted, wght 300 až 900). Jeden font pro display i 
 | display-lg | clamp(32px, 3.6vw, 48px) | 800 | -0.025em | 1.10 | věta |
 | display-md | clamp(22px, 2vw, 28px) | 700 | -0.015em | 1.20 | věta |
 | skóre | 28 až 44 px | 900 | -0.02em | 1 | tabular-nums |
+| číslo (fakta) | jako display-xl, clamp(40px, 5vw, 72px) | 900 | -0.02em | 1 | tabular-nums |
 | eyebrow / štítek | 13px | 700 | +0.06 až +0.10em | 1 | VERZÁLKY |
 | body-lg | 20px | 400 | 0 | 1.5 | |
 | body | 18px (17px pod 768px) | 400 / 500 | 0 | 1.55 | |

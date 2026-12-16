@@ -28,10 +28,11 @@ const players: PlayerStat[] = [
   { id: 4, name: 'Pančocha', goals: 54, matches: 142 },
   { id: 5, name: 'Michna', goals: 18, matches: 609 },
   { id: 6, name: 'Adámek', goals: 3, matches: 292 },
+  { id: 7, name: 'Laga', goals: 0, matches: 335 },
 ]
 
 describe('rankPlayerStats', () => {
-  it('sorts by goals, then matches, then name, and shares ranks on equal goals', () => {
+  it('sorts by goals, then matches, then name, shares ranks and leaves out players without a goal', () => {
     expect(rankPlayerStats(players, 'goals').map(({ name, rank }) => [rank, name])).toEqual([
       [1, 'Kašpárek'],
       [2, 'Pančocha'],
@@ -42,14 +43,15 @@ describe('rankPlayerStats', () => {
     ])
   })
 
-  it('sorts by matches, then goals', () => {
+  it('sorts by matches, then goals, and keeps players without a goal', () => {
     expect(rankPlayerStats(players, 'matches').map(({ name, rank }) => [rank, name])).toEqual([
       [1, 'Michna'],
       [2, 'Kašpárek'],
-      [3, 'Adámek'],
-      [3, 'Bartoš'],
-      [5, 'Pančocha'],
-      [6, 'Veselka'],
+      [3, 'Laga'],
+      [4, 'Adámek'],
+      [4, 'Bartoš'],
+      [6, 'Pančocha'],
+      [7, 'Veselka'],
     ])
   })
 

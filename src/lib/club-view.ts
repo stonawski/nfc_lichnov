@@ -51,11 +51,13 @@ export type RankedPlayerStat = PlayerStat & { rank: number }
 
 /**
  * Players by `sort` (most first), then by the other count, then by name. Players level on
- * `sort` share a rank: 1, 2, 2, 4.
+ * `sort` share a rank: 1, 2, 2, 4. The goals view is a list of scorers, so players without a
+ * goal are left out of it; the matches view keeps everyone.
  */
 export function rankPlayerStats(players: PlayerStat[], sort: PlayerStatSort): RankedPlayerStat[] {
   const other: PlayerStatSort = sort === 'goals' ? 'matches' : 'goals'
-  const sorted = [...players].sort(
+  const listed = sort === 'goals' ? players.filter((player) => player.goals > 0) : players
+  const sorted = [...listed].sort(
     (a, b) => b[sort] - a[sort] || b[other] - a[other] || a.name.localeCompare(b.name, 'cs'),
   )
 
