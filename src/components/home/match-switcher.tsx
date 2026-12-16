@@ -6,31 +6,10 @@ import { chipClass } from '@/components/chip'
 import { NextMatchCard } from '@/components/home/next-match-card'
 import { RecentCard } from '@/components/home/recent-card'
 import type { HomeTeam } from '@/components/home/types'
-import { featuredIndex, msToNextSecond } from '@/lib/countdown'
+import { featuredFixtures, useNow } from '@/components/home/use-match-clock'
 import { cx } from '@/lib/cx'
 
 const CARDS_ID = 'zapasy-tymu'
-
-/**
- * Current time in ms, ticking on every whole second after mount. The first render uses
- * `initial` (the server's render time), so the server HTML and hydration match.
- */
-function useNow(initial: number): number {
-  const [now, setNow] = useState(initial)
-
-  useEffect(() => {
-    let timer: number
-    function tick() {
-      const current = Date.now()
-      setNow(current)
-      timer = window.setTimeout(tick, msToNextSecond(current))
-    }
-    timer = window.setTimeout(tick, 0)
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  return now
-}
 
 /**
  * Whether the scrolling chip row has more chips to the right. Starts true so the fade is in the
@@ -75,12 +54,7 @@ export function MatchSwitcher({ teams, initialSlug, renderedAt }: MatchSwitcherP
   const [chipRow, moreChips] = useMoreToTheRight()
   const team = teams.find((candidate) => candidate.slug === slug) ?? teams[0]
 
-  const index = featuredIndex(
-    team.fixtures.map((fixture) => Date.parse(fixture.kickoff)),
-    now,
-  )
-  const featured = index === -1 ? null : team.fixtures[index]
-  const following = index === -1 ? [] : team.fixtures.slice(index + 1, index + 3)
+  const { featured, following } = featuredFixtures(team.fixtures, now)
 
   return (
     <>

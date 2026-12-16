@@ -38,6 +38,7 @@ type TeamSeason = {
   team_id: string
   season: string
   facr_team_id: number
+  facr_competition_id: number
   active: boolean
   teams: { slug: string; name: string; sort_order: number | null; active: boolean }
 }
@@ -47,7 +48,9 @@ const loadTeamSeasons = unstable_cache(
   async (): Promise<TeamSeason[]> => {
     const { data, error } = await createClient()
       .from('team_seasons')
-      .select('team_id, season, facr_team_id, active, teams!inner(slug, name, sort_order, active)')
+      .select(
+        'team_id, season, facr_team_id, facr_competition_id, active, teams!inner(slug, name, sort_order, active)',
+      )
 
     if (error) throw new Error(`Loading team seasons failed: ${error.message}`)
     return data
@@ -101,6 +104,30 @@ const loadSeasonMatches = unstable_cache(
   ['season-matches'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )
+
+export type CurrentTeamSeason = {
+  teamId: string
+  season: string
+  /** Our FAČR team id this season, e.g. to find our row in the standings. */
+  facrTeamId: number
+  facrCompetitionId: number
+}
+
+/** The team's active `team_seasons` row of the current season, or null. */
+export async function getCurrentTeamSeason(teamSlug: string): Promise<CurrentTeamSeason | null> {
+  const teamSeasons = await loadTeamSeasons()
+  const season = currentSeason(teamSeasons)
+  if (!season) return null
+  const row = activeTeamSeasons(teamSeasons, season).find((r) => r.teams.slug === teamSlug)
+  return row
+    ? {
+        teamId: row.team_id,
+        season: row.season,
+        facrTeamId: row.facr_team_id,
+        facrCompetitionId: row.facr_competition_id,
+      }
+    : null
+}
 
 export type SeasonTeam = { slug: string; name: string }
 

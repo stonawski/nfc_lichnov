@@ -82,6 +82,7 @@ export const partners: readonly Partner[] = [
   {
     name: 'Kamenictví Oczadly',
     tier: 'supporter',
+    url: 'https://kamenictvi-oczadly.cz',
     logo: { src: '/sponsors/oczadly.webp', width: 1217, height: 600 },
   },
   {
@@ -93,6 +94,8 @@ export const partners: readonly Partner[] = [
     // From the old site's ad (img1.jpg.jpg), resized to 400px.
     name: 'Japstav Morava s.r.o.',
     tier: 'supporter',
+    // As on the old site: japstav.cz does not answer over https.
+    url: 'http://www.japstav.cz/?clanek=134',
     logo: { src: '/sponsors/japstav.webp', width: 400, height: 299 },
   },
 ]
