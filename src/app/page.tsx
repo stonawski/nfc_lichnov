@@ -1,5 +1,10 @@
 import { HomeHero } from '@/components/home/home-hero'
 import { HomeMatches } from '@/components/home/home-matches'
+import { HomePartners } from '@/components/home/home-partners'
+import { HomeLatestNews } from '@/components/home/latest-news'
+import { HomeRecruitment } from '@/components/home/recruitment'
+import { HomeTeams } from '@/components/home/team-tiles'
+import { HomeThisWeek } from '@/components/home/this-week'
 import { club } from '@/config/club'
 import { type HeroArticle, getHeroArticle } from '@/lib/news'
 
@@ -24,6 +29,12 @@ export default async function HomePage() {
       {article && <h1 className="sr-only">{club.shortName}</h1>}
       <HomeHero article={article} />
       <HomeMatches />
+      <HomeThisWeek />
+      {/* The hero post does not repeat in the list. */}
+      <HomeLatestNews excludeId={article?.id} />
+      <HomeTeams />
+      <HomeRecruitment />
+      <HomePartners />
     </>
   )
 }

@@ -31,7 +31,9 @@ const dateTimeFormat = czech({ dateStyle: 'full', timeStyle: 'short' })
 const timeFormat = czech({ hour: 'numeric', minute: '2-digit' })
 const shortDateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric' })
 const dateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' })
-const dayFormat = czech({ weekday: 'long', day: 'numeric', month: 'long' })
+const weekdayDateFormat = czech({ weekday: 'long', day: 'numeric', month: 'numeric' })
+const fullDateFormat = czech({ weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })
+const longDateFormat = czech({ day: 'numeric', month: 'long', year: 'numeric' })
 const monthFormat = czech({ month: 'long', year: 'numeric' })
 
 /** Prague calendar and clock fields at `instantMs`. */
@@ -86,9 +88,19 @@ export function formatDate(instant: Date): string {
   return dateFormat.format(instant)
 }
 
-/** "neděle 21. března" */
-export function formatDay(instant: Date): string {
-  return dayFormat.format(instant)
+/** "sobota 19. 12." */
+export function formatWeekdayDate(instant: Date): string {
+  return weekdayDateFormat.format(instant)
+}
+
+/** "sobota 13. 3. 2027" */
+export function formatFullDate(instant: Date): string {
+  return fullDateFormat.format(instant)
+}
+
+/** "19. prosince 2026", e.g. for the publication date of a post. */
+export function formatLongDate(instant: Date): string {
+  return longDateFormat.format(instant)
 }
 
 /** "březen 2027" */

@@ -143,10 +143,10 @@ export async function getSeasonTeams(): Promise<SeasonTeam[]> {
 }
 
 /**
- * Next scheduled match of a team that has not kicked off yet, or null. Matches awaiting their
- * report are never "next".
+ * Next scheduled match that has not kicked off yet, of one team or of any team, or null.
+ * Matches awaiting their report are never "next".
  */
-export async function getNextMatch(teamSlug: string): Promise<MatchView | null> {
+export async function getNextMatch(teamSlug?: string): Promise<MatchView | null> {
   const now = Date.now()
   const matches = await getSeasonMatches(teamSlug)
   return matches.find((match) => isUpcoming(match, now)) ?? null

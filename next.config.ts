@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
         hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
         pathname: '/news/**',
       },
+      // Team photos (teams.hero_image_url), same bucket, keys club/team-<team id>/<file name>.
+      {
+        protocol: 'https',
+        hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
+        pathname: '/club/**',
+      },
     ],
   },
 }
