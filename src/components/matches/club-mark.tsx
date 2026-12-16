@@ -2,9 +2,10 @@ import Image from 'next/image'
 
 import { cx } from '@/lib/cx'
 
-export type ClubMarkSize = 40 | 56 | 64
+export type ClubMarkSize = 24 | 40 | 56 | 64
 
 const initialsSize: Record<ClubMarkSize, string> = {
+  24: 'text-[10px]',
   40: 'text-[15px]',
   56: 'text-[20px]',
   64: 'text-[24px]',

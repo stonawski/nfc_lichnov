@@ -110,6 +110,16 @@ export function pragueDayKey(instant: Date): string {
   return `${year}-${pad(month)}-${pad(day)}`
 }
 
+export type SeasonHalf = 'podzim' | 'jaro'
+
+/**
+ * Half of the football season for `instant` in Prague: August to December is the autumn
+ * (podzim), January to July the spring (jaro).
+ */
+export function seasonHalf(instant: Date): SeasonHalf {
+  return pragueFields(instant.getTime()).month >= 8 ? 'podzim' : 'jaro'
+}
+
 /** Prague calendar month of `instant` as "2027-03", for grouping. */
 export function pragueMonthKey(instant: Date): string {
   return pragueDayKey(instant).slice(0, 7)

@@ -1,6 +1,6 @@
 import { Container } from '@/components/container'
 import { PartnerStrip } from '@/components/home/partner-strip'
-import { SectionHeader } from '@/components/home/section-header'
+import { SectionHeader } from '@/components/section-header'
 
 const TITLE_ID = 'partneri-klubu'
 

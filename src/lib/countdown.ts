@@ -4,6 +4,8 @@
  * (already converted from `playing_at` by `@/lib/kickoff` on the server).
  */
 
+import { plural } from '@/lib/plural'
+
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
@@ -39,13 +41,6 @@ export function countdownDigits(parts: CountdownParts): CountdownDigits {
     minutes: pad(parts.minutes),
     seconds: pad(parts.seconds),
   }
-}
-
-/** Czech noun form for `count`: 1 den, 2 až 4 dny, 0 and 5 or more dní. */
-function plural(count: number, [one, few, many]: readonly [string, string, string]): string {
-  if (count === 1) return `${count} ${one}`
-  if (count >= 2 && count <= 4) return `${count} ${few}`
-  return `${count} ${many}`
 }
 
 /** "95 dní, 3 hodiny a 12 minut" for screen readers; minutes are precise enough. */

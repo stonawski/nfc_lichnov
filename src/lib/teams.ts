@@ -39,7 +39,7 @@ export async function getNavTeams(): Promise<NavTeam[]> {
 export const getTeamBySlug = cache(async (slug: string) => {
   const { data, error } = await createClient()
     .from('teams')
-    .select('name, slug')
+    .select('id, name, slug, hero_image_url, active')
     .eq('slug', slug)
     .limit(1)
     .maybeSingle()

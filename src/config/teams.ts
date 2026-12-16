@@ -18,6 +18,13 @@ export function teamColor(slug: string): string {
   return TEAM_COLOR_SLUGS.has(slug) ? `var(--team-${slug})` : 'var(--color-forest)'
 }
 
+/** Adult teams. Everyone else is youth: no roster, and the trainings invite new players. */
+const ADULT_TEAMS: ReadonlySet<string> = new Set(['muzi'])
+
+export function isAdultTeam(slug: string): boolean {
+  return ADULT_TEAMS.has(slug)
+}
+
 /**
  * Teams whose player names may appear on the public site. Youth names stay hidden: FAČR data
  * carries no consent flag (CLAUDE.md). An allowlist, so a new team starts hidden.

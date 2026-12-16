@@ -1,5 +1,5 @@
 import { Container } from '@/components/container'
-import { SectionHeader } from '@/components/home/section-header'
+import { SectionHeader } from '@/components/section-header'
 import { MatchList } from '@/components/matches/match-list'
 import type { MatchView } from '@/lib/match-view'
 import { getUpcoming } from '@/lib/matches'

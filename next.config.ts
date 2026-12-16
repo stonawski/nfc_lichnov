@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
   },
   images: {
-    // Club logos from the FAČR sync (matches.home_team_logo / away_team_logo).
+    // FAČR media: club logos (matches.*_team_logo, standings.club_logo) and player photos
+    // (players.facr_photo_url, stored as is.fotbal.cz, which 404s; see src/lib/roster-view.ts).
     remotePatterns: [
       { protocol: 'https', hostname: 'media.datastore1.fotbal.cz', pathname: '/media/**' },
       // Post covers (news.cover_image): public R2 bucket of the media-upload-url Edge Function,
@@ -24,6 +25,17 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
         pathname: '/club/**',
+      },
+      // Player and staff photos uploaded in the admin (players.photo_url, staff.photo_url).
+      {
+        protocol: 'https',
+        hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
+        pathname: '/players/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
+        pathname: '/staff/**',
       },
     ],
   },
