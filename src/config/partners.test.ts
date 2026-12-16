@@ -25,9 +25,9 @@ describe('partners', () => {
     }
   })
 
-  it('links only over https', () => {
+  it('links only to absolute web addresses', () => {
     for (const { url } of partners) {
-      if (url) expect(url).toMatch(/^https:\/\//)
+      if (url) expect(url).toMatch(/^https?:\/\/[^/]+\./)
     }
   })
 })

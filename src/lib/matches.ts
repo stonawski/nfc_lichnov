@@ -56,6 +56,11 @@ const loadTeamSeasons = unstable_cache(
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )
 
+/** Rows of the teams playing `season`: an active `team_seasons` row of an active team. */
+function activeTeamSeasons(teamSeasons: TeamSeason[], season: string): TeamSeason[] {
+  return teamSeasons.filter((row) => row.season === season && row.active && row.teams.active)
+}
+
 /** Latest season with an active team ("2026/2027"), or null. */
 function currentSeason(teamSeasons: TeamSeason[]): string | null {
   const seasons = teamSeasons.filter((row) => row.active).map((row) => row.season)
@@ -143,10 +148,10 @@ export async function getSeasonTeams(): Promise<SeasonTeam[]> {
 }
 
 /**
- * Next scheduled match that has not kicked off yet, of one team or of any team, or null.
- * Matches awaiting their report are never "next".
+ * Next scheduled match of a team that has not kicked off yet, or null. Matches awaiting their
+ * report are never "next".
  */
-export async function getNextMatch(teamSlug?: string): Promise<MatchView | null> {
+export async function getNextMatch(teamSlug: string): Promise<MatchView | null> {
   const now = Date.now()
   const matches = await getSeasonMatches(teamSlug)
   return matches.find((match) => isUpcoming(match, now)) ?? null
@@ -161,15 +166,34 @@ export async function getRecentResults(teamSlug: string, limit: number): Promise
     .slice(0, limit)
 }
 
+type UpcomingOptions = {
+  /** At most this many matches. */
+  limit?: number
+  /** Only matches kicking off within this many days. */
+  withinDays?: number
+  /** One team (`teams.slug`) instead of all. */
+  teamSlug?: string
+}
+
 /**
- * Scheduled matches kicking off within the next `days` days, soonest first. Matches awaiting
- * their report are never upcoming.
+ * Scheduled matches of active teams that have not kicked off yet, soonest first. Matches
+ * awaiting their report („čeká na zápis") are never upcoming.
  */
-export async function getUpcoming(days: number, teamSlug?: string): Promise<MatchView[]> {
+export async function getUpcoming({ limit, withinDays, teamSlug }: UpcomingOptions = {}): Promise<
+  MatchView[]
+> {
+  const teamSeasons = await loadTeamSeasons()
+  const season = currentSeason(teamSeasons)
+  if (!season) return []
+
+  const active = new Set(activeTeamSeasons(teamSeasons, season).map((row) => row.teams.slug))
   const now = Date.now()
-  const until = now + days * 24 * 60 * 60 * 1000
-  const matches = await getSeasonMatches(teamSlug)
-  return matches.filter((match) => isUpcoming(match, now) && match.kickoff.getTime() < until)
+  const until = withinDays === undefined ? Infinity : now + withinDays * 24 * 60 * 60 * 1000
+  const upcoming = (await getSeasonMatches(teamSlug)).filter(
+    (match) =>
+      active.has(match.team.slug) && isUpcoming(match, now) && match.kickoff.getTime() < until,
+  )
+  return limit === undefined ? upcoming : upcoming.slice(0, limit)
 }
 
 export type HomeTeamMatches = {
@@ -203,8 +227,7 @@ export async function getHomeMatchData(): Promise<HomeTeamMatches[]> {
   const { matches } = await getSeason()
   const now = Date.now()
 
-  return teamSeasons
-    .filter((row) => row.season === season && row.active && row.teams.active)
+  return activeTeamSeasons(teamSeasons, season)
     .sort(
       (a, b) =>
         (a.teams.sort_order ?? Number.MAX_SAFE_INTEGER) -

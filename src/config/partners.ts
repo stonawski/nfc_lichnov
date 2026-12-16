@@ -1,7 +1,11 @@
 /**
  * Club partners in display order, grouped by tier. Logos live in `public/sponsors/`; width and
- * height are the file's own pixel size. Partners without a logo file are shown by name. Only
- * URLs confirmed by the club are listed.
+ * height are the file's own pixel size. Partners without a logo file are shown by name.
+ *
+ * URLs come from the club or from the old wbs site (migration/parsed/partners.json of the
+ * previous project); none are made up. Where the old http link redirects to https, the https
+ * address is used. Unused files kept in public/sponsors/: autohorecka.webp (Auto Horečka, no
+ * longer a partner) and stihl.webp (Agrocar's Stihl logo, carries a converter watermark).
  */
 
 export type PartnerTier = 'general' | 'main' | 'partner' | 'supporter'
@@ -43,23 +47,26 @@ export const partners: readonly Partner[] = [
   {
     name: 'Hummel',
     tier: 'partner',
+    // The old site linked the Hummel logo to Inasport, the Czech Hummel distributor.
+    url: 'https://www.inasport.cz',
     logo: { src: '/sponsors/hummel.webp', width: 249, height: 202 },
   },
   {
     name: 'Rožnovská travní semena s.r.o.',
     tier: 'partner',
+    url: 'https://www.roznovska-travni.cz',
     logo: { src: '/sponsors/roznov.webp', width: 203, height: 199 },
   },
   {
-    // The logo reads "Dům Krmiva Zahrada, Tomáš Střalka".
-    name: 'Tomáš Strálka (Moragro)',
+    name: 'Tomáš Střalka (Dům Krmiva Zahrada)',
     tier: 'partner',
     logo: { src: '/sponsors/stralka.webp', width: 1600, height: 400 },
   },
   {
-    // public/sponsors/stihl.webp also exists; it is unused (and carries a converter watermark).
     name: 'Agrocar Stihl',
     tier: 'partner',
+    // As on the old site: agrocar.cz does not answer over https.
+    url: 'http://www.agrocar.cz/',
     logo: { src: '/sponsors/agrocar.webp', width: 200, height: 150 },
   },
   {
@@ -67,10 +74,8 @@ export const partners: readonly Partner[] = [
     tier: 'partner',
     logo: { src: '/sponsors/zd_javornik.webp', width: 1280, height: 429 },
   },
-  { name: 'Allianz', tier: 'supporter' },
   {
-    // The logo reads "Allianz | Ing. Jiří Holub".
-    name: 'Ing. Jiří Holub',
+    name: 'Allianz, Ing. Jiří Holub',
     tier: 'supporter',
     logo: { src: '/sponsors/holub.webp', width: 1600, height: 400 },
   },
@@ -84,5 +89,10 @@ export const partners: readonly Partner[] = [
     tier: 'supporter',
     logo: { src: '/sponsors/matus.webp', width: 1200, height: 600 },
   },
-  { name: 'Japstav Morava s.r.o.', tier: 'supporter' },
+  {
+    // From the old site's ad (img1.jpg.jpg), resized to 400px.
+    name: 'Japstav Morava s.r.o.',
+    tier: 'supporter',
+    logo: { src: '/sponsors/japstav.webp', width: 400, height: 299 },
+  },
 ]

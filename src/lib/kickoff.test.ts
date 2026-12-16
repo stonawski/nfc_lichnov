@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatDate,
-  formatFullDate,
   formatKickoff,
   formatLongDate,
   formatMonth,
@@ -87,7 +86,6 @@ describe('formatting in Prague time', () => {
     expect(formatShortDate(instant)).toBe('čt 31. 12.')
     expect(formatDate(instant)).toBe('čt 31. 12. 2026')
     expect(formatWeekdayDate(instant)).toBe('čtvrtek 31. 12.')
-    expect(formatFullDate(instant)).toBe('čtvrtek 31. 12. 2026')
     expect(formatLongDate(instant)).toBe('31. prosince 2026')
   })
 })
