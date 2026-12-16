@@ -33,7 +33,28 @@ function classes(variant: ButtonVariant, className?: string) {
   )
 }
 
-function Label({ chevron, children }: { chevron: boolean; children: ReactNode }) {
+type LabelProps = { variant: ButtonVariant; chevron: boolean; children: ReactNode }
+
+/**
+ * The link variant keeps the label and the chevron in one inline run, joined by a no-break
+ * space, so the underline runs on under the chevron. As separate flex items it would break in
+ * the gap between them.
+ */
+function Label({ variant, chevron, children }: LabelProps) {
+  if (variant === 'link') {
+    return (
+      <span>
+        {children}
+        {chevron && (
+          <>
+            {'\u00a0'}
+            <span aria-hidden="true">›</span>
+          </>
+        )}
+      </span>
+    )
+  }
+
   return (
     <>
       {children}
@@ -54,7 +75,9 @@ export function Button({
 }: ButtonProps) {
   return (
     <button type={type} className={classes(variant, className)} {...props}>
-      <Label chevron={chevron}>{children}</Label>
+      <Label variant={variant} chevron={chevron}>
+        {children}
+      </Label>
     </button>
   )
 }
@@ -82,7 +105,9 @@ export function ButtonLink({
         rel="noopener noreferrer"
         className={classes(variant, className)}
       >
-        <Label chevron={chevron}>{children}</Label>
+        <Label variant={variant} chevron={chevron}>
+          {children}
+        </Label>
         <span className="sr-only"> (otevře se v novém okně)</span>
       </a>
     )
@@ -90,7 +115,9 @@ export function ButtonLink({
 
   return (
     <Link href={href} className={classes(variant, className)}>
-      <Label chevron={chevron}>{children}</Label>
+      <Label variant={variant} chevron={chevron}>
+        {children}
+      </Label>
     </Link>
   )
 }
