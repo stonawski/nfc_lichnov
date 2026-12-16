@@ -1,12 +1,12 @@
 import { MatchRow } from '@/components/matches/match-row'
-import { formatDay, formatMonth, pragueDayKey, pragueMonthKey } from '@/lib/kickoff'
+import { formatMonth, formatWeekdayDate, pragueDayKey, pragueMonthKey } from '@/lib/kickoff'
 import type { MatchView } from '@/lib/match-view'
 
 export type MatchGrouping = 'month' | 'day'
 
 type MatchGroup = { key: string; label: string; matches: MatchView[] }
 
-/** Sentence case for headings (DESIGN.md): "září 2026" becomes "Září 2026". */
+/** Sentence case for headings (DESIGN.md): "září 2026" becomes "Září 2026", "sobota 19. 12." "Sobota 19. 12.". */
 function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1)
 }
@@ -20,7 +20,7 @@ function groupMatches(matches: MatchView[], by: MatchGrouping): MatchGroup[] {
     if (last?.key === key) {
       last.matches.push(match)
     } else {
-      const label = by === 'month' ? formatMonth(match.kickoff) : formatDay(match.kickoff)
+      const label = by === 'month' ? formatMonth(match.kickoff) : formatWeekdayDate(match.kickoff)
       groups.push({ key, label: capitalize(label), matches: [match] })
     }
   }
@@ -29,7 +29,7 @@ function groupMatches(matches: MatchView[], by: MatchGrouping): MatchGroup[] {
 
 type MatchListProps = {
   matches: MatchView[]
-  /** Month headings ("Září 2026") or day headings ("Sobota 16. srpna"). */
+  /** Month headings ("Září 2026") or day headings ("Sobota 19. 12."). */
   groupBy?: MatchGrouping
   /** Level of the group headings in the page outline. */
   headingLevel?: 2 | 3

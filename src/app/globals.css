@@ -74,6 +74,22 @@
       transform: rotateX(0deg);
     }
   }
+
+  /*
+   * Partner logo strip on the home page: two copies of the list move right by one copy per
+   * cycle, so the loop is seamless. The strip sets the duration from the measured width
+   * (about 40 px/s); this one is only the first frame's estimate.
+   */
+  --animate-partners: partners-scroll 75s linear infinite;
+
+  @keyframes partners-scroll {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
 }
 
 /*
@@ -92,6 +108,32 @@
       rgb(31 26 23 / 0) 100%
     ),
     linear-gradient(to right, rgb(31 26 23 / 0.6) 0%, rgb(31 26 23 / 0) 55%);
+}
+
+/*
+ * Ink behind the text of photo tiles (DESIGN.md section 6, Dlaždice). Goes on the tile's text
+ * block, inside a tile with `isolate`. The gradient is anchored to the text, not to the tile:
+ * 90 % at the bottom edge, 70 % at the top of the text block, then 0 over --scrim-fade above
+ * it. On desktop news tiles that starts about at the middle, as DESIGN.md asks; on small tiles
+ * it starts higher because the text needs it. Paper text is then at least 5.9:1 and paper at
+ * 80 % at least 4.5:1, even on a white photo.
+ */
+@utility tile-scrim {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--scrim-fade, 96px)) 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to top,
+      rgb(31 26 23 / 0.9) 0%,
+      rgb(31 26 23 / 0.7) calc(100% - var(--scrim-fade, 96px)),
+      rgb(31 26 23 / 0) 100%
+    );
+  }
 }
 
 /* Type scale from DESIGN.md section 3 (Typografie). Times and scores always use tabular-nums. */

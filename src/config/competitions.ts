@@ -21,6 +21,11 @@ export const teamCompetitions: Record<string, TeamCompetition> = {
   'mladsi-pripravka': { facrCompetitionId: 72379, name: 'Mladší přípravky, sk. A' },
 }
 
+/** The team's league this season, or null for teams that only play tournaments (předpřípravka). */
+export function teamCompetitionName(teamSlug: string): string | null {
+  return teamCompetitions[teamSlug]?.name ?? null
+}
+
 /** Name to show for a match of `teamSlug` in FAČR competition `facrCompetitionId`. */
 export function competitionLabel(
   teamSlug: string,
