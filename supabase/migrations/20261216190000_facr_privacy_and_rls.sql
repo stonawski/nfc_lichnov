@@ -186,4 +186,7 @@ begin
   end if;
 end
 $verify$;
+
+-- Ensure the new RPC and sanitized match views are available to PostgREST.
+notify pgrst, 'reload schema';
 commit;
