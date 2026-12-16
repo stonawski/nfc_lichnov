@@ -74,7 +74,7 @@ Figtree variable (OFL, self-hosted, wght 300 až 900). Jeden font pro display i 
 ## 5. Fotografie
 
 - Vždy Lichnov: zápas, trénink, areál, klubovna, ples. Nikdy fotobanka v produkci. Dočasné placeholdery jsou označené a před spuštěním se vymění.
-- Žádné barevné filtry. Jediný zásah: přechod do inkoustu zespodu (0 až 85 % přes spodních 60 %) a zleva (0 až 60 % přes levých 55 %) pod textem.
+- Žádné barevné filtry. Jediný zásah: přechod do inkoustu pod textem. Zespodu: 85 % u spodního okraje, 64 % ve 62 % výšky (měřeno odspodu), 0 % u horního okraje. Zleva: 60 % u levého okraje, 0 % na 55 % šířky. Požadavek: nejsvětlejší místo pod jakýmkoli textem má aspoň 65 % inkoustu, tedy kontrast papírového textu nejméně 5.0:1 i na bílé fotce.
 - Ořezy: hero 16:9 (mobil 4:5), dlaždice 4:3, tým 3:2, hráč 1:1, OG 1200×630.
 - Mládež: obličeje zblízka jen se souhlasem rodičů evidovaným v adminu (`consent`). Bez souhlasu záběry zezadu, z dálky, nebo bez dětí.
 - Fallback bez fotky: lesní plocha se znakem v 8 % krytí v pravém dolním rohu. Nikdy šedý obdélník, nikdy ikona fotoaparátu.

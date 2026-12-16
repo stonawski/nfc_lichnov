@@ -78,12 +78,10 @@
 
 /*
  * Readability overlay on the home hero photo: ink only, never green (DESIGN.md sections 1 and 5).
- * DESIGN.md asks for 0 to 85 % from the bottom over the lower 60 % and 0 to 60 % from the left
- * over the left 55 %. On a light photo that leaves the top of the hero text at 1 to 37 % ink
- * (paper text 1.0 to 2.2:1). The bottom layer is therefore stronger: 85 % at the bottom edge,
- * still 64 % at 62 % of the height, 0 at the top. The lightest point under any hero text then
- * has at least 65 % ink, so paper text is at least 5.0:1 even on a white photo (checked for
- * 390 to 1920 px wide heroes with up to four title lines). The left layer is as specified.
+ * Bottom: 85 % at the bottom edge, 64 % at 62 % of the height, 0 at the top. Left: 60 % to 0
+ * over the left 55 %. The lightest point under any hero text has at least 65 % ink, so paper
+ * text is at least 5.0:1 even on a white photo (checked for 390 to 1920 px wide heroes with up
+ * to four title lines).
  */
 @utility hero-scrim {
   background-image:
