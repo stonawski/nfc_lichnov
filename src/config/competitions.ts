@@ -7,6 +7,11 @@ type TeamCompetition = {
   /** FAČR competition this name belongs to (team_seasons.facr_competition_id). */
   facrCompetitionId: number
   name: string
+  /**
+   * Drawn matches go to a penalty shootout: the winner gets 2 points, the loser 1, and FAČR
+   * counts them as wins and losses in the table.
+   */
+  penaltyShootouts?: boolean
 }
 
 /**
@@ -14,7 +19,7 @@ type TeamCompetition = {
  * competition (a new season, a cup) falls back to FAČR's own name instead of a wrong label.
  */
 export const teamCompetitions: Record<string, TeamCompetition> = {
-  muzi: { facrCompetitionId: 72171, name: 'Okresní přebor Nový Jičín' },
+  muzi: { facrCompetitionId: 72171, name: 'Okresní přebor Nový Jičín', penaltyShootouts: true },
   dorost: { facrCompetitionId: 72295, name: '6. liga dorostu, sk. C' },
   'starsi-zaci': { facrCompetitionId: 72302, name: '5. liga starších žáků, sk. B' },
   'starsi-pripravka': { facrCompetitionId: 72368, name: 'Starší přípravky, sk. A' },
@@ -24,6 +29,14 @@ export const teamCompetitions: Record<string, TeamCompetition> = {
 /** The team's league this season, or „Turnaje" for teams that only play tournaments. */
 export function teamCompetitionLabel(teamSlug: string): string {
   return teamCompetitions[teamSlug]?.name ?? 'Turnaje'
+}
+
+/** True when draws in FAČR competition `facrCompetitionId` are decided by penalties. */
+export function decidesDrawsByPenalties(facrCompetitionId: number): boolean {
+  return Object.values(teamCompetitions).some(
+    (competition) =>
+      competition.facrCompetitionId === facrCompetitionId && competition.penaltyShootouts === true,
+  )
 }
 
 /** Name to show for a match of `teamSlug` in FAČR competition `facrCompetitionId`. */

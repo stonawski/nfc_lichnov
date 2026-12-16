@@ -61,6 +61,9 @@ type scale, components, photography, language and the forbidden list.
 - Přípravky play without results: FAČR stores their played matches as 0:0. Never show a score,
   result or goals for them (`recordsScores` in `src/config/competitions.ts`).
 - Readable competition names come from `src/config/competitions.ts`, not `competition_name`.
+- `news.content` is plain text from the admin's textarea (blank line = new paragraph). Render it
+  with `ArticleBody` (`contentParagraphs` in `src/lib/news-view.ts`), never as HTML. News data
+  goes through `src/lib/news.ts`.
 - Youth team FAČR ids live in `team_seasons`, not `teams`.
 - Never select `players.birth_date` or any `source_payload` in frontend code. ESLint rejects
   string literals that name them.

@@ -5,6 +5,7 @@ import { Chip } from '@/components/chip'
 import { Container } from '@/components/container'
 import { newsCategoryLabel } from '@/config/news'
 import type { HeroArticle } from '@/lib/news'
+import { articleHref } from '@/lib/news-view'
 
 /** Lichnov pitch, for posts without a cover and for the static fallback. */
 const FALLBACK_PHOTO = '/hero-lichnov-field.webp'
@@ -42,7 +43,7 @@ export function HomeHero({ article }: { article: HeroArticle | null }) {
                 {article.title}
               </h2>
               <ButtonLink
-                href={`/aktuality/${encodeURIComponent(article.slug)}`}
+                href={articleHref(article)}
                 variant="paper"
                 chevron
                 className="mt-6 md:mt-8"

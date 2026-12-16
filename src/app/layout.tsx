@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { club } from '@/config/club'
+import { SITE_URL } from '@/lib/site-url'
 
 import './globals.css'
 
@@ -30,7 +31,7 @@ const figtreeItalic = localFont({
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: SITE_URL,
   title: {
     default: club.shortName,
     template: `%s | ${club.shortName}`,

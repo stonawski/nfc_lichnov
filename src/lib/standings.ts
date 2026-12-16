@@ -42,6 +42,8 @@ export type StandingRow = {
 }
 
 export type Standings = {
+  /** FAČR competition of the table (`team_seasons.facr_competition_id`). */
+  facrCompetitionId: number
   rows: StandingRow[]
   /** Latest `last_synced_at` of the table, ISO 8601. */
   updatedAt: string | null
@@ -63,6 +65,7 @@ export async function getStandings(teamSlug: string): Promise<Standings | null> 
   if (rows.length === 0) return null
 
   return {
+    facrCompetitionId: teamSeason.facrCompetitionId,
     rows: rows.map((row) => ({
       facrTeamId: row.facr_team_id,
       rank: row.rank,

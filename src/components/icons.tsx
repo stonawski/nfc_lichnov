@@ -78,6 +78,15 @@ export function ChevronIcon(props: IconProps) {
   )
 }
 
+/** Play triangle for the video placeholder button. */
+export function PlayIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M7 4.5v15L19.5 12z" />
+    </Svg>
+  )
+}
+
 export function MenuIcon(props: IconProps) {
   return (
     <Svg {...props}>

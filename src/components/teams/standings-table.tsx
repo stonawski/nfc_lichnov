@@ -1,4 +1,5 @@
 import { ClubMark } from '@/components/matches/club-mark'
+import { decidesDrawsByPenalties } from '@/config/competitions'
 import { cx } from '@/lib/cx'
 import { formatLongDate } from '@/lib/kickoff'
 import { OUR_CREST } from '@/lib/match-view'
@@ -20,9 +21,24 @@ function Abbr({ short, title }: { short: string; title: string }) {
 
 /**
  * League table from the FAČR sync. Our row has a club-green bar on the left and bold text.
- * The caption names the source and the latest sync.
+ * The caption names the source and the latest sync. Competitions that decide draws by
+ * penalties get a line under it, because their points do not add up to 3 per win.
  */
 export function StandingsTable({ standings }: { standings: Standings }) {
+  return (
+    <>
+      <StandingsGrid standings={standings} />
+      {decidesDrawsByPenalties(standings.facrCompetitionId) && (
+        <p className="mt-2 text-small text-ink/70">
+          Remízy rozhoduje penaltový rozstřel. Vítěz získá 2 body, poražený 1 bod a FAČR je
+          započítává do výher a proher.
+        </p>
+      )}
+    </>
+  )
+}
+
+function StandingsGrid({ standings }: { standings: Standings }) {
   return (
     <table className="w-full caption-bottom border-collapse text-left">
       <caption className="mt-4 text-left text-small text-ink/70">
