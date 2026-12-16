@@ -1,5 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// Hosted Edge Functions must return before the platform worker limit.
+// The normal full sync completes in ~36s; leave generous headroom for
+// finalizing the database log even when FAČR is unreachable.
+const SYNC_RUN_BUDGET_MS = 105_000;
+const SYNC_CHILD_TIMEOUT_MS = 30_000;
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
     status,
@@ -38,8 +44,19 @@ async function callSyncFunction(
   serviceRoleKey: string,
   syncSecret: string,
   functionName: string,
-  slug: string
+  slug: string,
+  deadlineAtMs: number
 ): Promise<SyncResult> {
+  const remainingMs = deadlineAtMs - Date.now();
+  if (remainingMs <= 5_000) {
+    return {
+      function: functionName,
+      success: false,
+      status: 504,
+      error: "Sync run time budget exhausted before calling child function",
+    };
+  }
+
   try {
     const response = await fetch(
       `${supabaseUrl}/functions/v1/${functionName}`,
@@ -61,6 +78,9 @@ async function callSyncFunction(
         body: JSON.stringify({
           slug,
         }),
+        signal: AbortSignal.timeout(
+          Math.min(SYNC_CHILD_TIMEOUT_MS, remainingMs - 5_000)
+        ),
       }
     );
 
@@ -91,11 +111,16 @@ async function callSyncFunction(
       data,
     };
   } catch (error) {
+    const isTimeout =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError");
     return {
       function: functionName,
       success: false,
-      status: 500,
-      error: getErrorMessage(error),
+      status: isTimeout ? 504 : 500,
+      error: isTimeout
+        ? `${functionName} did not respond within the run time budget`
+        : getErrorMessage(error),
     };
   }
 }
@@ -207,6 +232,8 @@ Deno.serve(async (req) => {
   // ==========================================================
   // HLAVNÍ SYNC LOG
   // ==========================================================
+
+  const deadlineAtMs = Date.now() + SYNC_RUN_BUDGET_MS;
 
   const {
     data: syncLog,
@@ -354,7 +381,8 @@ Deno.serve(async (req) => {
           serviceRoleKey,
           syncSecret,
           "sync-team",
-          team.slug
+          team.slug,
+          deadlineAtMs
         );
 
       teamResult.steps.push(
@@ -393,7 +421,8 @@ Deno.serve(async (req) => {
           serviceRoleKey,
           syncSecret,
           "sync-standings",
-          team.slug
+          team.slug,
+          deadlineAtMs
         );
 
       teamResult.steps.push(
@@ -421,7 +450,8 @@ Deno.serve(async (req) => {
           serviceRoleKey,
           syncSecret,
           "sync-match-details",
-          team.slug
+          team.slug,
+          deadlineAtMs
         );
 
       teamResult.steps.push(
