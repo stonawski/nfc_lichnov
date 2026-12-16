@@ -3,11 +3,29 @@
 ## Stav v repozitáři k 16. 12. 2026
 
 - Ve větvi `chatgpt/facr-data-privacy-hardening` jsou připravené změny frontendových dotazů, databázová migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql` a read-only kontrola `supabase/audit/20261216_facr_security_and_scheduler.sql`.
-- **Zdrojový kód nasazené FAČR Edge Function dosud nebyl do repozitáře stažen.** GitHub obsahuje jen media-related Edge Functions a k přímému načtení FAČR nasazení nebyla v dané relaci dostupná volatelná Supabase akce. Kód nesmíme nahrazovat rekonstrukcí podle databázových tabulek.
+- **`sync-all` stažena z uživatelem poskytnutého exportu Supabase Dashboardu a přesně zaverzována:** `supabase/functions/sync-all/index.ts`. Kontrolní Git blob SHA `6cca45b54cfcefac5948c52df249e060707708d3` přesně odpovídá obsahu souboru `source/index.ts` ze ZIPu. **Zbývá stáhnout a zaverzovat tři nasazené podfunkce** `sync-team`, `sync-standings`, `sync-match-details`; samotná `sync-all` jejich zdrojový kód neobsahuje.
 - **Spouštěč FAČR synchronizace zatím není ověřený.** V repozitáři není naplánovaný GitHub Actions workflow; `pg_cron`, cron-job.org, externí server a jiný scheduler lze rozlišit teprve kontrolou skutečného projektu.
 - **Nezapisujte žádný FAČR token ani service-role klíč do GitHubu, SQL audit výsledků nebo PR komentářů.** Nasazené secrets se obnovují zvlášť.
 
 ## 1. Verzionování nasazené FAČR Edge Function
+
+### Aktuální export: `sync-all`
+
+Uživatel nahrál `sync-all.zip` stažený z Dashboardu. Archiv obsahuje pouze `source/index.ts`, který je přesně zkopírován do `supabase/functions/sync-all/index.ts` bez úprav a redeploye. Tajné hodnoty jsou čteny ze `SYNC_SECRET` a `SUPABASE_SERVICE_ROLE_KEY` přes `Deno.env.get`, nejsou vloženy do repozitáře.
+
+`sync-all` postupně volá tyto **samostatně nasazené funkce**, každou pomocí POST, `Authorization: Bearer <server-only-key>` a `x-sync-secret`:
+
+1. `sync-team` – synchronizace zápasů. Pokud selže, následující funkce pro daný tým se již nespouštějí.
+2. `sync-standings` – synchronizace tabulek. Případná chyba nezastaví následující krok.
+3. `sync-match-details` – detaily zápasů a hráči.
+
+**Tyto tři funkce je nutné exportovat zvlášť.** Supabase Dashboard → Edge Functions → rozkliknout název funkce → **Download** (v pravém horním rohu). Po bezpečnostní kontrole ZIPů uložit jejich `source/index.ts` do odpovídající složky v `supabase/functions/`. Na nasazených funkcích nic neměnit.
+
+### Zjištění k plánování
+
+Funkce podporuje JSON parametr `{"scheduled": true}`. V tomto režimu synchronizaci provede pouze při místní hodině 20 v časové zóně `Europe/Prague`; jinak vrací `skipped: true`. **Neurčuje tím samotný cron zdroj.** Bez konfigurace `cron.job` či externího scheduleru nelze potvrdit, kdo a jak často endpoint skutečně volá. Pokud volající `scheduled` neposílá, hodinový filtr se nepoužije.
+
+### CLI alternativa k ručnímu exportu
 
 Použijte terminál v kořeni tohoto Git repozitáře (přístup k Supabase projektu potřebuje osobní přihlášení do CLI):
 
