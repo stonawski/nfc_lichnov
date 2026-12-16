@@ -40,3 +40,11 @@ test('timeline requests prefer RLS-aware views over legacy raw tables', () => {
   assert.match(sql, /security_invoker = true/)
   assert.match(data, /Do not touch the raw table if the sanitized view exists/)
 })
+
+test('live-schema migration is intentionally narrow', () => {
+  assert.match(sql, /drop policy if exists "staff public read"/)
+  assert.match(sql, /revoke insert, update, delete, truncate/)
+  assert.match(sql, /raise exception 'Public table without RLS or anon DML still enabled'/)
+  assert.doesNotMatch(sql, /create policy nfc_facr_existing_public_read/)
+  assert.doesNotMatch(sql, /auth\.role\(\)/)
+})

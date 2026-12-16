@@ -1,100 +1,60 @@
-# FAČR synchronizace, ochrana osobních údajů a RLS
+# FAČR: verzování, pg_cron, bezpečnost hráčů a RLS
 
-## Stav v repozitáři k 16. 12. 2026
+**Ověřeno proti živému projektu NFCLichnov: 16. 12. 2026.**
 
-- Ve větvi `chatgpt/facr-data-privacy-hardening` jsou připravené změny frontendových dotazů, databázová migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql` a read-only kontrola `supabase/audit/20261216_facr_security_and_scheduler.sql`.
-- **Všechny čtyři nasazené FAČR Edge Functions jsou zazálohovány ve verzované podobě podle čtyř exportů Supabase Dashboardu:** `sync-all`, `sync-team`, `sync-standings` a `sync-match-details`. Jejich `source/index.ts` byly uloženy do `supabase/functions/<name>/index.ts` beze změn a kontrolní Git SHA každého souboru odpovídá ZIPu. Neproběhl redeploy.
-- **Spouštěč FAČR synchronizace zatím není ověřený.** V repozitáři není naplánovaný GitHub Actions workflow; `pg_cron`, cron-job.org, externí server a jiný scheduler lze rozlišit teprve kontrolou skutečného projektu.
-- **Nezapisujte žádný FAČR token ani service-role klíč do GitHubu, SQL audit výsledků nebo PR komentářů.** Nasazené secrets se obnovují zvlášť.
+## Zdrojové kódy synchronizace
 
-## 1. Verzionování nasazené FAČR Edge Function
+Všechna čtyři nasazená exportovaná `source/index.ts` jsou ve větvi `chatgpt/facr-data-privacy-hardening`, PR #44, soubory:
 
-### Kompletní export všech čtyř funkcí (16. 12. 2026)
+- `supabase/functions/sync-all/index.ts`
+- `supabase/functions/sync-team/index.ts`
+- `supabase/functions/sync-standings/index.ts`
+- `supabase/functions/sync-match-details/index.ts`
 
-Uživatel nahrál čtyři ZIP archivy stažené ze Supabase Dashboardu. Každý obsahoval jeden soubor `source/index.ts`, který je přesně zkopírován do `supabase/functions/<function>/index.ts` bez úprav a bez nového nasazení.
+U všech byla ověřena přesná shoda Git blob SHA s archivem ze Supabase Dashboardu. Kód není předělávaný ani znovu nasazený. Hodnoty `SYNC_SECRET`, `FACR_BEARER_TOKEN` a `SUPABASE_SERVICE_ROLE_KEY` nejsou verzované; zůstávají v Supabase Secrets.
 
-| Funkce | Kontrolní Git blob SHA (shodné s exportem) |
-| --- | --- |
-| `sync-all` | `6cca45b54cfcefac5948c52df249e060707708d3` |
-| `sync-team` | `d32536f433b444000a0d64b49a6ef3ecba41ab05` |
-| `sync-standings` | `cb9967e739b1ea062a1f772fbd701682278e1b1f` |
-| `sync-match-details` | `806fd1d6f490733d1227b7478543d13b302867de` |
+## Způsob a čas spouštění — zjištěno z produkční databáze
 
-Všechny funkce čtou přístupové údaje přes `Deno.env.get`, žádné natvrdo zapsané hodnoty tokenů či service-role klíčů nebyly nalezeny. Názvy potřebných proměnných: `SYNC_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, a u tří podfunkcí také `FACR_BEARER_TOKEN`. Jejich **hodnoty nejsou v GitHubu**. Tento export neobsahuje konfiguraci Supabase secrets ani nastavení případného plánovače. Před obnovou nasazení je nutné tyto provozní podmínky samostatně ověřit.
+**Ověřeno: pg_cron**, nikoliv cron-job.org nebo GitHub Actions.
 
-`sync-all` postupně volá tyto **samostatně nasazené funkce**, každou pomocí POST, `Authorization: Bearer <server-only-key>` a `x-sync-secret`:
+| jobid | Název | Cron UTC | Aktivní |
+| --- | --- | --- | --- |
+| 1 | `nfc-sync-all-18utc` | `0 18 * * *` | ano |
+| 2 | `nfc-sync-all-19utc` | `0 19 * * *` | ano |
 
-1. `sync-team` – synchronizace zápasů. Pokud selže, následující funkce pro daný tým se již nespouštějí.
-2. `sync-standings` – synchronizace tabulek. Případná chyba nezastaví následující krok.
-3. `sync-match-details` – detaily zápasů a hráči.
+Oba posílají `scheduled: true`. `sync-all` v takovém případě pokračuje pouze v hodině **20:00 Europe/Prague**. V létě odpovídá 18:00 UTC, v zimě 19:00 UTC, druhý běh se bezpečně přeskočí. V `cron.job_run_details` je za posledních sedm dní zaznamenáno 7 úspěšných spuštění každého jobu.
 
-**Všechny tři podfunkce již byly samostatně exportovány, zkontrolovány a commitnuty.** Pro případné budoucí obnovení zálohy: Supabase Dashboard → Edge Functions → vybrat konkrétní funkci → Download. Nezaměňovat aktuální ZIP s jinou verzí deploye; po změně kódu zálohu aktualizovat.
+**Důležité — samostatná chyba FAČR synchronizace:** Stav úlohy v `pg_cron` potvrzuje jen odeslání požadavku, nikoli dokončení FAČR synchronizace. V `public.sync_logs` bylo při auditu **6 posledních `sync_all` běhů stále ve stavu `running` (11.–16. 12. 2026)** a v `sync_matches` bylo 12 chyb typu **timeout**, vždy dvakrát denně. Poslední plně úspěšný `sync_all` byl z 10. 12. 2026. **Nejde o prokázaný problém s tokenem**; konkrétní příčinu latence nebo nedostupnosti FAČR API je nutné zjistit z Edge Logs a případné síťové diagnostiky. Cron není potřeba znovu zakládat ani ručně měnit.
 
-### Zjištění k plánování
+Pro bezpečné kontroly bez výpisu cron příkazů (mohou obsahovat tajné hlavičky) slouží `supabase/audit/20261216_facr_security_and_scheduler.sql`.
 
-Funkce podporuje JSON parametr `{"scheduled": true}`. V tomto režimu synchronizaci provede pouze při místní hodině 20 v časové zóně `Europe/Prague`; jinak vrací `skipped: true`. **Neurčuje tím samotný cron zdroj.** Bez konfigurace `cron.job` či externího scheduleru nelze potvrdit, kdo a jak často endpoint skutečně volá. Pokud volající `scheduled` neposílá, hodinový filtr se nepoužije.
+## Stav zabezpečení — před nasazením SQL
 
-### CLI alternativa k ručnímu exportu
+- Všech **18 tabulek** ve `public` má RLS zapnuté (ověřeno dotazem na `pg_class`).
+- `anon` a `authenticated` stále mají efektivní `SELECT` na `players.birth_date` i sedm `source_payload` sloupců v `players`, `teams`, `matches`, `match_events`, `match_players`, `standings` a `staff`.
+- `match_players` a `news_media` mají navíc zbytečné `anon` zápisové GRANTy; RLS již omezuje skutečné zápisy.
+- `staff` má dvě veřejné SELECT policy: správnou pro aktivní členy a zbytečně širokou `staff public read` s `USING (true)`. Před auditem nebyly v tabulce neaktivní záznamy, ale pravidlo by je mohlo zpřístupnit později.
+- Ostatní dostupné politiky publikování článků/alb, galerie, profilů a editora již rozlišují veřejné čtení od oprávněných zápisů. Bezpečnostní scanner navíc hlásil 7 volatelných `SECURITY DEFINER` funkcí a vypnutou ochranu uniklých hesel. Tyto **oddělené** nálezy vyžadují zvláštní vyhodnocení; automaticky nerušit triggerové funkce nebo CMS permission RPC.
 
-Použijte terminál v kořeni tohoto Git repozitáře (přístup k Supabase projektu potřebuje osobní přihlášení do CLI):
+## Oprava v PR #44
 
-```bash
-npx --yes supabase login
-npx --yes supabase functions list --project-ref <PROJECT_REF>
-# Nahraďte přesným názvem ze seznamu, nic nepředpokládejte.
-bash scripts/download-facr-function.sh <PROJECT_REF> <EXACT_FUNCTION_NAME>
-```
+Migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql` byla **přepsána pro skutečné schéma** a je cílená:
 
-Pokud dojde k novému nasazení a je potřeba obnovit export, nejprve porovnejte existující verzovanou funkci s nasazením a zabezpečte zálohu. Skript úmyslně odmítá přepis už existující složky. Pro aktualizaci zálohy si vytvořte novou větev a po kontrole:
+1. U citlivých tabulek odebere tabulkový `SELECT` pro browserové role, odstraní možné jednotlivé granty na `source_payload` a `birth_date` a vrátí pouze dříve přístupné **bezpečné sloupce**. Service-role přístup a vlastní data zůstávají nedotčeny.
+2. Vytvoří `SECURITY INVOKER` pohledy `nfc_public_match_events` a `nfc_public_match_players` (a případné další existující zápasové tabulky) bez raw dat; frontend je již používá.
+3. Přidá `nfc_admin_player_birth_date(uuid)`. Funkce vyžaduje přihlášeného uživatele s právy `can_edit_content()`, anonym ji nemůže volat.
+4. Odebere `anon` INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER ze všech veřejných tabulek, **bez přepisování existujících RLS write policies**.
+5. Odstraní jen širokou `staff public read` policy. Stávající `Public read active staff` a admin policies zůstávají.
+6. V jednom SQL `BEGIN/COMMIT` provede důslednou následnou kontrolu citlivých sloupců, RLS všech tabulek a zápisů `anon`. Při selhání se transakce celá vrátí zpět.
 
-```bash
-git add supabase/functions/<EXACT_FUNCTION_NAME>
-git commit -m "Track deployed FACR synchronization Edge Function"
-```
+**Důležité pro nasazení:** nasadit nový frontend z PR #44 **před** databázovým omezením. Starý frontend ještě používá `birth_date` a některé `SELECT *` dotazy, které po odebrání citlivých sloupců nemusí fungovat. Migraci nejdřív zkoušet na stagingu a mít připravenou zálohu. SQL migrace v GitHubu **neznamená automaticky nasazené SQL**.
 
-**Důležité:** stažení nezajišťuje přesnou identitu provozní funkce automaticky, pokud ji předtím někdo editoval/deploynul jiným způsobem. Nejdříve porovnejte zdroj stažené funkce s jejím nasazením a nastavením JWT/scheduling. Při verzionování nesmí vzniknout nový deploy ani výpadek synchronizace.
+## Kontrola po změnách
 
-Oficiální CLI používá `supabase functions download <NAME> --project-ref <PROJECT_REF> --use-api`.
+- Přes Supabase API s `anon` rolí požadovat `players?select=birth_date` a `matches?select=source_payload`: očekává se odmítnutí oprávnění.
+- Ostatní veřejné údaje aktivních hráčů, zápasy, tabulky, média, sestavy a události musí dál fungovat.
+- Editor může přes oprávněné `nfc_admin_player_birth_date(uuid)` zobrazit datum narození a upravovat profil; přihlášený ne-editor nesmí RPC využít.
+- `anon` nemá žádné DML oprávnění ve schématu `public`; všech 18 tabulek má RLS.
+- Ověřit následné běhy skutečné synchronizace v `sync_logs`, ne pouze `cron.job_run_details`.
 
-## 2. Zjištění spouštěče
-
-V Supabase SQL Editoru spusťte **pouze read-only soubor**:
-
-```text
-supabase/audit/20261216_facr_security_and_scheduler.sql
-```
-
-Poslední sekce vypíše do `NOTICE` pouze `jobid`, `jobname`, `schedule` a příznak, zda text příkazu obsahuje `facr`/`sync`. **Nevypisuje samotný `cron.job.command`**, který by mohl obsahovat tajný klíč.
-
-- Nalezené odpovídající `cron.job` je důkazem konfigurace **pg_cron**, ne nutně úspěšného pravidelného provedení; provozní logy jsou další kontrola.
-- Chybějící záznam v `cron.job` **nevylučuje** externí spouštění; zkontrolujte cron-job.org, Supabase Dashboard / Edge Function invocations, GitHub Actions (žádný `schedule:` tu nyní není) a případný externí server.
-- Bez přístupu k dané konfiguraci není možné poctivě určit konkrétní scheduler ani interval.
-
-## 3. GDPR a řízení přístupu
-
-Migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql`:
-
-1. Zruší celotabulkové SELECT granty na tabulkách, které obsahují `source_payload`, a na `players` s `birth_date`. Obě browserové role (`anon`, `authenticated`) získají SELECT pouze na ostatní sloupce.
-2. Vytvoří RLS-aware views `nfc_public_match_*` bez `source_payload` pro veřejné sestavy a události.
-3. Přidá úzce vymezenou `nfc_admin_player_birth_date(uuid)` RPC. Datum narození se vrací pouze přihlášenému uživateli, kterému `can_edit_content()` potvrdí právo spravovat obsah.
-4. Odstraní anonymní INSERT/UPDATE/DELETE z veřejného schématu a pro existující RLS tabulky vytvoří restriktivní podmínky, které dovolují browserové zápisy pouze editorům. FAČR Edge Function s `service_role` zůstává na serverové straně.
-5. Zapne RLS také pro známé FAČR tabulky, kde dosud nebylo zapnuté, a zkontroluje výsledné sloupcové granty. Nepublikovaná alba a články ponechává pod stávajícími selektivními RLS pravidly.
-
-**Bezpečné pořadí rolloutů:** otestovat na stagingu (včetně anon API a CMS), nasadit nový frontend, **bezprostředně poté** SQL migraci; SQL první může starý frontend rozbít, protože má požadavky na `birth_date` a `SELECT *` z historických událostí. Zpětný editorový fallback je určen pouze pro krátké období před migrací.
-
-**Neexistuje důkaz úspěšného produkčního nasazení tohoto SQL jen proto, že je commitnuté.** Po nasazení znovu spusťte celý audit soubor a zkontrolujte:
-- `anon_can_read = false` a `authenticated_can_read = false` pro `birth_date` a všechna `source_payload`.
-- `anon_insert/anon_update/anon_delete = false` pro každou tabulku.
-- `rls_enabled = true` na všech tabulkách. Tabulky mimo známé FAČR schéma, u nichž je RLS stále vypnuté, vyžadují **individuální opravnou migraci podle jejich dat**. Bez přístupu do živého DB nelze bezpečně odhadovat, které jejich řádky jsou veřejné.
-- RLS pro `news`, `galleries`, `gallery_images`, `news_media` musí pořád bránit čtení nepublikovaných položek; `authenticated` bez práva editora nesmí měnit žádný obsah.
-
-## 4. Minimální staging ověřovací scénáře
-
-- `anon`: čte aktivní hráče bez data narození; přímý pokus `GET players?select=birth_date` musí skončit na chybě oprávnění. Přímý `GET matches?select=source_payload` musí stejně selhat.
-- `authenticated` bez `can_edit_content`: nesmí číst `birth_date` ani `source_payload`, vyvolat admin datum narození RPC nebo zapisovat přes Data API.
-- Editor: smí pracovat s CMS; při otevření detailu hráče vidí datum narození z RPC, změna prezentace hráče dál funguje.
-- Veřejnost: detail zápasu vykreslí sestavy, střelce a události bez chyb 403 / 42703; rozpracované články a alba jsou nepřístupné.
-- FAČR sync: service-role požadavky dál ukládají aktualizace; na anonymním klientovi žádný token ani surová API odpověď není dostupná.
-- Opakovat kontrolu RLS a grantů po každé budoucí migraci přidávající tabulku s osobními údaji.
-
-RLS filtruje řádky, nikoli citlivé sloupce; nutné jsou současně sloupcové granty, bezpečné SELECT dotazy a RLS. Výsledky kontroly z živé DB je potřeba ověřit, nikoli jen odvodit ze souborů v GitHubu.
+Změny nesmí smazat FAČR záznamy ani vypnout současné plánování.
