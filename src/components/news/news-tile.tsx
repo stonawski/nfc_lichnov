@@ -1,9 +1,6 @@
-import Image from 'next/image'
-import Link from 'next/link'
-
 import { Chip } from '@/components/chip'
 import { PublishedDate } from '@/components/news/published-date'
-import { PhotoFallback } from '@/components/photo-fallback'
+import { PhotoTile } from '@/components/photo-tile'
 import { newsCategoryLabel } from '@/config/news'
 import { cx } from '@/lib/cx'
 import type { NewsTeaser } from '@/lib/news'
@@ -45,30 +42,18 @@ export function NewsTile({ post, layout = 'side', headingLevel = 3, preload }: N
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   return (
-    <Link
+    <PhotoTile
       href={articleHref(post)}
-      className={cx(
-        'group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden bg-forest text-paper',
-        crop,
-      )}
+      image={post.coverImage}
+      sizes={sizes}
+      preload={preload}
+      className={cx('aspect-[4/3]', crop)}
     >
-      {post.coverImage ? (
-        <Image
-          src={post.coverImage}
-          alt=""
-          fill
-          sizes={sizes}
-          preload={preload}
-          className="-z-10 object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-brand motion-safe:group-hover:scale-[1.02]"
-        />
-      ) : (
-        <PhotoFallback className="-z-10" />
-      )}
       <div className="tile-scrim flex flex-col items-start p-6 md:p-8">
         <Chip>{newsCategoryLabel(post.category)}</Chip>
         <Heading className="mt-3 max-w-[30ch] text-display-md text-balance">{post.title}</Heading>
         <PublishedDate publishedAt={post.publishedAt} className="mt-2 text-small text-paper/80" />
       </div>
-    </Link>
+    </PhotoTile>
   )
 }

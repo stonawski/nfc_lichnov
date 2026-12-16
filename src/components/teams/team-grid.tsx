@@ -1,7 +1,4 @@
-import Image from 'next/image'
-import Link from 'next/link'
-
-import { PhotoFallback } from '@/components/photo-fallback'
+import { PhotoTile } from '@/components/photo-tile'
 import { teamCompetitionLabel } from '@/config/competitions'
 import { teamColor } from '@/config/teams'
 import { cx } from '@/lib/cx'
@@ -14,21 +11,12 @@ import type { HomeTeamTile } from '@/lib/teams'
  */
 function TeamTile({ team }: { team: HomeTeamTile }) {
   return (
-    <Link
+    <PhotoTile
       href={`/tymy/${encodeURIComponent(team.slug)}`}
-      className="group relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden bg-forest text-paper"
+      image={team.heroImage}
+      sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+      className="aspect-[3/2]"
     >
-      {team.heroImage ? (
-        <Image
-          src={team.heroImage}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          className="-z-10 object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-brand motion-safe:group-hover:scale-[1.02]"
-        />
-      ) : (
-        <PhotoFallback className="-z-10" />
-      )}
       <span
         aria-hidden="true"
         className="absolute inset-y-0 left-0 w-1"
@@ -38,7 +26,7 @@ function TeamTile({ team }: { team: HomeTeamTile }) {
         <span className="text-display-md">{team.name}</span>
         <span className="text-small text-paper/80">{teamCompetitionLabel(team.slug)}</span>
       </span>
-    </Link>
+    </PhotoTile>
   )
 }
 
