@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
     // Club logos from the FAČR sync (matches.home_team_logo / away_team_logo).
     remotePatterns: [
       { protocol: 'https', hostname: 'media.datastore1.fotbal.cz', pathname: '/media/**' },
+      // Post covers (news.cover_image): public R2 bucket of the media-upload-url Edge Function,
+      // keys news/<post id>/<uuid>-<file name>.
+      {
+        protocol: 'https',
+        hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',
+        pathname: '/news/**',
+      },
     ],
   },
 }

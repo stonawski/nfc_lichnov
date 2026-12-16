@@ -44,3 +44,8 @@ export const clubEmailHref = `mailto:${club.email}`
 
 /** Mapy.cz pin on the club grounds (Mapy.com URL API, longitude first). */
 export const clubMapUrl = `https://mapy.com/fnc/v1/showmap?mapset=basic&center=${club.gps.lng},${club.gps.lat}&zoom=17&marker=true`
+
+/** Mapy.cz search for a place by name, e.g. a pitch from FAČR ("Trojanovice I"). */
+export function mapSearchUrl(query: string): string {
+  return `https://mapy.com/fnc/v1/search?query=${encodeURIComponent(query)}`
+}

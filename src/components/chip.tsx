@@ -16,6 +16,11 @@ const variants: Record<ChipVariant, string> = {
   paper: 'bg-paper px-3 py-1.5 text-forest',
 }
 
+/** Chip styles, also for chips that are buttons (the home page team switcher). */
+export function chipClass(variant: ChipVariant = 'green', className?: string) {
+  return cx('inline-flex items-center text-eyebrow', variants[variant], className)
+}
+
 type ChipProps = {
   variant?: ChipVariant
   className?: string
@@ -23,9 +28,5 @@ type ChipProps = {
 }
 
 export function Chip({ variant = 'green', className, children }: ChipProps) {
-  return (
-    <span className={cx('inline-flex items-center text-eyebrow', variants[variant], className)}>
-      {children}
-    </span>
-  )
+  return <span className={chipClass(variant, className)}>{children}</span>
 }

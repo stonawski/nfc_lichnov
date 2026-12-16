@@ -17,6 +17,16 @@ export const RESULT_LABEL: Record<MatchResult, string> = {
   loss: 'prohra',
 }
 
+/**
+ * DESIGN.md score colours on forest: club green for a win (44px only), paper for a draw,
+ * paper at 70 % for a loss.
+ */
+export const SCORE_COLOR: Record<MatchResult, string> = {
+  win: 'text-club-green',
+  draw: 'text-paper',
+  loss: 'text-paper/70',
+}
+
 /** Shown instead of a score or kickoff time. */
 export const STATUS_LABEL: Record<Exclude<MatchStatus, 'scheduled'>, string> = {
   played: 'odehráno',

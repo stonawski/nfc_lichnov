@@ -30,6 +30,7 @@ function czech(options: Intl.DateTimeFormatOptions) {
 const dateTimeFormat = czech({ dateStyle: 'full', timeStyle: 'short' })
 const timeFormat = czech({ hour: 'numeric', minute: '2-digit' })
 const shortDateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric' })
+const dateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' })
 const dayFormat = czech({ weekday: 'long', day: 'numeric', month: 'long' })
 const monthFormat = czech({ month: 'long', year: 'numeric' })
 
@@ -78,6 +79,11 @@ export function formatTime(instant: Date): string {
 /** "ne 21. 3." */
 export function formatShortDate(instant: Date): string {
   return shortDateFormat.format(instant)
+}
+
+/** "ne 21. 3. 2027" */
+export function formatDate(instant: Date): string {
+  return dateFormat.format(instant)
 }
 
 /** "neděle 21. března" */

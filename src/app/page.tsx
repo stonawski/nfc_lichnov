@@ -1,30 +1,29 @@
-import Image from 'next/image'
-
-import { Container } from '@/components/container'
-import { formatDateTime } from '@/lib/kickoff'
-import { getNextMatch } from '@/lib/matches'
+import { HomeHero } from '@/components/home/home-hero'
+import { HomeMatches } from '@/components/home/home-matches'
+import { club } from '@/config/club'
+import { type HeroArticle, getHeroArticle } from '@/lib/news'
 
 export const revalidate = 300
 
-async function nextMatchLine() {
+/** A failed query shows the static hero rather than an error page. */
+async function loadHeroArticle(): Promise<HeroArticle | null> {
   try {
-    const match = await getNextMatch('muzi')
-    if (!match) return 'Příští zápas mužů zatím není v rozpisu.'
-    return `Příští zápas: ${match.home.name} vs ${match.away.name}, ${formatDateTime(match.kickoff)}`
+    return await getHeroArticle()
   } catch (error) {
     console.error(error)
-    return 'Rozpis zápasů se teď nepodařilo načíst.'
+    return null
   }
 }
 
 export default async function HomePage() {
-  const line = await nextMatchLine()
+  const article = await loadHeroArticle()
 
   return (
-    <Container className="flex flex-col items-start gap-8 py-16 md:py-24">
-      <Image src="/brand/logo.svg" alt="Znak NFC Lichnov" width={112} height={112} preload />
-      <h1 className="text-display-xl text-forest">NFC Lichnov</h1>
-      <p className="text-body-lg tabular-nums">{line}</p>
-    </Container>
+    <>
+      {/* The static hero brings its own visible h1; over a post the page title stays hidden. */}
+      {article && <h1 className="sr-only">{club.shortName}</h1>}
+      <HomeHero article={article} />
+      <HomeMatches />
+    </>
   )
 }

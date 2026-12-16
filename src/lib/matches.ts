@@ -3,10 +3,13 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
-import { showsPlayerNames } from '@/config/teams'
+import { recordsScores } from '@/config/competitions'
+import { showsPlayerNames, teamColor } from '@/config/teams'
+import { isFeatured } from '@/lib/countdown'
 import {
   type EventRecord,
   type MatchDetail,
+  type MatchTeam,
   type MatchView,
   isUpcoming,
   toMatchDetail,
@@ -31,14 +34,20 @@ const SEASON_SELECT =
 const DETAIL_SELECT =
   `${MATCH_COLUMNS}, teams!inner(slug, name, facr_team_id), match_events(${EVENT_COLUMNS}), match_players(id, team_side, lineup_type, number, captain, players(first_name, last_name))` as const
 
-type TeamSeason = { team_id: string; season: string; facr_team_id: number; active: boolean }
+type TeamSeason = {
+  team_id: string
+  season: string
+  facr_team_id: number
+  active: boolean
+  teams: { slug: string; name: string; sort_order: number | null; active: boolean }
+}
 
-/** Our FAČR team id per team and season (youth ids live here, not in `teams`). */
+/** Our FAČR team id per team and season (youth ids live here, not in `teams`), with the team. */
 const loadTeamSeasons = unstable_cache(
   async (): Promise<TeamSeason[]> => {
     const { data, error } = await createClient()
       .from('team_seasons')
-      .select('team_id, season, facr_team_id, active')
+      .select('team_id, season, facr_team_id, active, teams!inner(slug, name, sort_order, active)')
 
     if (error) throw new Error(`Loading team seasons failed: ${error.message}`)
     return data
@@ -161,6 +170,62 @@ export async function getUpcoming(days: number, teamSlug?: string): Promise<Matc
   const until = now + days * 24 * 60 * 60 * 1000
   const matches = await getSeasonMatches(teamSlug)
   return matches.filter((match) => isUpcoming(match, now) && match.kickoff.getTime() < until)
+}
+
+export type HomeTeamMatches = {
+  team: MatchTeam & {
+    /** False for přípravky: their matches carry no real score. */
+    recordsScores: boolean
+  }
+  /**
+   * Scheduled matches that are still featured (not kicked off, or kicked off less than
+   * `LIVE_WINDOW_MS` ago), soonest first. The card shows the first one and rolls over to the
+   * next; přípravky list the following ones under „Na programu".
+   */
+  fixtures: MatchView[]
+  /** Latest played matches with a score, newest first. */
+  results: MatchView[]
+}
+
+/** The featured match, two more for „Na programu", and one spare for the rollover. */
+const HOME_FIXTURES = 4
+const HOME_RESULTS = 2
+
+/**
+ * Home page match cards of every active team with a `team_seasons` row in the current season,
+ * by `teams.sort_order`: its next matches and last results, in one call (rows are cached).
+ */
+export async function getHomeMatchData(): Promise<HomeTeamMatches[]> {
+  const teamSeasons = await loadTeamSeasons()
+  const season = currentSeason(teamSeasons)
+  if (!season) return []
+
+  const { matches } = await getSeason()
+  const now = Date.now()
+
+  return teamSeasons
+    .filter((row) => row.season === season && row.active && row.teams.active)
+    .sort(
+      (a, b) =>
+        (a.teams.sort_order ?? Number.MAX_SAFE_INTEGER) -
+          (b.teams.sort_order ?? Number.MAX_SAFE_INTEGER) ||
+        a.teams.name.localeCompare(b.teams.name, 'cs'),
+    )
+    .map(({ teams: { slug, name } }) => {
+      const own = matches.filter((match) => match.team.slug === slug)
+      return {
+        team: { slug, name, color: teamColor(slug), recordsScores: recordsScores(slug) },
+        fixtures: own
+          .filter(
+            (match) => match.status === 'scheduled' && isFeatured(match.kickoff.getTime(), now),
+          )
+          .slice(0, HOME_FIXTURES),
+        results: own
+          .filter((match) => match.status === 'played' && match.score)
+          .reverse()
+          .slice(0, HOME_RESULTS),
+      }
+    })
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
