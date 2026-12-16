@@ -117,3 +117,5 @@ Krátké věty, přítomný čas. Tykání ve výzvách rodičům a dětem („P
 ## 9. Zakázáno
 
 Glassmorphism, stíny, zaoblení přes 2 px, přechody mimo fotky a odpočet, zelený překryv na fotkách, Inter a systémové fonty, ikony v kroužcích jako dekorace, symetrické mřížky karet s obrysy, verzálkové nadpisy, kódy soutěží („MLP A") místo názvů, fotobanka v produkci, emoji.
+
+Výjimka: jemný přechod do papíru na okraji vodorovně posuvného řádku (např. přepínač týmů na mobilu), jen jako náznak dalšího obsahu.
