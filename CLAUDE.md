@@ -64,6 +64,7 @@ type scale, components, photography, language and the forbidden list.
 - `news.content` is plain text from the admin's textarea (blank line = new paragraph). Render it
   with `ArticleBody` (`contentParagraphs` in `src/lib/news-view.ts`), never as HTML. News data
   goes through `src/lib/news.ts`.
+- Club texts live in src/content; they are not editable in the admin.
 - Youth team FAČR ids live in `team_seasons`, not `teams`.
 - Never select `players.birth_date` or any `source_payload` in frontend code. ESLint rejects
   string literals that name them.

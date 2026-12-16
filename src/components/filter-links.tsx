@@ -10,9 +10,14 @@ type FilterLinksProps = {
   options: FilterOption[]
 }
 
-const linkClass =
+const optionClass =
   'text-button underline-offset-[6px] decoration-2 hover:underline hover:decoration-ink/40'
 const activeClass = 'underline decoration-club-green hover:decoration-club-green'
+
+/** A filter option, link or tab: the selected one is underlined in club green. */
+export function filterOptionClass(selected: boolean): string {
+  return cx(optionClass, selected && activeClass)
+}
 
 /** Filter as plain links, rendered on the server. The active one is underlined in club green. */
 export function FilterLinks({ label, options }: FilterLinksProps) {
@@ -24,7 +29,7 @@ export function FilterLinks({ label, options }: FilterLinksProps) {
             <Link
               href={option.href}
               aria-current={option.selected ? 'page' : undefined}
-              className={cx(linkClass, option.selected && activeClass)}
+              className={filterOptionClass(option.selected)}
             >
               {option.label}
             </Link>

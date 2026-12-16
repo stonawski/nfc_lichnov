@@ -18,7 +18,8 @@ import { newsCategoryLabel } from '@/config/news'
 import { cx } from '@/lib/cx'
 import { getMatchDetail } from '@/lib/matches'
 import { getNewsBySlug, getPublishedSlugs, getRelatedNews } from '@/lib/news'
-import { articleHref, bindShortWords, facebookShareUrl } from '@/lib/news-view'
+import { articleHref, facebookShareUrl } from '@/lib/news-view'
+import { bindShortWords } from '@/lib/typography'
 import { absoluteUrl } from '@/lib/site-url'
 
 export const revalidate = 300

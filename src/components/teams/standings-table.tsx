@@ -1,3 +1,4 @@
+import { Abbr } from '@/components/abbr'
 import { ClubMark } from '@/components/matches/club-mark'
 import { decidesDrawsByPenalties } from '@/config/competitions'
 import { cx } from '@/lib/cx'
@@ -10,14 +11,6 @@ const WIDE_ONLY = 'hidden sm:table-cell'
 
 const headCell = 'py-3 text-eyebrow text-ink/70'
 const numberCell = 'px-2 py-3 text-right tabular-nums sm:px-3'
-
-function Abbr({ short, title }: { short: string; title: string }) {
-  return (
-    <abbr title={title} className="no-underline">
-      {short}
-    </abbr>
-  )
-}
 
 /**
  * League table from the FAČR sync. Our row has a club-green bar on the left and bold text.

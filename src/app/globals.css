@@ -167,6 +167,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Číslo (fakta): big fact numbers such as the /klub facts row, display-xl size at weight 900. */
+@utility text-figure {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Eyebrow / štítek: tracking +0.06 až +0.10em; štítek (chip) +0.06em. */
 @utility text-eyebrow {
   font-size: 13px;
