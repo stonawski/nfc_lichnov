@@ -240,7 +240,7 @@ export async function fetchPlayersByTeam(teamId: string, includeInactive = false
   ensureConfigured()
   let query = supabase
     .from('players')
-    .select('id,team_id,facr_player_id,first_name,last_name,birth_date,number,position,photo_url,facr_photo_url,bio,matches_count,goals_count,yellow_cards,red_cards,active,sort_order')
+    .select('id,team_id,facr_player_id,first_name,last_name,number,position,photo_url,facr_photo_url,bio,matches_count,goals_count,yellow_cards,red_cards,active,sort_order')
     .eq('team_id', teamId)
     .order('sort_order', { ascending: true })
     .order('last_name', { ascending: true })
@@ -537,20 +537,37 @@ async function fetchOptionalMatchRows(
   match: Match,
 ): Promise<UnknownRow[]> {
   for (const table of tableNames) {
-    const byId = await supabase.from(table).select('*').eq('match_id', match.id)
-    if (!byId.error && (byId.data ?? []).length) {
-      return (byId.data ?? []) as UnknownRow[]
-    }
+    // Migrations create RLS-aware views that exclude raw FAČR API payloads.
+    // Before those migrations are deployed the legacy table remains readable.
+    const sources = [`nfc_public_${table}`, table]
 
-    if (match.facr_match_id != null) {
-      const byFacrId = await supabase
-        .from(table)
-        .select('*')
-        .eq('facr_match_id', match.facr_match_id)
-
-      if (!byFacrId.error && (byFacrId.data ?? []).length) {
-        return (byFacrId.data ?? []) as UnknownRow[]
+    for (const source of sources) {
+      const byId = await supabase.from(source).select('*').eq('match_id', match.id)
+      if (!byId.error && (byId.data ?? []).length) {
+        return (byId.data ?? []) as UnknownRow[]
       }
+
+      // Do not touch the raw table if the sanitized view exists. Only a
+      // genuinely missing view permits a temporary pre-migration fallback.
+      if (byId.error) {
+        if (source !== table && ['42P01', 'PGRST205'].includes(byId.error.code ?? '')) {
+          continue
+        }
+        if (source !== table) throw byId.error
+        continue
+      }
+
+      if (match.facr_match_id != null) {
+        const byFacrId = await supabase
+          .from(source)
+          .select('*')
+          .eq('facr_match_id', match.facr_match_id)
+
+        if (!byFacrId.error && (byFacrId.data ?? []).length) {
+          return (byFacrId.data ?? []) as UnknownRow[]
+        }
+      }
+      if (source !== table) break
     }
   }
 
