@@ -78,6 +78,7 @@ type scale, components, photography, language and the forbidden list.
   youth names stay hidden. Only teams allowlisted in `src/config/teams.ts` (`showsPlayerNames`,
   today Muži) show names; everyone else is "Hráč". This covers scorers, events and lineups of
   both sides, and names are stripped in the data layer, not only in the UI.
+- Gallery photos are published by the club; the site never adds names to photos of youth players.
 
 ## Copy
 
