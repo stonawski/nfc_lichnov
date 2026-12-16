@@ -58,3 +58,33 @@ Migrace `supabase/migrations/20261216190000_facr_privacy_and_rls.sql` byla **př
 - Ověřit následné běhy skutečné synchronizace v `sync_logs`, ne pouze `cron.job_run_details`.
 
 Změny nesmí smazat FAČR záznamy ani vypnout současné plánování.
+
+## Potvrzené produkční nasazení — 16. 12. 2026
+
+**PR #44 byl úspěšně mergnut do `main` (merge commit `e1691ed`) a nová bezpečnostní SQL migrace byla nasazena v Supabase NFCLichnov.**
+
+Přímá databázová kontrola **po nasazení**:
+
+| Kontrola | Výsledek |
+| --- | --- |
+| Citlivé sloupce `birth_date` + `source_payload` | 8/8 nepřístupných pro `anon` i `authenticated` |
+| Tabulky `public` s RLS | 18/18 |
+| Tabulky s anonymním zápisovým GRANT | 0 |
+| Bezpečné view `nfc_public_match_events` | `security_invoker=true`, bez raw payloadu |
+| Bezpečné view `nfc_public_match_players` | `security_invoker=true`, bez raw payloadu |
+| Editorové datum narození RPC | `anon`: EXECUTE false; `authenticated`: EXECUTE true; funkce samostatně kontroluje `can_edit_content()` |
+| Přehnaně široká politika `staff public read` | odstraněna |
+
+Kontrolní dotaz se skutečnou rolí `anon` po migraci úspěšně zobrazil počty 296 událostí, 703 účastí hráčů, 96 aktivních hráčů a 2 publikovaných alb. Nedocházelo k přímému čtení citlivých sloupců.
+
+Původní poznámky v tomto dokumentu o *dosud nenainstalované* SQL migraci jsou historické — v produkčním projektu je nyní nainstalovaná. Může se ještě čekat na dokončení externího deploye statického frontendu; samotné `main` CI #272 sestavení ověřilo, nikoli nasazení Cloudflare.
+
+### Provozní incident synchronizace — stále otevřený
+
+Konfigurace `pg_cron` se nezměnila. V období 11.–16. 12. 2026 zůstalo šest `sync_all` logů ve stavu `running`; u `sync_matches` bylo v tomtéž období 12 timeout chyb. `pg_cron` úlohy jsou úspěšně spouštěné, ale FAČR import se tím nepotvrzuje. Poslední evidovaný dokončený `sync_all` měl `success` dne 10. 12. 2026.
+
+**Příčina dosud nebyla prokázána** (API síťové timeouty versus dostupnost FAČR endpointu apod.). Kód funkcí ani tajné klíče nebyly měněny. Neprovádět opakované manuální spuštění, které by mohlo přidat souběžné dlouhé importy, bez další diagnostiky. Zkontrolovat Edge Function Logs na `sync-team` a dostupnost FAČR API, případně provést opatření pro timeouty, retry a uzavírání běhových logů po vytvoření reprodukčního testu.
+
+### Další nezávislá doporučení z Supabase Security Advisor
+
+Security Advisor hlásí historické veřejně spustitelné `SECURITY DEFINER` funkce (`can_edit_content`, `is_admin`, triggerové funkce atd.), rozšíření `pg_net` v `public` a vypnutou ochranu před uniklými hesly. **Tyto nálezy nebyly automaticky měněny** kvůli možné závislosti CMS a Auth; vyžadují zvláštní vyhodnocení.
