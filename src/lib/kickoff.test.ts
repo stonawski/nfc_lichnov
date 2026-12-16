@@ -10,7 +10,6 @@ import {
   formatWeekdayDate,
   kickoffInstant,
   pragueDayKey,
-  seasonHalf,
   toPlayingAt,
 } from '@/lib/kickoff'
 
@@ -88,14 +87,5 @@ describe('formatting in Prague time', () => {
     expect(formatDate(instant)).toBe('čt 31. 12. 2026')
     expect(formatWeekdayDate(instant)).toBe('čtvrtek 31. 12.')
     expect(formatLongDate(instant)).toBe('31. prosince 2026')
-  })
-})
-
-describe('seasonHalf', () => {
-  it('splits the season into autumn (August to December) and spring', () => {
-    expect(seasonHalf(kickoffInstant('2026-08-01T10:00:00+00:00'))).toBe('podzim')
-    expect(seasonHalf(kickoffInstant('2026-12-31T23:30:00+00:00'))).toBe('podzim')
-    expect(seasonHalf(kickoffInstant('2027-01-01T00:30:00+00:00'))).toBe('jaro')
-    expect(seasonHalf(kickoffInstant('2027-07-31T18:00:00+00:00'))).toBe('jaro')
   })
 })

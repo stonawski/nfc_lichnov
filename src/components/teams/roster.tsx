@@ -12,7 +12,7 @@ function PlayerCard({ player }: { player: PlayerView }) {
             src={player.photo}
             alt=""
             fill
-            sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
+            sizes="(min-width: 1280px) 190px, (min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw"
             className="object-cover object-top"
           />
         ) : (
@@ -20,28 +20,28 @@ function PlayerCard({ player }: { player: PlayerView }) {
         )}
         {player.number !== null && (
           // On its own forest square, so the number reads on any photo.
-          <span className="absolute top-0 left-0 bg-forest px-2.5 py-2 text-[32px] leading-none font-black text-paper tabular-nums md:text-[40px]">
+          <span className="absolute top-0 left-0 bg-forest px-2 py-1.5 text-[28px] leading-none font-black text-paper tabular-nums">
             <span className="sr-only">číslo </span>
             {player.number}
           </span>
         )}
       </div>
-      <p className="mt-3 leading-snug font-bold text-ink">{player.name}</p>
+      <p className="mt-2 text-[15px] leading-snug font-bold text-ink">{player.name}</p>
       {player.stats && <p className="mt-1 text-small text-ink/70 tabular-nums">{player.stats}</p>}
     </li>
   )
 }
 
-/** Soupiska: one section per position group (brankáři, obránci, záložníci, útočníci, ostatní). */
+/** Soupiska: „Brankáři", then all other players as „Hráči". 6, 4, 3 or 2 columns. */
 export function Roster({ groups }: { groups: RosterGroup[] }) {
   return (
     <div className="flex flex-col gap-10 md:gap-14">
       {groups.map((group) => (
-        <section key={group.group} aria-labelledby={`soupiska-${group.group}`}>
-          <h3 id={`soupiska-${group.group}`} className="mb-4 text-display-md text-forest">
+        <section key={group.key} aria-labelledby={`soupiska-${group.key}`}>
+          <h3 id={`soupiska-${group.key}`} className="mb-4 text-display-md text-forest">
             {group.label}
           </h3>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {group.players.map((player) => (
               <PlayerCard key={player.id} player={player} />
             ))}

@@ -13,12 +13,16 @@ import { StandingsTable } from '@/components/teams/standings-table'
 import { TeamHeader } from '@/components/teams/team-header'
 import { isAdultTeam } from '@/config/teams'
 import { trainingLabel } from '@/config/trainings'
-import { getSeasonMatches } from '@/lib/matches'
+import type { MatchView } from '@/lib/match-view'
+import { getRecentResults, getUpcoming } from '@/lib/matches'
 import { getRoster, getStaff } from '@/lib/roster'
 import { getStandings } from '@/lib/standings'
 import { getHomeTeams, getTeamBySlug } from '@/lib/teams'
 
 export const revalidate = 300
+
+/** „Poslední výsledky" and „Další zápasy" list this many matches each. */
+const MATCH_LIMIT = 5
 
 /** Every active team is prerendered; other slugs render on first visit (and 404 if unknown). */
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
@@ -74,16 +78,30 @@ function Section({ id, title, link, children }: SectionProps) {
   )
 }
 
+/** A short match list under its own h3, without day or month headings. */
+function MatchGroup({ id, title, matches }: { id: string; title: string; matches: MatchView[] }) {
+  return (
+    <section aria-labelledby={id}>
+      <h3 id={id} className="mb-3 text-display-md text-forest md:mb-4">
+        {title}
+      </h3>
+      <MatchList matches={matches} groupBy="none" />
+    </section>
+  )
+}
+
 export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
   const { slug } = await params
   const team = await loadTeam(slug)
   if (!team) notFound()
 
   const adult = isAdultTeam(slug)
-  const [matchCards, standings, matches, roster, staff] = await Promise.all([
+  const [matchCards, standings, results, upcoming, roster, staff] = await Promise.all([
     loadHomeMatches(),
     orElse(getStandings(slug), null),
-    orElse(getSeasonMatches(slug), []),
+    orElse(getRecentResults(slug, MATCH_LIMIT), []),
+    // Matches awaiting their report („čeká na zápis") are never upcoming.
+    orElse(getUpcoming({ teamSlug: slug, limit: MATCH_LIMIT }), []),
     // Youth players are never loaded (CLAUDE.md, privacy): their names cannot reach the page.
     adult ? orElse(getRoster(slug), null) : null,
     orElse(getStaff(slug), []),
@@ -110,9 +128,19 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
         </Section>
       )}
 
-      {matches.length > 0 && (
-        <Section id="zapasy" title="Zápasy" link={{ href: programme, label: 'Celý rozpis' }}>
-          <MatchList matches={matches} groupBy="half" headingLevel={3} />
+      {(results.length > 0 || upcoming.length > 0) && (
+        <Section id="zapasy" title="Zápasy">
+          <div className="flex flex-col gap-10 md:gap-14">
+            {results.length > 0 && (
+              <MatchGroup id="posledni-vysledky" title="Poslední výsledky" matches={results} />
+            )}
+            {upcoming.length > 0 && (
+              <MatchGroup id="dalsi-zapasy" title="Další zápasy" matches={upcoming} />
+            )}
+          </div>
+          <ButtonLink href={programme} variant="forest" chevron className="mt-8 md:mt-10">
+            Celý rozpis
+          </ButtonLink>
         </Section>
       )}
 

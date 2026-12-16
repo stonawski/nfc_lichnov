@@ -1,29 +1,9 @@
 import { MatchRow } from '@/components/matches/match-row'
-import {
-  formatMonth,
-  formatWeekdayDate,
-  pragueDayKey,
-  pragueMonthKey,
-  seasonHalf,
-} from '@/lib/kickoff'
+import { formatMonth, formatWeekdayDate, pragueDayKey, pragueMonthKey } from '@/lib/kickoff'
 import type { MatchView } from '@/lib/match-view'
 
-/** By calendar month, by day, or by half of the season (Podzim, Jaro). */
-export type MatchGrouping = 'month' | 'day' | 'half'
-
-const HALF_LABELS = { podzim: 'Podzim', jaro: 'Jaro' } as const
-
-function groupKey(match: MatchView, by: MatchGrouping): string {
-  if (by === 'month') return pragueMonthKey(match.kickoff)
-  if (by === 'day') return pragueDayKey(match.kickoff)
-  return seasonHalf(match.kickoff)
-}
-
-function groupLabel(match: MatchView, by: MatchGrouping): string {
-  if (by === 'month') return formatMonth(match.kickoff)
-  if (by === 'day') return formatWeekdayDate(match.kickoff)
-  return HALF_LABELS[seasonHalf(match.kickoff)]
-}
+/** Under month or day headings, or one plain list ('none') for short lists with their own heading. */
+export type MatchGrouping = 'month' | 'day' | 'none'
 
 type MatchGroup = { key: string; label: string; matches: MatchView[] }
 
@@ -32,31 +12,44 @@ function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1)
 }
 
-/** Consecutive matches of the same Prague month, day or season half, in the given order. */
-function groupMatches(matches: MatchView[], by: MatchGrouping): MatchGroup[] {
+/** Consecutive matches of the same Prague month or day, in the given order. */
+function groupMatches(matches: MatchView[], by: 'month' | 'day'): MatchGroup[] {
   const groups: MatchGroup[] = []
   for (const match of matches) {
-    const key = groupKey(match, by)
+    const key = by === 'month' ? pragueMonthKey(match.kickoff) : pragueDayKey(match.kickoff)
     const last = groups.at(-1)
     if (last?.key === key) {
       last.matches.push(match)
     } else {
-      groups.push({ key, label: capitalize(groupLabel(match, by)), matches: [match] })
+      const label = by === 'month' ? formatMonth(match.kickoff) : formatWeekdayDate(match.kickoff)
+      groups.push({ key, label: capitalize(label), matches: [match] })
     }
   }
   return groups
 }
 
+function Rows({ matches, showDate }: { matches: MatchView[]; showDate: boolean }) {
+  return (
+    <ul className="border-t border-line">
+      {matches.map((match) => (
+        <MatchRow key={match.id} match={match} showDate={showDate} />
+      ))}
+    </ul>
+  )
+}
+
 type MatchListProps = {
   matches: MatchView[]
-  /** Month headings ("Září 2026"), day headings ("Sobota 19. 12.") or „Podzim" / „Jaro". */
+  /** Month headings ("Září 2026"), day headings ("Sobota 19. 12.") or none. */
   groupBy?: MatchGrouping
   /** Level of the group headings in the page outline. */
   headingLevel?: 2 | 3
 }
 
-/** Match rows grouped under month or day headings. Pass matches already sorted by kickoff. */
+/** Match rows, grouped under month or day headings or as one list, in the order given. */
 export function MatchList({ matches, groupBy = 'month', headingLevel = 2 }: MatchListProps) {
+  if (groupBy === 'none') return <Rows matches={matches} showDate />
+
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
 
   return (
@@ -64,11 +57,7 @@ export function MatchList({ matches, groupBy = 'month', headingLevel = 2 }: Matc
       {groupMatches(matches, groupBy).map((group) => (
         <section key={group.key}>
           <Heading className="mb-3 text-display-md text-forest md:mb-4">{group.label}</Heading>
-          <ul className="border-t border-line">
-            {group.matches.map((match) => (
-              <MatchRow key={match.id} match={match} showDate={groupBy !== 'day'} />
-            ))}
-          </ul>
+          <Rows matches={group.matches} showDate={groupBy === 'month'} />
         </section>
       ))}
     </div>

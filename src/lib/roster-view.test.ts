@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   type PlayerRecord,
   groupRoster,
+  isGoalkeeper,
   playerPhoto,
   playerStats,
-  positionGroup,
   staffRole,
 } from '@/lib/roster-view'
 
@@ -28,42 +28,36 @@ function player(overrides: Partial<PlayerRecord>): PlayerRecord {
   }
 }
 
-describe('positionGroup', () => {
-  it('maps the codes found in Supabase', () => {
-    expect(positionGroup('GK')).toBe('goalkeepers')
-    for (const code of ['CB', 'LB', 'RB']) expect(positionGroup(code)).toBe('defenders')
-    for (const code of ['DM', 'CM', 'RCM', 'AM']) expect(positionGroup(code)).toBe('midfielders')
-    for (const code of ['LW', 'ST']) expect(positionGroup(code)).toBe('forwards')
+describe('isGoalkeeper', () => {
+  it('recognises GK and the Czech word, with stray spacing or case', () => {
+    expect(isGoalkeeper('GK')).toBe(true)
+    expect(isGoalkeeper(' gk ')).toBe(true)
+    expect(isGoalkeeper('Brankář')).toBe(true)
   })
 
-  it('accepts Czech words and stray spacing or case', () => {
-    expect(positionGroup(' gk ')).toBe('goalkeepers')
-    expect(positionGroup('Brankář')).toBe('goalkeepers')
-    expect(positionGroup('útočník')).toBe('forwards')
-  })
-
-  it('puts empty and unknown values into „Ostatní"', () => {
-    expect(positionGroup(null)).toBe('other')
-    expect(positionGroup('')).toBe('other')
-    expect(positionGroup('XYZ')).toBe('other')
+  it('treats every other or missing position as a field player', () => {
+    for (const code of ['CB', 'CM', 'ST', 'XYZ', '']) expect(isGoalkeeper(code)).toBe(false)
+    expect(isGoalkeeper(null)).toBe(false)
   })
 })
 
 describe('groupRoster', () => {
-  it('orders sections brankáři, obránci, záložníci, útočníci, ostatní and skips empty ones', () => {
+  it('puts goalkeepers first and everyone else into „Hráči" by appearances, then name', () => {
     const groups = groupRoster([
-      player({ id: 'a', position: 'ST' }),
-      player({ id: 'b', position: null }),
-      player({ id: 'c', position: 'GK' }),
-      player({ id: 'd', position: 'CM' }),
+      player({ id: 'a', last_name: 'Zeman', position: 'ST', matches_count: 5 }),
+      player({ id: 'b', last_name: 'Adámek', position: null, matches_count: 12 }),
+      player({ id: 'c', last_name: 'Beňo', position: 'GK', matches_count: 12 }),
+      player({ id: 'd', last_name: 'Čech', position: 'CM', matches_count: 5 }),
+      player({ id: 'e', last_name: 'Bílý', position: 'CB', matches_count: null }),
     ])
-    expect(groups.map((group) => group.label)).toEqual([
-      'Brankáři',
-      'Záložníci',
-      'Útočníci',
-      'Ostatní',
-    ])
-    expect(groups[0].players[0]).toMatchObject({ id: 'c', name: 'Petr Novák' })
+    expect(groups.map((group) => group.label)).toEqual(['Brankáři', 'Hráči'])
+    expect(groups[0].players.map((p) => p.id)).toEqual(['c'])
+    // 12, then 5 (Čech before Zeman), then the unknown count last.
+    expect(groups[1].players.map((p) => p.id)).toEqual(['b', 'd', 'a', 'e'])
+  })
+
+  it('leaves out „Brankáři" without a goalkeeper', () => {
+    expect(groupRoster([player({ position: 'ST' })]).map((group) => group.label)).toEqual(['Hráči'])
   })
 })
 

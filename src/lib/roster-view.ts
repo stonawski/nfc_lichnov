@@ -6,61 +6,20 @@
 import { plural } from '@/lib/plural'
 import type { Tables } from '@/lib/supabase/types'
 
-export type PositionGroup = 'goalkeepers' | 'defenders' | 'midfielders' | 'forwards' | 'other'
-
-/** Roster sections in display order. */
-export const POSITION_GROUPS: readonly { group: PositionGroup; label: string }[] = [
-  { group: 'goalkeepers', label: 'Brankáři' },
-  { group: 'defenders', label: 'Obránci' },
-  { group: 'midfielders', label: 'Záložníci' },
-  { group: 'forwards', label: 'Útočníci' },
-  { group: 'other', label: 'Ostatní' },
-]
-
 /**
  * `players.position` holds English position codes (Muži, 2026-12-16: GK, CB, LB, RB, DM, CM,
- * RCM, AM, LW, ST; most players have none). Wingers count as forwards. Czech words are mapped
- * too, in case positions get typed in by hand.
+ * RCM, AM, LW, ST; most players have none). Only goalkeepers get their own section; "brankář"
+ * typed by hand counts too.
  */
-const POSITION_CODES: Record<string, PositionGroup> = {
-  gk: 'goalkeepers',
-  brankar: 'goalkeepers',
-  cb: 'defenders',
-  lcb: 'defenders',
-  rcb: 'defenders',
-  lb: 'defenders',
-  rb: 'defenders',
-  lwb: 'defenders',
-  rwb: 'defenders',
-  sw: 'defenders',
-  obrance: 'defenders',
-  dm: 'midfielders',
-  cdm: 'midfielders',
-  cm: 'midfielders',
-  lcm: 'midfielders',
-  rcm: 'midfielders',
-  am: 'midfielders',
-  cam: 'midfielders',
-  lm: 'midfielders',
-  rm: 'midfielders',
-  zaloznik: 'midfielders',
-  lw: 'forwards',
-  rw: 'forwards',
-  st: 'forwards',
-  cf: 'forwards',
-  ss: 'forwards',
-  utocnik: 'forwards',
-}
+const GOALKEEPER_KEYS: ReadonlySet<string> = new Set(['gk', 'brankar'])
 
 /** "GK", " gk ", "Brankář" all become their lowercase key without diacritics. */
 function positionKey(position: string): string {
   return position.trim().toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '')
 }
 
-/** Roster section of a `players.position` value; unknown or empty values go to „Ostatní". */
-export function positionGroup(position: string | null): PositionGroup {
-  if (!position) return 'other'
-  return POSITION_CODES[positionKey(position)] ?? 'other'
+export function isGoalkeeper(position: string | null): boolean {
+  return position !== null && GOALKEEPER_KEYS.has(positionKey(position))
 }
 
 /**
@@ -130,7 +89,7 @@ export type PlayerView = {
   stats: string | null
 }
 
-export type RosterGroup = { group: PositionGroup; label: string; players: PlayerView[] }
+export type RosterGroup = { key: 'goalkeepers' | 'players'; label: string; players: PlayerView[] }
 
 export function toPlayerView(record: PlayerRecord): PlayerView {
   return {
@@ -146,13 +105,31 @@ export function toPlayerView(record: PlayerRecord): PlayerView {
   }
 }
 
-/** Players by position section, in the order of `POSITION_GROUPS`; empty sections are left out. */
+/** Most matches first (unknown counts last), then by last and first name. */
+function byAppearances(a: PlayerRecord, b: PlayerRecord): number {
+  return (
+    (b.matches_count ?? -1) - (a.matches_count ?? -1) ||
+    (a.last_name ?? '').localeCompare(b.last_name ?? '', 'cs') ||
+    (a.first_name ?? '').localeCompare(b.first_name ?? '', 'cs')
+  )
+}
+
+/** „Brankáři" first, then everyone else as „Hráči"; both by appearances, empty ones left out. */
 export function groupRoster(records: PlayerRecord[]): RosterGroup[] {
-  return POSITION_GROUPS.map(({ group, label }) => ({
-    group,
-    label,
-    players: records.filter((record) => positionGroup(record.position) === group).map(toPlayerView),
-  })).filter((section) => section.players.length > 0)
+  const sorted = [...records].sort(byAppearances)
+  const groups: RosterGroup[] = [
+    {
+      key: 'goalkeepers',
+      label: 'Brankáři',
+      players: sorted.filter((record) => isGoalkeeper(record.position)).map(toPlayerView),
+    },
+    {
+      key: 'players',
+      label: 'Hráči',
+      players: sorted.filter((record) => !isGoalkeeper(record.position)).map(toPlayerView),
+    },
+  ]
+  return groups.filter((group) => group.players.length > 0)
 }
 
 export type StaffRecord = Pick<Tables<'staff'>, 'id' | 'name' | 'role' | 'photo_url'>
