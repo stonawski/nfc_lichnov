@@ -32,7 +32,9 @@ $preflight$;
 do $permissions$
 declare
   target record;
-  safe_columns text;
+  anon_columns text;
+  authenticated_columns text;
+  relation_name text;
 begin
   for target in
     select distinct c.table_name
@@ -43,26 +45,39 @@ begin
       and (c.column_name = 'source_payload'
         or (c.table_name = 'players' and c.column_name = 'birth_date'))
   loop
-    select string_agg(format('%I', a.attname), ', ' order by a.attnum)
-    into safe_columns
+    relation_name := format('public.%I', target.table_name);
+
+    -- Preserve exact *previous* visibility on each remaining safe column.
+    -- Never make a private FAČR import table newly readable to anon just
+    -- because it happens to contain source_payload.
+    select
+      string_agg(format('%I', a.attname), ', ' order by a.attnum)
+        filter (where has_column_privilege('anon', relation_name, a.attname, 'SELECT')),
+      string_agg(format('%I', a.attname), ', ' order by a.attnum)
+        filter (where has_column_privilege('authenticated', relation_name, a.attname, 'SELECT'))
+    into anon_columns, authenticated_columns
     from pg_attribute a
-    where a.attrelid = to_regclass(format('public.%I', target.table_name))
+    where a.attrelid = to_regclass(relation_name)
       and a.attnum > 0 and not a.attisdropped
       and a.attname <> 'source_payload'
       and not (target.table_name = 'players' and a.attname = 'birth_date');
-
-    if safe_columns is null then
-      raise exception 'No safe fields available for %', target.table_name;
-    end if;
 
     execute format(
       'revoke select on table public.%I from public, anon, authenticated',
       target.table_name
     );
-    execute format(
-      'grant select (%s) on table public.%I to anon, authenticated',
-      safe_columns, target.table_name
-    );
+    if anon_columns is not null then
+      execute format(
+        'grant select (%s) on table public.%I to anon',
+        anon_columns, target.table_name
+      );
+    end if;
+    if authenticated_columns is not null then
+      execute format(
+        'grant select (%s) on table public.%I to authenticated',
+        authenticated_columns, target.table_name
+      );
+    end if;
   end loop;
 end
 $permissions$;

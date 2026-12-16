@@ -46,14 +46,34 @@ from pg_policies
 where schemaname = 'public'
 order by tablename, cmd, policyname;
 
--- D. Identify public-schema views that may still expose raw API payloads.
--- This lists view names only; never share view definitions containing tokens.
-select v.schemaname, v.viewname
+-- D. Flag views that may expose sensitive columns by owner privileges.
+-- Names/booleans only: don't print view SQL (which may contain secrets).
+select
+  v.schemaname,
+  v.viewname,
+  (v.definition ilike '%source_payload%' or v.definition ilike '%birth_date%')
+    as references_sensitive_column,
+  ('security_invoker=true' = any(coalesce(c.reloptions, array[]::text[])))
+    as security_invoker
 from pg_views v
+join pg_namespace n on n.nspname = v.schemaname
+join pg_class c on c.relnamespace = n.oid and c.relname = v.viewname
 where v.schemaname = 'public'
 order by v.viewname;
 
--- E. SQL notices (not function payloads) identifying which scheduler entries
+-- E. Publicly executable SECURITY DEFINER functions also need a dedicated
+-- review: table column grants alone do not prevent those functions from
+-- returning private data. List names and grants, never function source.
+select
+  p.proname as function_name,
+  has_function_privilege('anon', p.oid, 'EXECUTE') as anon_can_call,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_call
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.prosecdef
+order by p.proname;
+
+-- F. SQL notices (not function payloads) identifying which scheduler entries
 -- might invoke FAČR synchronization. If cron.job is absent, external
 -- schedules (cron-job.org, GitHub Actions, etc.) remain possible.
 do $cron_audit$
