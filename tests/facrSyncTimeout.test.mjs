@@ -24,7 +24,7 @@ test('each FAČR client bounds every external HTTP request', () => {
       /signal: AbortSignal\.timeout\(Math\.min\(FACR_FETCH_TIMEOUT_MS, remainingMs - 2_000\)\)/,
       name,
     )
-    assert.match(source, /status: "error"/, name)
+    assert.match(source, /status:\s*"error"/, name)
     assert.match(source, /timeout \? 503 : 500/, name)
   }
 })
