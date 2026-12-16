@@ -6,7 +6,7 @@ import { ImageResponse } from 'next/og'
 import { club } from '@/config/club'
 import { newsCategoryLabel } from '@/config/news'
 import { getNewsBySlug } from '@/lib/news'
-import { bindShortWords } from '@/lib/news-view'
+import { bindShortWords } from '@/lib/typography'
 
 /**
  * Share image of a post without a cover (DESIGN.md: OG 1200×630). Posts with a cover set

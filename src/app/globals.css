@@ -167,6 +167,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Big figures (facts row on /klub): display-xl size with the score's weight 900 and tabular
+ * digits (DESIGN.md section 1: data are content, numbers big and bold).
+ */
+@utility text-figure {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Eyebrow / štítek: tracking +0.06 až +0.10em; štítek (chip) +0.06em. */
 @utility text-eyebrow {
   font-size: 13px;

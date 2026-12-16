@@ -1,0 +1,121 @@
+/**
+ * Club texts for /klub, /klub/historie and /klub/partneri. They rarely change, so they live in
+ * code and are not editable in the admin.
+ *
+ * Source: the old site nfclichnov.wbs.cz, pages „O klubu", „Historie klubu" and „Minuty pravdy"
+ * (migration/parsed/pages.json of the previous project), in the club's own wording. Only typos,
+ * spacing and Czech typography are fixed. Every string goes through `bindShortWords`, so a
+ * one-letter preposition never ends a line; dates use no-break spaces.
+ */
+
+import { bindShortWords } from '@/lib/typography'
+
+export type ClubMilestone = {
+  /** Year shown on the left of the timeline. Only years the old site gives. */
+  year: number
+  title: string
+  paragraphs: string[]
+}
+
+/** Page leads (PageHeader). */
+export const clubLeads = {
+  // ověřit s klubem
+  about: bindShortWords('Fotbal v Lichnově od roku 1963. Šest týmů, jedno hřiště, jedna parta.'),
+  // ověřit s klubem
+  history: bindShortWords('Šedesát let fotbalu v Lichnově.'),
+  // ověřit s klubem
+  partners: bindShortWords('Děkujeme všem, kdo lichnovský fotbal podporují.'),
+}
+
+/** /klub intro. */
+export const clubIntro: readonly string[] = [
+  // ověřit s klubem: old site, „Historie klubu".
+  'Fotbalový klub byl založen na podzim roku 1963 pod názvem TJ Sokol Lichnov.',
+  // ověřit s klubem: old site, „Historie klubu". The full name Nord Fotbal Club comes from the
+  // brief for this page, the old site only says NFC Lichnov.
+  'Fotbalový oddíl NFC Lichnov (Nord Fotbal Club Lichnov) vznikl na ustavující valné hromadě 3.\u00a03.\u00a01994 a je přímým pokračovatelem fotbalového oddílu TJ Sokol Lichnov.',
+  // ověřit s klubem: today's teams and league, colours from the old site, „O klubu".
+  'Dnes je NFC Lichnov zapsaný spolek. Mládež hraje od předpřípravky po dorost, muži hrají Okresní přebor Nový Jičín. Klubové barvy jsou zelená, modrá a bílá.',
+].map(bindShortWords)
+
+/** /klub/historie timeline, oldest first. Every year is dated in the old site's text. */
+export const clubMilestones: readonly ClubMilestone[] = [
+  {
+    // ověřit s klubem: date from the old site, „O klubu" („Rok založení: 27. října 1963").
+    year: 1963,
+    title: 'Založení klubu',
+    paragraphs: ['Fotbalový klub byl založen 27.\u00a0října 1963 pod názvem TJ Sokol Lichnov.'],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu".
+    year: 1994,
+    title: 'Vzniká NFC Lichnov',
+    paragraphs: [
+      'Fotbalový oddíl NFC Lichnov vznikl na ustavující valné hromadě 3.\u00a03.\u00a01994. Dne 21.\u00a03.\u00a01994 byl registrován u Ministerstva vnitra jako občanské sdružení. Je přímým pokračovatelem fotbalového oddílu TJ Sokol Lichnov.',
+    ],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu".
+    year: 1999,
+    title: 'Travnaté hřiště',
+    paragraphs: [
+      'Dne 30.\u00a07.\u00a01999 bylo po zhruba dvouleté rekonstrukci a modernizaci škvárového hřiště slavnostně otevřeno hřiště s travnatým povrchem a moderním systémem zavlažování, včetně nádrže na vodu o objemu 28\u00a0m³. Přibylo nové oplocení, zpevněné příjezdové plochy, parkoviště a nové dřeviny.',
+    ],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu". The end in 2008 is the last Krajský přebor
+    // season in „Minuty pravdy" (club_seasons).
+    year: 1999,
+    title: 'Krajský přebor',
+    paragraphs: [
+      'Od roku 1999 hrálo družstvo mužů nejvyšší soutěž řízenou Moravskoslezským krajským fotbalovým svazem v Ostravě: Krajský přebor, dříve tzv. Župní přebor. Vydrželo v ní až do roku 2008.',
+    ],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu".
+    year: 2000,
+    title: 'Rekonstrukce zázemí',
+    paragraphs: ['V březnu 2000 proběhla plynofikace topení a rekonstrukce sociálního zařízení.'],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu".
+    year: 2005,
+    title: '139 registrovaných členů',
+    paragraphs: [
+      'Podle výkazu statistických údajů ČSTV k 31.\u00a012.\u00a02005 měl klub 139 registrovaných členů: 91 mužů, 9 žen, 21 dorostenců, 13 žáků a 5 žaček.',
+    ],
+  },
+  {
+    // ověřit s klubem: old site, „Historie klubu".
+    year: 2006,
+    title: 'Založení přípravky',
+    paragraphs: [
+      'Na jaře 2006 byl založen oddíl benjamínků, tzv. přípravka, která byla ihned zařazena do okresní soutěže této kategorie.',
+    ],
+  },
+].map((milestone) => ({
+  ...milestone,
+  title: bindShortWords(milestone.title),
+  paragraphs: milestone.paragraphs.map(bindShortWords),
+}))
+
+/** Notes under the „Minuty pravdy" table. */
+export const seasonNotes = {
+  // ověřit s klubem: old site, „Minuty pravdy" („nebyly dokončeny kvůli pandemii Covid 19").
+  covid: bindShortWords('Ročníky 2019/20 a 2020/21 nebyly dokončeny kvůli pandemii covidu-19.'),
+}
+
+/** Closing line of /klub/historie; the page adds the club e-mail as a mailto link. */
+export const memoriesCall = {
+  // ověřit s klubem
+  before: bindShortWords('Máte staré fotky nebo vzpomínky? Pošlete je na'),
+  after: '.',
+}
+
+/** Forest block at the end of /klub/partneri. */
+export const supportCall = {
+  // ověřit s klubem
+  title: 'Chcete podpořit klub?',
+  // ověřit s klubem
+  text: bindShortWords('Rádi s vámi domluvíme spolupráci na míru.'),
+}

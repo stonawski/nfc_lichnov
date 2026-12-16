@@ -99,3 +99,13 @@ export const partners: readonly Partner[] = [
     logo: { src: '/sponsors/japstav.webp', width: 400, height: 299 },
   },
 ]
+
+export type PartnerGroup = { tier: PartnerTier; label: string; partners: Partner[] }
+
+/** Partners by tier, generální first, in list order within a tier. Empty tiers are left out. */
+export function partnersByTier(list: readonly Partner[] = partners): PartnerGroup[] {
+  return (Object.keys(PARTNER_TIER_LABELS) as PartnerTier[]).flatMap((tier) => {
+    const inTier = list.filter((partner) => partner.tier === tier)
+    return inTier.length > 0 ? [{ tier, label: PARTNER_TIER_LABELS[tier], partners: inTier }] : []
+  })
+}
