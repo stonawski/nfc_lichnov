@@ -43,6 +43,20 @@ CI runs install, lint, typecheck, test and build on every PR into `next`.
 - Reports in chat only (commit hash, PR link, 1 to 3 sentences, anything to watch). No report
   files in the repo. No screenshots saved to disk.
 
+## Admin
+
+- Public pages live in the `src/app/(site)` route group (header, footer); `src/app/admin` has its
+  own shell. Same auth model as Daniel's old admin: a Supabase Auth session AND
+  `can_edit_content()` = true; RLS write policies and the R2 Edge Functions check the same.
+- `src/proxy.ts` runs for /admin only: refreshes the session, redirects visitors without one to
+  /admin/prihlaseni, sets noindex and no-store. Every admin page calls `requireEditor` and every
+  server action `editorForAction` (`src/lib/admin/guard.ts`); never rely on the proxy alone.
+- `createAuthClient` (cookie session) is for admin code only; public pages keep `createClient`.
+- Uploads: browser compresses, the `createUploadUrl` action calls the `media-upload-url` Edge
+  Function, the browser PUTs to R2. R2 files are deleted (`media-delete`) only after the save
+  that stops using them, and only keys under `news/<article id>/`.
+- Admin saves call `updateTag('news')` and `revalidatePath` for /, /aktuality and the post.
+
 ## Design
 
 DESIGN.md is mandatory for all UI. Read it before any UI change and follow it exactly: tokens,

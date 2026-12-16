@@ -1,0 +1,81 @@
+'use client'
+
+import { useActionState, useRef, useState } from 'react'
+
+import { type DeleteState, deleteArticle } from '@/app/admin/(panel)/clanky/actions'
+import { Notice, dangerButtonClass, inputClass } from '@/components/admin/form'
+import { Button } from '@/components/button'
+
+/**
+ * Deleting a post, behind a dialog where the editor types the post's title. The server action
+ * compares the title again before it deletes.
+ */
+export function DeleteArticle({ articleId, title }: { articleId: string; title: string }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [confirmation, setConfirmation] = useState('')
+  const [state, action, pending] = useActionState<DeleteState, FormData>(
+    (_previous, formData) => deleteArticle(articleId, formData.get('potvrzeni')),
+    { error: null },
+  )
+  const confirmed = confirmation.trim() === title.trim()
+
+  return (
+    <section aria-labelledby="smazat-nadpis" className="mt-16 border-t border-line pt-6">
+      <h2 id="smazat-nadpis" className="text-eyebrow text-error">
+        Smazání článku
+      </h2>
+      <p className="mt-2 max-w-[60ch] text-small">
+        Smaže článek i jeho titulní fotku, fotky a videa. Vrátit to nejde. Pokud ho chcete jen
+        stáhnout z webu, vypněte „Publikováno“.
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          setConfirmation('')
+          dialogRef.current?.showModal()
+        }}
+        className={`${dangerButtonClass} mt-4`}
+      >
+        Smazat článek
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="smazat-dialog-nadpis"
+        className="m-auto w-[min(520px,calc(100%-40px))] border border-line bg-paper p-6 text-ink backdrop:bg-ink/60"
+      >
+        <form action={action}>
+          <h2 id="smazat-dialog-nadpis" className="text-display-md text-forest">
+            Smazat článek?
+          </h2>
+          <p className="mt-3 text-small">Pro potvrzení opište název článku:</p>
+          <p className="mt-2 font-bold">{title}</p>
+          <label htmlFor="potvrzeni" className="sr-only">
+            Název článku
+          </label>
+          <input
+            id="potvrzeni"
+            name="potvrzeni"
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            autoComplete="off"
+            className={`${inputClass} mt-3`}
+          />
+          {state.error && (
+            <Notice tone="error" className="mt-4">
+              {state.error}
+            </Notice>
+          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="submit" disabled={!confirmed || pending} className={dangerButtonClass}>
+              {pending ? 'Mažu…' : 'Smazat natrvalo'}
+            </button>
+            <Button variant="outline" onClick={() => dialogRef.current?.close()}>
+              Zrušit
+            </Button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  )
+}

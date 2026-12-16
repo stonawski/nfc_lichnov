@@ -114,3 +114,19 @@ export function pragueDayKey(instant: Date): string {
 export function pragueMonthKey(instant: Date): string {
   return pragueDayKey(instant).slice(0, 7)
 }
+
+/**
+ * Value for an `<input type="datetime-local">` showing `instant` in Prague time:
+ * "2026-12-16T20:30". For real timestamps such as `news.published_at`, not for `playing_at`.
+ */
+export function toPragueDateTimeInput(instant: Date): string {
+  return new Date(pragueWallClockMs(instant.getTime())).toISOString().slice(0, 16)
+}
+
+/** The instant a `datetime-local` value means in Prague time, or null for anything else. */
+export function fromPragueDateTimeInput(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
+  const wallClock = `${value}:00Z`
+  if (Number.isNaN(Date.parse(wallClock))) return null
+  return kickoffInstant(wallClock)
+}

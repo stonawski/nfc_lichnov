@@ -7,6 +7,8 @@
  * React text (escaped) and only bare http(s) URLs become links.
  */
 
+import { R2_PUBLIC_ORIGIN } from '@/config/media'
+
 /** Posts per page of /aktuality. */
 export const NEWS_PAGE_SIZE = 12
 
@@ -188,7 +190,7 @@ export function videoSource(mediaUrl: string): VideoSource | null {
  * Article images uploaded in the admin live in the public R2 bucket under `news/`, which is in
  * `images.remotePatterns` (next.config.ts). Anything else is shown without the optimizer.
  */
-const CLUB_NEWS_MEDIA = 'https://pub-949c68a2607745a18d42898477705fc3.r2.dev/news/'
+const CLUB_NEWS_MEDIA = `${R2_PUBLIC_ORIGIN}/news/`
 
 export function isClubNewsMedia(url: string): boolean {
   return url.startsWith(CLUB_NEWS_MEDIA)

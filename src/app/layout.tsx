@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 
-import { SiteFooter } from '@/components/site-footer'
-import { SiteHeader } from '@/components/site-header'
 import { club } from '@/config/club'
 import { SITE_URL } from '@/lib/site-url'
 
@@ -26,9 +24,6 @@ const figtreeItalic = localFont({
   preload: false,
   variable: '--font-figtree-italic',
 })
-
-// The header's team list (Supabase) is part of every page: refresh pages at least hourly.
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
@@ -54,11 +49,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Přejít na obsah
         </a>
-        <SiteHeader />
-        <main id="obsah" tabIndex={-1} className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {/* Public pages: (site)/layout.tsx. Admin: admin/layout.tsx. Both render <main id="obsah">. */}
+        {children}
       </body>
     </html>
   )

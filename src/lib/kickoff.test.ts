@@ -8,9 +8,11 @@ import {
   formatShortDate,
   formatTime,
   formatWeekdayDate,
+  fromPragueDateTimeInput,
   kickoffInstant,
   pragueDayKey,
   toPlayingAt,
+  toPragueDateTimeInput,
 } from '@/lib/kickoff'
 
 // Prague switches to summer time on 2027-03-28 (02:00 CET -> 03:00 CEST) and back to winter
@@ -87,5 +89,27 @@ describe('formatting in Prague time', () => {
     expect(formatDate(instant)).toBe('čt 31. 12. 2026')
     expect(formatWeekdayDate(instant)).toBe('čtvrtek 31. 12.')
     expect(formatLongDate(instant)).toBe('31. prosince 2026')
+  })
+})
+
+describe('datetime-local values in Prague time', () => {
+  it('shows an instant as the Prague wall clock, in winter and in summer', () => {
+    expect(toPragueDateTimeInput(new Date('2026-12-16T19:30:00Z'))).toBe('2026-12-16T20:30')
+    expect(toPragueDateTimeInput(new Date('2027-06-01T08:05:59Z'))).toBe('2027-06-01T10:05')
+  })
+
+  it('reads a value back as the instant it means', () => {
+    expect(fromPragueDateTimeInput('2026-12-16T20:30')?.toISOString()).toBe(
+      '2026-12-16T19:30:00.000Z',
+    )
+    expect(fromPragueDateTimeInput('2027-06-01T10:05')?.toISOString()).toBe(
+      '2027-06-01T08:05:00.000Z',
+    )
+  })
+
+  it('is null for incomplete or invalid values', () => {
+    expect(fromPragueDateTimeInput('')).toBeNull()
+    expect(fromPragueDateTimeInput('2026-12-16')).toBeNull()
+    expect(fromPragueDateTimeInput('2026-13-45T25:00')).toBeNull()
   })
 })
