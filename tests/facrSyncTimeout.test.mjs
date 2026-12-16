@@ -48,10 +48,9 @@ test('orchestrator has per-child and total time budgets', () => {
 
 test('platform AbortSignal.timeout aborts a stalled request', async () => {
   const signal = AbortSignal.timeout(10)
-  await new Promise((resolve) => {
-    if (signal.aborted) resolve()
-    else signal.addEventListener('abort', resolve, { once: true })
-  })
+  // Node's AbortSignal.timeout timer is unref'ed: keep the test event loop
+  // alive with an explicit timer so the signal has time to fire.
+  await new Promise((resolve) => setTimeout(resolve, 40))
   assert.equal(signal.aborted, true)
   assert.equal(signal.reason.name, 'TimeoutError')
 })
