@@ -5,6 +5,7 @@ import {
   type EventRecord,
   type LineupRecord,
   OUR_CREST,
+  awaitingReportBefore,
   halftimeFromEvents,
   isUpcoming,
   matchResult,
@@ -92,6 +93,30 @@ describe('matchStatus', () => {
     expect(matchStatus(1, kickoff, after(100))).toBe('unknown')
     expect(matchStatus(null, kickoff, after(-1))).toBe('unknown')
     expect(matchStatus(0, kickoff, after(-1))).toBe('unknown')
+  })
+})
+
+describe('awaitingReportBefore', () => {
+  /** What the database filter `state = 2 and playing_at < cutoff` selects. */
+  const selected = (playingAt: string, now: number) => playingAt < awaitingReportBefore(now)
+
+  it('is the stored wall clock 24 hours before now', () => {
+    // 12:00Z is 13:00 in Prague in December; a day earlier, stored as Prague time.
+    expect(awaitingReportBefore(NOW)).toBe('2026-12-15T13:00:00.000Z')
+  })
+
+  it('selects the same matches as matchStatus, in winter and in summer', () => {
+    for (const [playingAt, now] of [
+      ['2026-12-15T13:00:00+00:00', NOW],
+      ['2026-10-16T16:00:00+00:00', NOW],
+      ['2026-12-16T12:00:00+00:00', NOW],
+      ['2026-08-15T16:30:00+00:00', Date.parse('2026-08-16T14:30:00Z')],
+      ['2026-08-15T16:29:00+00:00', Date.parse('2026-08-16T14:30:00Z')],
+    ] as const) {
+      const status = toMatchView(match({ state: 2, playing_at: playingAt }), LICHNOV, now).status
+      const iso = new Date(Date.parse(playingAt)).toISOString()
+      expect(selected(iso, now), playingAt).toBe(status === 'awaiting-report')
+    }
   })
 })
 

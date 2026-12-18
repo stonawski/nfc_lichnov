@@ -45,7 +45,8 @@ export function galleryMetaLine(eventDate: string | null, count: number): string
 
 /**
  * Gallery photos uploaded in the admin live in the public R2 bucket under `galleries/` (the
- * gallery-upload-url Edge Function), which is in `images.remotePatterns` (next.config.ts).
+ * media-upload-url Edge Function with scope "gallery"; gallery-upload-url writes the same keys),
+ * which is in `images.remotePatterns` (next.config.ts).
  * Anything else is shown without the optimizer.
  */
 const CLUB_GALLERY_MEDIA = 'https://pub-949c68a2607745a18d42898477705fc3.r2.dev/galleries/'

@@ -1,17 +1,21 @@
 import 'server-only'
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { type GalleryPhoto, galleryCover, pickRelatedGalleries } from '@/lib/gallery-view'
 import { createClient } from '@/lib/supabase/server'
+import type { Database } from '@/lib/supabase/types'
 
 /**
  * Published galleries (`galleries.published = true`) and their photos. Galleries are curated
  * and published by the club in the admin. Queries are cached for five minutes, like the pages.
  */
 const REVALIDATE_SECONDS = 300
-const CACHE_TAGS = ['galleries']
+/** Admin saves expire this tag (`updateTag`), so edits show up at once. */
+export const GALLERIES_CACHE_TAG = 'galleries'
+const CACHE_TAGS = [GALLERIES_CACHE_TAG]
 
 /** Team of a gallery. Inactive teams have no page, so only active ones are linked. */
 export type GalleryTeam = { slug: string; name: string; active: boolean; sortOrder: number | null }
@@ -99,42 +103,56 @@ export async function getGalleryTeams(): Promise<GalleryTeam[]> {
   )
 }
 
+/**
+ * A gallery with its photos, by slug or id. Public pages pass the publishable-key client and
+ * `publishedOnly`; the admin's preview passes the editor's client without it (RLS shows hidden
+ * galleries to editors only).
+ */
+export async function queryGallery(
+  client: SupabaseClient<Database>,
+  by: { slug: string } | { id: string },
+  { publishedOnly }: { publishedOnly: boolean },
+): Promise<Gallery | null> {
+  let query = client
+    .from('galleries')
+    .select(
+      `id, slug, title, description, cover_image, event_date, published_at, ${TEAM_SELECT}, gallery_images(id, image_url, caption)`,
+    )
+  query = 'slug' in by ? query.eq('slug', by.slug) : query.eq('id', by.id)
+  if (publishedOnly) query = query.eq('published', true)
+
+  const { data, error } = await query
+    .order('sort_order', { referencedTable: 'gallery_images', ascending: true })
+    .order('created_at', { referencedTable: 'gallery_images', ascending: true })
+    .order('id', { referencedTable: 'gallery_images', ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  const label = 'slug' in by ? `"${by.slug}"` : by.id
+  if (error) throw new Error(`Loading gallery ${label} failed: ${error.message}`)
+  if (!data) return null
+
+  const photos = data.gallery_images.map((image) => ({
+    id: image.id,
+    url: image.image_url,
+    caption: image.caption?.trim() || null,
+  }))
+  return {
+    id: data.id,
+    slug: data.slug,
+    title: data.title,
+    description: data.description?.trim() || null,
+    eventDate: data.event_date,
+    publishedAt: data.published_at,
+    coverImage: galleryCover(data.cover_image, photos[0]?.url ?? null),
+    photoCount: photos.length,
+    team: toTeam(data.teams),
+    photos,
+  }
+}
+
 const loadGallery = unstable_cache(
-  async (slug: string): Promise<Gallery | null> => {
-    const { data, error } = await createClient()
-      .from('galleries')
-      .select(
-        `id, slug, title, description, cover_image, event_date, published_at, ${TEAM_SELECT}, gallery_images(id, image_url, caption)`,
-      )
-      .eq('slug', slug)
-      .eq('published', true)
-      .order('sort_order', { referencedTable: 'gallery_images', ascending: true })
-      .order('created_at', { referencedTable: 'gallery_images', ascending: true })
-      .order('id', { referencedTable: 'gallery_images', ascending: true })
-      .limit(1)
-      .maybeSingle()
-
-    if (error) throw new Error(`Loading gallery "${slug}" failed: ${error.message}`)
-    if (!data) return null
-
-    const photos = data.gallery_images.map((image) => ({
-      id: image.id,
-      url: image.image_url,
-      caption: image.caption?.trim() || null,
-    }))
-    return {
-      id: data.id,
-      slug: data.slug,
-      title: data.title,
-      description: data.description?.trim() || null,
-      eventDate: data.event_date,
-      publishedAt: data.published_at,
-      coverImage: galleryCover(data.cover_image, photos[0]?.url ?? null),
-      photoCount: photos.length,
-      team: toTeam(data.teams),
-      photos,
-    }
-  },
+  async (slug: string) => queryGallery(createClient(), { slug }, { publishedOnly: true }),
   ['gallery'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )

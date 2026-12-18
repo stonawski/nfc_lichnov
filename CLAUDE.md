@@ -52,10 +52,16 @@ CI runs install, lint, typecheck, test and build on every PR into `next`.
   /admin/prihlaseni, sets noindex and no-store. Every admin page calls `requireEditor` and every
   server action `editorForAction` (`src/lib/admin/guard.ts`); never rely on the proxy alone.
 - `createAuthClient` (cookie session) is for admin code only; public pages keep `createClient`.
-- Uploads: browser compresses, the `createUploadUrl` action calls the `media-upload-url` Edge
-  Function, the browser PUTs to R2. R2 files are deleted (`media-delete`) only after the save
-  that stops using them, and only keys under `news/<article id>/`.
-- Admin saves call `updateTag('news')` and `revalidatePath` for /, /aktuality and the post.
+- Uploads: browser compresses, a server action (`createUploadUrl`, `createGalleryUploadUrl`)
+  calls the `media-upload-url` Edge Function (scope `news` or `gallery`), the browser PUTs to
+  R2. Gallery photos upload three at a time (`src/lib/admin/upload-queue.ts`). R2 files are
+  deleted (`media-delete`) only after the save that stops using them succeeded completely, and
+  only keys under `news/<article id>/` or `galleries/<gallery id>/`.
+- Article saves call `updateTag('news')` and `revalidatePath` for /, /aktuality and the post;
+  gallery saves `updateTag('galleries')` and /, /galerie and the gallery.
+- Matches: editors have no write path in Supabase (no policy the old admin used, no RPC, no
+  Edge Function), so there is no match editor and "Zápasy" stays greyed out in the admin nav.
+  Never work around it (service role key, new policy) from this repo.
 
 ## Design
 

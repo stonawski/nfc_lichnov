@@ -4,20 +4,23 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { NavLabel } from '@/components/nav-label'
-import { ADMIN_HOME, NEWS_LIST_PATH } from '@/lib/admin/paths'
+import { ADMIN_HOME, GALLERY_LIST_PATH, NEWS_LIST_PATH } from '@/lib/admin/paths'
 
 type Item = { label: string; href: string; exact?: boolean } | { label: string; soon: true }
 
 const items: Item[] = [
   { label: 'Přehled', href: ADMIN_HOME, exact: true },
   { label: 'Články', href: NEWS_LIST_PATH },
-  { label: 'Galerie', soon: true },
+  { label: 'Galerie', href: GALLERY_LIST_PATH },
   { label: 'Zápasy', soon: true },
 ]
 
 const itemClass = 'flex min-h-11 items-center text-[15px] leading-none font-bold uppercase'
 
-/** Main admin navigation. Sections that are not built yet show greyed out. */
+/**
+ * Main admin navigation. Sections that are not built yet show greyed out: „Zápasy“ needs a write
+ * path for match overrides in Supabase first (none exists for editors).
+ */
 export function AdminNav() {
   const pathname = usePathname()
 

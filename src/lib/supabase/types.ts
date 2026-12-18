@@ -9,9 +9,10 @@
  *
  *   supabase gen types typescript --project-id honbljogigtdhidsglgg > src/lib/supabase/types.ts
  *
- * The public site only reads. The admin writes `news` and `news_media` with the editor's session
- * (RLS: `can_edit_content()`), so only those two tables have Insert and Update types; every
- * other table keeps `never`.
+ * The public site only reads. The admin writes `news`, `news_media`, `galleries` and
+ * `gallery_images` with the editor's session (RLS: `can_edit_content()`), so only those tables
+ * have Insert and Update types; every other table keeps `never`. `matches` has no editor write
+ * path (the old admin never wrote it; no RPC or Edge Function for it, checked 2026-12-18).
  *
  * Data rules (CLAUDE.md):
  * - matches.state: 2 = scheduled, 3 = played. Never infer it from final_score or scores
@@ -297,7 +298,7 @@ export type Database = {
         'news_id' | 'media_type' | 'media_url',
         [BelongsTo<'news_media_news_id_fkey', 'news_id', 'news'>]
       >
-      galleries: ReadOnlyTable<
+      galleries: WritableTable<
         {
           id: string
           team_id: string | null
@@ -312,9 +313,10 @@ export type Database = {
           created_at: string
           updated_at: string
         },
+        'title' | 'slug',
         [BelongsTo<'galleries_team_id_fkey', 'team_id', 'teams'>]
       >
-      gallery_images: ReadOnlyTable<
+      gallery_images: WritableTable<
         {
           id: string
           gallery_id: string
@@ -324,6 +326,7 @@ export type Database = {
           created_at: string
           updated_at: string
         },
+        'gallery_id' | 'image_url',
         [BelongsTo<'gallery_images_gallery_id_fkey', 'gallery_id', 'galleries'>]
       >
       club_seasons: ReadOnlyTable<{

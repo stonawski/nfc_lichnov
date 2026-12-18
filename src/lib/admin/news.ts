@@ -5,6 +5,7 @@ import type { ArticleInput } from '@/lib/admin/article-form'
 import type { AuthClient } from '@/lib/admin/guard'
 import { type AdminArticleSummary, sortNewestFirst } from '@/lib/admin/news-list'
 import { isSyncStale } from '@/lib/admin/sync'
+import { type TeamOption, getTeamOptions } from '@/lib/admin/teams'
 import { formatDate } from '@/lib/kickoff'
 import { type MatchView, isUpcoming } from '@/lib/match-view'
 import { getMatchDetail, getSeasonMatches } from '@/lib/matches'
@@ -120,7 +121,7 @@ export async function getArticleForEdit(
   return { input, storedCategory: data.category }
 }
 
-export type TeamOption = { id: string; slug: string; name: string; active: boolean }
+export type { TeamOption }
 
 export type MatchOption = {
   id: string
@@ -150,22 +151,11 @@ export async function getEditorOptions(
   supabase: AuthClient,
   current: { teamId: string; matchId: string },
 ): Promise<EditorOptions> {
-  const [teamsResult, seasonMatches, linkedMatch] = await Promise.all([
-    supabase
-      .from('teams')
-      .select('id, slug, name, active, sort_order')
-      .order('sort_order', { ascending: true, nullsFirst: false })
-      .order('name', { ascending: true }),
+  const [teams, seasonMatches, linkedMatch] = await Promise.all([
+    getTeamOptions(supabase, current.teamId),
     getSeasonMatches(),
     current.matchId ? getMatchDetail(current.matchId) : null,
   ])
-  if (teamsResult.error) {
-    throw new Error(`Loading teams for the editor failed: ${teamsResult.error.message}`)
-  }
-
-  const teams = teamsResult.data
-    .filter((team) => team.active || team.id === current.teamId)
-    .map(({ id, slug, name, active }) => ({ id, slug, name, active }))
 
   const now = Date.now()
   const upcoming = seasonMatches.filter((match) => isUpcoming(match, now))

@@ -11,6 +11,8 @@ export const NEW_PASSWORD_PATH = '/admin/nove-heslo'
 export const AUTH_CALLBACK_PATH = '/admin/overeni'
 export const NEWS_LIST_PATH = '/admin/clanky'
 export const NEW_ARTICLE_PATH = '/admin/clanky/novy'
+export const GALLERY_LIST_PATH = '/admin/galerie'
+export const NEW_GALLERY_PATH = '/admin/galerie/nova'
 
 /** Query parameter with the admin page to return to after signing in. */
 export const RETURN_PARAM = 'zpet'
@@ -77,4 +79,14 @@ export function articleEditPath(id: string): string {
 /** Editors-only preview of one article, also for drafts. */
 export function articlePreviewPath(id: string): string {
   return `${articleEditPath(id)}/nahled`
+}
+
+/** Editor of one gallery. */
+export function galleryEditPath(id: string): string {
+  return `${GALLERY_LIST_PATH}/${encodeURIComponent(id)}`
+}
+
+/** Editors-only preview of one gallery, also when it is hidden. */
+export function galleryPreviewPath(id: string): string {
+  return `${galleryEditPath(id)}/nahled`
 }

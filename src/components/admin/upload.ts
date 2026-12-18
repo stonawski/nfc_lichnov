@@ -17,7 +17,15 @@ import {
  * The returned public URL is then saved with the article.
  */
 
-export class UploadError extends Error {}
+export class UploadError extends Error {
+  /** Whether trying again can help: false for files that are unusable as they are. */
+  readonly retryable: boolean
+
+  constructor(message: string, { retryable = true }: { retryable?: boolean } = {}) {
+    super(message)
+    this.retryable = retryable
+  }
+}
 
 const MAX_DIMENSION = 2400
 const QUALITY = 0.84
@@ -26,12 +34,15 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | nul
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY))
 }
 
-async function compressForWeb(file: File): Promise<File> {
+/** Scales a photo to at most 2400 px and re-encodes it (WebP, else JPEG). */
+export async function compressForWeb(file: File): Promise<File> {
   let bitmap: ImageBitmap
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new UploadError('Fotku se nepodařilo načíst. Použijte JPG, PNG nebo WebP.')
+    throw new UploadError('Fotku se nepodařilo načíst. Použijte JPG, PNG nebo WebP.', {
+      retryable: false,
+    })
   }
 
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
@@ -41,7 +52,9 @@ async function compressForWeb(file: File): Promise<File> {
   const context = canvas.getContext('2d')
   if (!context) {
     bitmap.close()
-    throw new UploadError('Prohlížeč neumí fotku připravit. Zkuste jiný prohlížeč.')
+    throw new UploadError('Prohlížeč neumí fotku připravit. Zkuste jiný prohlížeč.', {
+      retryable: false,
+    })
   }
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
@@ -49,6 +62,9 @@ async function compressForWeb(file: File): Promise<File> {
   // Safari cannot encode WebP and silently returns PNG; JPEG is then much smaller.
   let blob = await canvasBlob(canvas, 'image/webp')
   if (blob?.type !== 'image/webp') blob = await canvasBlob(canvas, 'image/jpeg')
+  // Frees the canvas memory now: Safari caps it in total, and a gallery uploads hundreds.
+  canvas.width = 0
+  canvas.height = 0
   if (!blob) throw new UploadError('Fotku se nepodařilo zmenšit.')
 
   const extension = blob.type === 'image/webp' ? 'webp' : 'jpg'

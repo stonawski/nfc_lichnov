@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   articleEditPath,
   articlePreviewPath,
+  galleryEditPath,
+  galleryPreviewPath,
   isAdminPath,
   isPublicAdminPath,
   loginUrl,
@@ -80,5 +82,17 @@ describe('article paths', () => {
     const id = '3f2c9a52-6b1e-4d0a-9c7e-1a2b3c4d5e6f'
     expect(articleEditPath(id)).toBe(`/admin/clanky/${id}`)
     expect(articlePreviewPath(id)).toBe(`/admin/clanky/${id}/nahled`)
+  })
+})
+
+describe('gallery paths', () => {
+  it('builds the editor and preview URLs', () => {
+    const id = '67d05f7c-2226-4698-bf60-63d36edb0a71'
+    expect(galleryEditPath(id)).toBe(`/admin/galerie/${id}`)
+    expect(galleryPreviewPath(id)).toBe(`/admin/galerie/${id}/nahled`)
+  })
+
+  it('may be returned to after signing in', () => {
+    expect(safeReturnPath('/admin/galerie/nova')).toBe('/admin/galerie/nova')
   })
 })
