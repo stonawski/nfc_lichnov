@@ -2,77 +2,83 @@
 
 Vizuální podoba webu NFC Lichnov, z.s. Verze 2, prosinec 2026. Tenhle soubor je závazný pro každou změnu UI.
 
-Základem je design Daniela Stonawského: Vite web na větvi `main`, živě na https://nfc-lichnov.stonawskidaniel.workers.dev/. Hodnoty jsou přečtené z kódu `main` (`tailwind.config.js`, `src/index.css`, `src/components`, `src/pages`) ke dni 18. 12. 2026. Verze 1 (vlastní brand identita, lesní zelená, ostré hrany, Figtree) už základem není.
+Základem je design Daniela Stonawského: Vite web na větvi `main`, živě na https://nfc-lichnov.stonawskidaniel.workers.dev/. Jeho podpis zůstává: plovoucí lišta navigace, velké zaoblené karty, tmavě zelené panely střídající se se světlým papírem, těžké display nadpisy, zelený akcent a znak klubu. Hodnoty jsou přečtené z kódu `main` (`tailwind.config.js`, `src/index.css`, `src/components`, `src/pages`) ke dni 18. 12. 2026 a sjednocené do jednoho systému tokenů. Co se oproti Danielovu webu mění a proč, shrnuje sekce 13. Verze 1 (lesní zelená, ostré hrany) už neplatí.
 
 Co se designem nemění: datová vrstva, routy, logika adminu a pravidla v CLAUDE.md (stavy zápasů, přípravky bez výsledků, soukromí mládeže, čitelné názvy soutěží, `playing_at`). Design je musí umět zobrazit. Kde Danielův design daný stav nezná, doplňuje ho tento soubor a říká to.
 
-**Jak číst.** Text bez označení popisuje Danielův design tak, jak je, a platí. Blok **Návrh úpravy (NÚ-n)** označuje místo, kde Danielův design neprojde kontrolou kontrastu nebo je vnitřně nekonzistentní: obsahuje problém, naměřenou hodnotu a navržené řešení. O každém návrhu se rozhodne před PR, který danou část předělává; bez rozhodnutí platí Danielova hodnota. Přehled všech návrhů je v sekci 13.
+**Jak číst.** Všechny hodnoty v tomto souboru platí tak, jak jsou napsané. Kde se liší od Danielova kódu, jde o rozhodnutí z prosince 2026 (dříve „Návrh úpravy NÚ-n"); odkaz NÚ-n v textu vede na řádek tabulky v sekci 13. Kde komponenta uvádí hodnotu mimo škály ze sekcí 2, 3 a 8, platí škála.
 
-Kontrast je počítaný podle WCAG 2.2 (relativní jas sRGB). Průhledné barvy jsou smíchané s podkladem. Text na fotkách je měřený přímo na pixelech fotky `hero-lichnov-field.webp` s Danielovým CSS filtrem a závoji.
+**Přechod.** Tokeny verze 1 (`club-green`, `forest`, `paper`, `ink` a další) zůstávají v `src/app/globals.css`, dokud se nepřestyluje celý web; posledním krokem je admin, který je pak odstraní. Nový a přestylovaný kód používá jen tokeny z tohoto souboru.
+
+Kontrast je počítaný podle WCAG 2.2 (relativní jas sRGB). Průhledné plochy jsou smíchané s podkladem. Text na fotkách je měřený přímo na pixelech fotky `hero-lichnov-field.webp` s filtrem a závoji ze sekce 5.
 
 ## 1. Principy
 
-1. Světlý, vzdušný základ. Písková stránka, krémové a bílé karty, tmavě zelené panely (brand-900) jako kontrast. Zelená `#00923F` je akcent: druhý řádek nadpisu, eyebrow, linky, tečky, fokus. Nikdy velká plocha.
-2. Měkké tvary. Velká zaoblení, jemné zelenkavé stíny, plovoucí prvky z matného skla (průsvitná krémová + rozmazání) nad fotkou.
+1. Světlý, vzdušný základ. Písková stránka, krémové a bílé karty, tmavě zelené panely (brand-900) jako kontrast. Zelená `#00923F` je akcent: druhý řádek nadpisu, ikony, pruhy, tečky, fokus. Nikdy velká plocha.
+2. Měkké tvary. Zaoblení a stíny jen ze škál (2.5, 2.6), plovoucí lišta z matného skla nad fotkou.
 3. Areál jako kulisa. Fotka hřiště v Lichnově vpravo nahoře, rozpuštěná do pískové barvy stránky. Detailové stránky (článek, album) mají stejnou fotku s tmavým závojem.
-4. Data jsou obsah. Výsledek, výkop, tabulka a čísla velkým písmem 900 s těsným prokladem. Časy a skóre tabulkové číslice.
-5. Klidný pohyb. Jemné vyjetí, prolínání, zvednutí karty při najetí. Vše vypnuté pod `prefers-reduced-motion`.
+4. Data jsou obsah. Příští zápas, výsledek, tabulka a čísla velkým písmem 900. Časy, skóre, data a tabulky vždy s tabulkovými číslicemi.
+5. Nejdřív mobil. Při 390 px šířky vidí fanoušek na homepage další zápas a poslední výsledek bez dlouhého posouvání (6.2).
+6. Klidný pohyb. Jen změny stavu, krátce. Žádný parallax, nic se nepřehrává samo.
 
 ## 2. Tokeny
 
 ### 2.1 Barvy
 
-Danielovy tokeny z `tailwind.config.js` a dvě barvy, které v kódu tokenem nejsou, ale používají se konzistentně (zde pojmenované, hodnota je jeho).
-
 ```css
 :root {
   /* brand */
   --color-brand-50: #f5fff8; /* zvýrazněný řádek Lichnova, světlé štítky, box s časem výkopu */
-  --color-brand-100: #e8f7ed; /* definovaný, nepoužitý */
-  --color-brand-500: #00923f; /* akcent: druhý řádek nadpisu, eyebrow, linky, podtržení, fokus */
-  --color-brand-700: #14532d; /* hover tmavých tlačítek, text na brand-50, záložní znak */
+  --color-brand-500: #00923f; /* akcentní text od 24 px (19 px tučně), ikony, pruhy, tečky, podtržení, fokus */
+  --color-brand-600: #007a35; /* zelený text pod 24 px, malé zelené plochy s bílým textem (NÚ-2) */
+  --color-brand-700: #14532d; /* najetí tmavých tlačítek, text na brand-50, záložní znak */
   --color-brand-900: #18352a; /* nadpisy, tmavé panely a karty, patička, aktivní filtr */
+  --color-brand-950: #102b22; /* scéna aktualit, konec přechodu patičky, závoj článku, lightbox (NÚ-9) */
+  --color-mint: #91d3a6; /* jediný zelený akcent na tmavých plochách: text, linky, proužky (NÚ-3) */
 
-  /* sand */
+  /* světlé plochy (NÚ-9) */
   --color-sand-50: #faf8f3; /* pozadí stránky, theme-color */
-  --color-sand-100: #f3efe6; /* střídavé sekce, hover položek */
-  --color-sand-200: #e2ded4; /* linky, okraje karet, ring tlačítek */
+  --color-sand-100: #f3efe6; /* střídavé sekce, najetí položek, dlaždice na bílé */
+  --color-card: #fbfaf6; /* krémové karty, lišta navigace, dropdowny, mobilní menu */
+  --color-white: #ffffff; /* bílé karty a sekce, pole formulářů */
+  --color-sand-200: #e2ded4; /* dekorativní linky, okraje karet */
 
-  /* ink */
-  --color-ink-900: #202621; /* běžný text (body), text článku */
-  --color-ink-500: #6b746e; /* doprovodný text, popisky, metadata */
+  /* text (NÚ-4, NÚ-5) */
+  --color-ink-900: #202621; /* běžný text */
+  --color-ink-500: #5f6862; /* doprovodný text, popisky, metadata, placeholder */
+  --color-on-dark: #ffffff; /* text na tmavé, 100 % */
+  --color-on-dark-muted: #bec6c3; /* bílá 72 % na brand-900, jako plná barva */
+  --color-on-dark-subtle: #97a49f; /* bílá 55 % na brand-900, jako plná barva */
 
-  /* bez tokenu v kódu, hodnoty od Daniela */
-  --color-card: #fbfaf6; /* krémové karty, lišta navigace, dropdowny, mobilní menu (34×) */
-  --color-stage: #102b22; /* tmavá scéna aktualit na homepage (6×) */
-  --color-white: #ffffff; /* bílé karty a sekce, text na tmavé */
+  /* ovládací prvky (NÚ-12) */
+  --color-field-line: #80908a; /* okraj polí formuláře */
 }
 ```
 
-Doplňkové hodnoty, které Daniel používá jednorázově: přechod patičky `#1B3B2F → #18352A → #143126 → #10291F` (115°) se dvěma rozmazanými skvrnami `#20513E` 34 % a `#2A5A46` 30 %; závoj článku `rgb(9 25 19)`; mátové akcenty na tmavé `#6AD094`, `#7BD19A`, `#91D3A6`, `#9BD9AD`, `#A3DDB3`, `#B1D4B8`, `#BAF0C7`; krémové plochy `#F7F7F2`, `#F5F2EA`, `#F4F1E9`, `#F8F4E8`; zlatá čísla dresů `#E8D9A9`. Viz NÚ-3 a NÚ-9.
+Danielův `brand-100` (definovaný, nepoužitý) se nepřebírá. Jeho jednorázové odstíny se nahrazují tokeny: sedm mátových (`#6AD094` až `#BAF0C7`) tokenem `mint`, krémové `#F7F7F2`, `#F5F2EA`, `#F4F1E9`, `#F8F4E8` tokeny `sand-100` nebo `card`, tmavé `#102B22`, `#143126`, `#10291F`, `#1B3B2F`, `rgb(9 25 19)` tokenem `brand-950`, zlatá čísla dresů `#E8D9A9` bílou na destičce (7, Pás hráčů).
 
-Průhlednosti jsou součást palety: bílá na tmavé v krocích /35 až /90, brand-900 jako linka (/7 až /15) a jako závoj, `#FBFAF6` /90 až /95 pro sklo. Výběr textu: pozadí `rgb(0 146 63 / 0.18)`, text brand-900.
+Text nikdy není průhledný. Tlumený text na tmavé jsou plné barvy `on-dark-muted` a `on-dark-subtle` (bílá 72 % a 55 % spočítaná na brand-900), na světlé `ink-500`. Průhlednost je dovolená jen u ploch a linek: sklo lišty a dropdownů (card /90 až /95), linky na tmavé (bílá /10 až /16), linky na světlé (brand-900 /8 až /12), závoje na fotkách (5.3) a dekorativní záře. Výběr textu: pozadí `rgb(0 146 63 / 0.18)`, text brand-900.
 
-Rytmus stránky: pozadí sand-50, sekce střídají bílou a sand-100, tmavé panely brand-900 sedí jako zaoblené bloky uvnitř světlých sekcí, scéna aktualit a patička jsou tmavé přes celou šířku.
+Rytmus stránky: pozadí sand-50, sekce střídají bílou a sand-100, tmavé panely brand-900 sedí jako zaoblené bloky uvnitř světlých sekcí, scéna aktualit a patička jsou tmavé přes celou šířku. Patička: přechod brand-900 → brand-950 (115°) a jedna rozmazaná skvrna brand-900 vpravo nahoře jako dekorace; nic světlejšího než brand-900.
 
 ### 2.2 Stavové barvy
 
 V Danielově kódu nejsou tokeny, bere je z výchozí palety Tailwindu. Na `next` je výchozí paleta vypnutá, proto zde dostávají jména (hodnoty beze změny).
 
-| Token          | Hodnota   | Použití u Daniela                                 |
-| -------------- | --------- | ------------------------------------------------- |
-| `error`        | `#B91C1C` | text chyby (red-700), 5.91 na `error-bg`          |
-| `error-bg`     | `#FEF2F2` | pozadí chybového stavu (red-50, Daniel /70)       |
-| `error-line`   | `#FECACA` | okraj chybového stavu (red-200)                   |
-| `error-accent` | `#EF4444` | proužek nad chybovým stavem (red-500)             |
-| `warning`      | `#B45309` | text upozornění (amber-700), 4.84 na `warning-bg` |
-| `warning-bg`   | `#FFFBEB` | pozadí upozornění (amber-50)                      |
-| `card-yellow`  | `#FACC15` | žlutá karta v zápase (yellow-400)                 |
-| `card-red`     | `#DC2626` | červená karta v zápase (red-600)                  |
+| Token          | Hodnota   | Použití                                                         |
+| -------------- | --------- | --------------------------------------------------------------- |
+| `error`        | `#B91C1C` | text chyby, okraj chybného pole; 6.47 na bílé, 5.91 na error-bg |
+| `error-bg`     | `#FEF2F2` | pozadí chybového stavu                                          |
+| `error-line`   | `#FECACA` | okraj chybového stavu (dekorativní)                             |
+| `error-accent` | `#EF4444` | proužek nad chybovým stavem (dekorativní)                       |
+| `warning`      | `#B45309` | text upozornění, 4.84 na warning-bg                             |
+| `warning-bg`   | `#FFFBEB` | pozadí upozornění                                               |
+| `card-yellow`  | `#FACC15` | žlutá karta v zápase, text na ní ink-900                        |
+| `card-red`     | `#DC2626` | červená karta v zápase, bílý text na ní 4.83                    |
 
 ### 2.3 Barvy týmů
 
-Danielův design vlastní systém barev týmů nemá: všechny kategorie používají brand-900 a brand-500 a odlišují se jen názvem. Šest barev týmů z verze 1 proto zůstává:
+Danielův design vlastní systém barev týmů nemá. Šest barev týmů z verze 1 zůstává:
 
 ```css
 :root {
@@ -85,166 +91,124 @@ Danielův design vlastní systém barev týmů nemá: všechny kategorie použí
 }
 ```
 
-Barva týmu je dekorativní a vždy stojí vedle názvu týmu: tečka 6 px před názvem (dropdown Týmy místo Danielovy tečky brand-500/60, přepínač týmů, karta zápasu), levý proužek 3 px štítku týmu, barva události v kalendáři. Nikdy plocha, nikdy barva textu, nikdy jediný nositel informace.
-
-Jako grafický prvek na brand-900 nemají dorost (2.51), starší žáci (2.44) a mladší přípravka (2.26) kontrast 3:1, na bílé starší přípravka (2.85). Protože informaci nese vždy i název, nevadí to; na tmavých plochách dostane tečka 2 px bílý lem.
+Barva týmu je jen akcent a vždy stojí vedle názvu týmu: tečka 8 px před názvem (dropdown Týmy, filtr a přepínač týmů, karta zápasu, karta týmu, štítek týmu). Nikdy plocha, nikdy barva textu, nikdy jediný nositel informace. Na tmavých plochách má tečka 2 px bílý lem (dorost, starší žáci a mladší přípravka mají na brand-900 pod 3:1).
 
 ### 2.4 Kontrast
 
-WCAG AA: běžný text 4.5:1, velký text (od 24 px, nebo od 19 px při váze 700+) 3:1, ovládací prvky a fokus 3:1.
+WCAG AA: běžný text 4.5:1, velký text (od 24 px, nebo od 19 px při váze 700+) 3:1, ovládací prvky, hranice polí a fokus 3:1.
 
-| Kombinace                    | Poměr        | Výsledek             |
-| ---------------------------- | ------------ | -------------------- |
-| ink-900 na sand-50           | 14.54        | AA                   |
-| brand-900 na bílé            | 13.28        | AA                   |
-| brand-900 na sand-50         | 12.51        | AA                   |
-| bílá na brand-900            | 13.28        | AA                   |
-| bílá na brand-700            | 9.11         | AA                   |
-| brand-700 na brand-50        | 8.91         | AA                   |
-| `#91D3A6` na stage           | 8.68         | AA                   |
-| bílá /72 na brand-900        | 7.62         | AA                   |
-| bílá /55 na brand-900        | 5.14         | AA                   |
-| ink-500 na bílé              | 4.83         | AA                   |
-| ink-500 na card              | 4.62         | AA                   |
-| ink-500 na sand-50           | 4.55         | AA, těsně            |
-| ink-500 na sand-100          | 4.21         | jen velký text, NÚ-5 |
-| bílá /45 na brand-900        | 3.97         | jen velký text, NÚ-4 |
-| bílá na brand-500            | 4.05         | jen velký text, NÚ-2 |
-| brand-500 na bílé            | 4.05         | jen velký text, NÚ-2 |
-| brand-500 na sand-50         | 3.82         | jen velký text, NÚ-2 |
-| brand-500 na sand-100        | 3.53         | jen velký text, NÚ-2 |
-| brand-500 na brand-900       | 3.28         | jen velký text, NÚ-3 |
-| bílá /38 na patičce          | 3.08 až 3.43 | jen velký text, NÚ-4 |
-| bílá /35 na brand-900        | 3.00         | jen velký text, NÚ-4 |
-| fokus brand-500 na sand-50   | 3.82         | AA (ovládací prvek)  |
-| fokus brand-500 na brand-900 | 3.28         | AA (ovládací prvek)  |
-| okraj pole sand-200 na bílé  | 1.34         | nevyhovuje, NÚ-12    |
-
-> **Návrh úpravy NÚ-2: zelený akcent jako malý text na světlých plochách**
->
-> Problém: brand-500 je u Daniela barva eyebrow (10 až 12 px verzálky, 91 výskytů), názvu týmu v kartě zápasu, linků v článku a štítku „Výkop". Na světlých plochách nemá 4.5:1: sand-50 3.82, bílá 4.05, card 3.88, sand-100 3.53, brand-50 3.96. Totéž obráceně: bílý text 10 px na brand-500 (odznak výhry „V", štítek „1. místo") 4.05.
->
-> Návrh: nový token `--color-brand-600: #007A35` (stejný odstín, tmavší) pro zelený text pod 24 px (19 px tučně) a pro malé zelené plochy s bílým textem. Kontrast: sand-50 5.16, bílá 5.48, card 5.24, sand-100 4.77, brand-50 5.36, bílá na brand-600 5.48. brand-500 zůstává pro velký akcentní řádek nadpisu (3.82 na sand-50, 3.53 na sand-100, obojí nad 3:1), pruhy, tečky, podtržení a fokus.
-
-> **Návrh úpravy NÚ-3: zelený a mátový akcent na tmavé**
->
-> Problém: na brand-900 používá Daniel jako akcentní text brand-500 (eyebrow „Soutěž", „Klub očima fotografií", čas výkopu 14 px v tmavé kartě): 3.28, na stage 3.73. Jinde na tmavé používá pro stejnou roli sedm různých mátových odstínů (`#6AD094` až `#BAF0C7`, seznam v 2.1).
->
-> Návrh: jeden token `--color-mint: #91D3A6` pro akcentní text a linky na tmavých plochách: 7.63 na brand-900, 8.68 na stage, 8.88 na konci přechodu patičky. Ostatní mátové odstíny zrušit. brand-500 na tmavé jen jako pruh, tečka nebo text od 24 px.
-
-> **Návrh úpravy NÚ-4: tlumený bílý text na tmavé**
->
-> Problém: Daniel tlumí bílý text v mnoha krocích. Pod 4.5:1 jsou bílá /35 (3.00), /38 (3.27; v patičce 3.08 až 3.43), /40 (3.45), /45 (3.97) a /48 (4.30) na brand-900. Používají se pro 9 až 10 px popisky (nadpisy sloupců patičky, „Výkop", soutěž a kolo v tmavé kartě), tedy nejmenší písmo s nejmenším kontrastem.
->
-> Návrh: tři úrovně textu na tmavé: bílá (13.28), bílá /72 (7.62) a bílá /55 (5.14 na brand-900, 4.73 na nejsvětlejší skvrně patičky). Nic pod /55. Na fotkách platí sekce 5.3.
-
-> **Návrh úpravy NÚ-5: šedý text na sand-100 a průhledný šedý text**
->
-> Problém: ink-500 na sand-100 má 4.21 (sekce aktualit, galerie, statistik jsou sand-100). Daniel navíc ink-500 zesvětluje průhledností: /80 3.27, /70 2.74, /60 2.31, /45 1.84 na bílé (nápovědy, počty ve filtrech, „Táhni myší…"). Totéž u brand-900 /55 na sand-100 (3.20, počet alb) a /50 na sand-50 (2.87, „NFC Lichnov" nad názvem týmu).
->
-> Návrh: ink-500 ztmavit na `#5F6862` (sand-100 5.02, sand-50 5.43, card 5.52, bílá 5.76, brand-50 5.64), na text nepoužívat průhlednost. brand-900 jako tlumený text nejméně /75 (5.55 na sand-100).
+| Kombinace                        | Poměr | Použití                                       |
+| -------------------------------- | ----- | --------------------------------------------- |
+| ink-900 na sand-50               | 14.54 | běžný text                                    |
+| brand-900 na bílé                | 13.28 | nadpisy                                       |
+| brand-900 na sand-50             | 12.51 | nadpisy                                       |
+| bílá na brand-900                | 13.28 | text na tmavé                                 |
+| bílá na brand-700                | 9.11  | najetí tmavého tlačítka                       |
+| brand-700 na brand-50            | 8.91  | světlé štítky                                 |
+| mint na brand-950                | 8.68  | akcent na scéně aktualit                      |
+| mint na brand-900                | 7.63  | akcent na tmavé                               |
+| on-dark-muted na brand-900       | 7.62  | tlumený text na tmavé                         |
+| on-dark-subtle na brand-900      | 5.15  | metadata na tmavé, nikdy na fotce             |
+| ink-500 na bílé                  | 5.76  | doprovodný text                               |
+| ink-500 na card                  | 5.52  | doprovodný text                               |
+| ink-500 na sand-50               | 5.43  | doprovodný text                               |
+| ink-500 na sand-100              | 5.02  | doprovodný text                               |
+| brand-600 na bílé                | 5.48  | zelený text pod 24 px                         |
+| brand-600 na brand-50            | 5.36  | zelený text pod 24 px                         |
+| brand-600 na sand-50             | 5.16  | zelený text pod 24 px                         |
+| brand-600 na sand-100            | 4.77  | zelený text pod 24 px                         |
+| bílá na brand-600                | 5.48  | malé zelené plochy s bílým textem             |
+| brand-500 na sand-50             | 3.82  | jen text od 24 px (19 px tučně), ikony, pruhy |
+| brand-500 na sand-100            | 3.53  | jen text od 24 px (19 px tučně), ikony, pruhy |
+| brand-500 na brand-900           | 3.28  | jen pruh a tečka; text na tmavé je vždy mint  |
+| fokus brand-500 na sand-50       | 3.82  | ovládací prvek                                |
+| fokus bílá na brand-900          | 13.28 | ovládací prvek na tmavé                       |
+| okraj pole field-line na bílé    | 3.35  | hranice ovládacího prvku                      |
+| okraj pole field-line na sand-50 | 3.15  | hranice ovládacího prvku                      |
 
 ### 2.5 Zaoblení
 
-Daniel přidal do Tailwindu `4xl` 2 rem a `5xl` 2.5 rem, jinak píše hodnoty přímo. Skutečné hodnoty podle role:
+Jedna škála (NÚ-7). V Tailwindu `rounded-sm` až `rounded-full`.
 
-| Role                                    | Daniel                                            |
-| --------------------------------------- | ------------------------------------------------- |
-| lišta navigace                          | 22 px                                             |
-| dropdown, skupina záložek, panel filtrů | 24 px, 16 px (homepage), 28 px (aktuality)        |
-| mobilní menu                            | 30 px, karta v něm 26 px                          |
-| karta (zápas, aktualita, album, stav)   | 30 px; 32 px (homepage, týmy); 34 px (připnutá)   |
-| velký panel                             | 36, 38 a 42 px (tabulka, featured zápas, galerie) |
-| tlačítko                                | 13, 14, 15 a 16 px                                |
-| záložka, filtr                          | 11, 12 a 16 px nebo plně kulatý                   |
-| štítek (pill)                           | plně kulatý                                       |
-| pole formuláře                          | 16 px                                             |
-| fotka v článku / v albu / v lightboxu   | 20 / 28 / 24 px                                   |
-| znak, avatar, ikonové tlačítko          | plně kulatý                                       |
-| šipka v kartě alba                      | 0 (čtverec)                                       |
+```css
+:root {
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-2xl: 40px;
+  --radius-full: 9999px;
+}
+```
 
-> **Návrh úpravy NÚ-7: škála zaoblení**
->
-> Problém: v kódu je 24 různých poloměrů (2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38 a 42 px) a stejná role má různé hodnoty: karty 24 až 34 px, tlačítka 13 až 16 px, filtry 11 px, 16 px i kulaté. Šipka v kartě alba je jako jediná ikona hranatá.
->
-> Návrh: šest hodnot. `--radius-sm` 12 px (záložka ve skupině, náhled, ikonová dlaždice), `--radius-md` 16 px (tlačítko, pole, skupina záložek, fotka v článku), `--radius-lg` 24 px (lišta navigace, dropdown, panel filtrů, fotka v albu, lightbox), `--radius-xl` 32 px (karta, mobilní menu), `--radius-2xl` 40 px (velký panel), `--radius-full` (štítek, filtr, ikonové tlačítko, znak, avatar; i šipka v kartě alba).
+| Token | Role                                                                                                      |
+| ----- | --------------------------------------------------------------------------------------------------------- |
+| sm    | záložka v segmentové skupině, náhled v seznamu, ikonová dlaždice, destička čísla dresu, kartička události |
+| md    | tlačítka (obě velikosti), pole formuláře, segmentová skupina, fotka v článku, znak v bílé dlaždici        |
+| lg    | lišta navigace, dropdown, panel filtrů, fotka v albu, lightbox, box výkopu, vnitřní pole tabulky, řádek   |
+| xl    | karty (zápas, aktualita, album, tým, kontakt, prázdný a chybový stav), mobilní menu                       |
+| 2xl   | velké panely (tabulka v tmavém panelu, nejbližší zápas, hero detailu zápasu, galerie moment)              |
+| full  | štítek, filtr, ikonové tlačítko, znak, avatar, kruhy formy, šipka v kartě alba                            |
+
+Pod 640 px se karty a panely zaoblují o stupeň méně (xl → lg, 2xl → xl), aby rohy neubíraly obsah.
 
 ### 2.6 Stíny
 
-Tokeny: `shadow-soft` `0 18px 60px rgb(24 53 42 / 0.08)` (karty při najetí, dropdowny, panely) a `shadow-nav` `0 10px 40px rgb(24 53 42 / 0.07)` (lišta navigace, při najetí `0 18px 48px` /0.13). Ostatní stíny jsou zapsané přímo, vždy v barvě brand-900, například `0 22px 60px` /0.08 (světlá karta zápasu), /0.16 (tmavá karta zápasu), `0 24px 70px` /0.12 až /0.22 (panely galerie), `0 12px 34px` /0.05 (karta alba), `0 8px 24px` /0.05 (skupina záložek). Na fotkách a znacích černé stíny (`drop-shadow 0 6px 16px rgb(0 0 0 / 0.55)`).
+Čtyři tokeny (NÚ-8), vždy v barvě brand-900. Jiné stíny ani černé stíny se nepoužívají.
 
-> **Návrh úpravy NÚ-8: škála stínů**
->
-> Problém: 56 různých zápisů stínu a k tomu výchozí stíny Tailwindu (`shadow-sm` až `shadow-2xl`, černé), které na `next` neexistují.
->
-> Návrh: čtyři tokeny. `--shadow-sm` `0 8px 24px rgb(24 53 42 / 0.06)` (skupina záložek, malé karty, tlačítka), `--shadow-soft` beze změny (karty, hover, dropdowny), `--shadow-lg` `0 24px 70px rgb(24 53 42 / 0.16)` (tmavé karty a velké panely), `--shadow-nav` beze změny. Černý stín jen pod znakem na fotce.
+```css
+:root {
+  --shadow-sm: 0 8px 24px rgb(24 53 42 / 0.06); /* segmentová skupina, malé karty, světlá tlačítka při najetí */
+  --shadow-soft: 0 18px 60px rgb(24 53 42 / 0.08); /* karty při najetí, dropdowny, světlé panely */
+  --shadow-lg: 0 24px 70px rgb(24 53 42 / 0.16); /* tmavé karty, velké panely, fotka v lightboxu, znak na fotce */
+  --shadow-nav: 0 10px 40px rgb(24 53 42 / 0.07); /* lišta navigace; při najetí shadow-soft */
+}
+```
 
-> **Návrh úpravy NÚ-9: plochy**
->
-> Problém: sedm téměř bílých ploch pro dvě role (`#FAF8F3`, `#F3EFE6`, `#FBFAF6`, `#F7F7F2`, `#F5F2EA`, `#F4F1E9`, `#F8F4E8`) a šest tmavě zelených (`#18352A`, `#102B22`, `#143126`, `#10291F`, `#1B3B2F`, `rgb(9 25 19)`).
->
-> Návrh: světlé plochy jen sand-50 (stránka), sand-100 (střídavá sekce), card (krémová karta) a bílá. Tmavé jen brand-900 a `--color-brand-950: #102B22` (dosavadní stage, scéna aktualit, konec přechodu patičky, závoj článku). Přechod patičky a skvrny zůstávají jako dekorace z těchto dvou barev.
+### 2.7 Mezery
+
+Základní jednotka 4 px (výchozí škála Tailwindu). Používané hodnoty: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96 a 128 px. Mezery mimo násobky 4 px se nepoužívají (žádné `py-[13px]`). Výšky a šířky prvků (karty, dlaždice, ikony) jsou také násobky 4 px, šířky obsahu (6.1) jsou výjimka.
 
 ## 3. Typografie
 
-Danielův font: `Inter, "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif`, vyhlazování `antialiased`, `font-synthesis: none`, `text-rendering: optimizeLegibility`. Použité váhy 500, 600, 700, 800, 900; nadpisy a čísla 900 s výrazně záporným prokladem. Kurzíva se nepoužívá.
+Figtree variable (OFL), self-hosted z `src/app/fonts/` přes `next/font/local`, váhy 400 až 900. Jediná rodina pro display i text (NÚ-1). Daniel měl ve stacku Inter, ale nikde ho nenačítal, takže se jeho web zobrazoval v Segoe UI, Avenir Next nebo Robotu; Figtree je načtený vždy a sazba vypadá všude stejně. Vyhlazování `antialiased`, `font-synthesis: none`, `text-rendering: optimizeLegibility`. Kurzíva se nepoužívá.
 
-> **Návrh úpravy NÚ-1: font se nenačítá**
->
-> Problém: Inter je jen první položka ve stacku. Web ho nikde nenačítá (žádný `@font-face`, žádný odkaz na fonty), takže se zobrazí jen tam, kde je Inter nainstalovaný v systému. Ve skutečnosti se web zobrazuje v Segoe UI (Windows), Avenir Next (macOS, iOS) a Robotu (Android). Těsné proklady (-0.05 až -0.082em při váze 900) proto vypadají na každém systému jinak.
->
-> Návrh: Inter variable (OFL) self-hosted přes `next/font/local`, váhy 400 až 900, jen latin a latin-ext. Alternativa: ponechat Figtree, který je už self-hosted. Doporučení: Inter, protože odpovídá Danielovu záměru. Pozor: CLAUDE.md (sekce Stack) zmiňuje Figtree; při přijetí se upraví ve stejném PR jako font.
+Typová škála (NÚ-6, NÚ-15). Velikosti textu jsou jen 12, 14, 16, 18, 20, 24, 30, 36, 48 a 60 px plus display clampy.
 
-Typová škála, jak ji Daniel používá:
+| Styl             | Velikost                         | Váha | Tracking | Řádkování | Použití                                                        |
+| ---------------- | -------------------------------- | ---- | -------- | --------- | -------------------------------------------------------------- |
+| h1               | clamp(3rem, 7vw, 6.5rem)         | 900  | -0.06em  | 0.94      | jediný styl H1: stránky, tým, článek, album                    |
+| h2               | 30 / 36 / 48 px (base, 640, 768) | 900  | -0.045em | 1.0       | jediný styl H2: sekce, scéna aktualit, velké karty             |
+| h3               | 24 px                            | 800  | -0.03em  | 1.15      | titulky karet a panelů                                         |
+| subtitle         | 20 px                            | 800  | -0.02em  | 1.4       | názvy klubů v kartách, titulky prázdných stavů, položky menu   |
+| display-wordmark | clamp(3.9rem, 13vw, 13.5rem)     | 900  | -0.07em  | 0.8       | „NFC Lichnov" v patičce; dekorace, `aria-hidden`, není nadpis  |
+| score-xl         | 36 / 60 px (base, 768)           | 900  | -0.04em  | 1         | výsledek na homepage a v detailu zápasu                        |
+| score            | 30 px                            | 900  | -0.04em  | 1         | výsledek v kartě zápasu                                        |
+| figure           | 36 / 48 px (base, 768)           | 900  | -0.04em  | 1         | čísla statistik a faktů                                        |
+| countdown        | 30 / 36 px (base, 768)           | 900  | 0        | 1         | číslice flip odpočtu                                           |
+| lead             | 18 / 20 px (base, 768)           | 400  | 0        | 1.55      | perex pod H1                                                   |
+| article          | 18 px                            | 400  | 0        | 1.7       | text článku, řádek nejvýš 70ch                                 |
+| body             | 16 px na všech šířkách           | 400  | 0        | 1.6       | odstavce v kartách a sekcích, řádek nejvýš 70ch                |
+| small            | 14 px                            | 500  | 0        | 1.5       | doprovodný text, popisky polí, data ve výpisech                |
+| nav              | 14 px                            | 600  | 0        | 1.4       | položky navigace                                               |
+| button           | 16 px (md), 14 px (sm)           | 700  | 0        | 1         | tlačítka, vždy věta                                            |
+| eyebrow          | 12 px                            | 700  | +0.12em  | 1.4       | VERZÁLKY: nad nadpisem, popisky čísel, štítky, záhlaví tabulek |
+| meta             | 12 px                            | 600  | 0        | 1.4       | jednořádkové doplňky v kartách: soutěž, kolo, hřiště, nápověda |
 
-| Styl              | Velikost                     | Váha       | Tracking           | Řádkování  | Použití                                  |
-| ----------------- | ---------------------------- | ---------- | ------------------ | ---------- | ---------------------------------------- |
-| display-hero      | clamp(3.15rem, 7vw, 6.5rem)  | 900        | -0.072em           | 0.88       | H1 stránek, viz NÚ-15                    |
-| display-wordmark  | clamp(3.9rem, 13vw, 13.5rem) | 900        | -0.082em           | 0.7        | „NFC Lichnov" v patičce                  |
-| display-team      | 48 / 60 / 82 px              | 900        | -0.07em            | 0.88       | H1 stránky týmu                          |
-| display-article   | clamp(2.7rem, 6.3vw, 6.4rem) | 900        | -0.06em            | 0.94       | H1 článku na fotce                       |
-| display-spotlight | clamp(2.6rem, 5vw, 5.1rem)   | 900        | -0.058em           | 0.94       | titulek ve scéně aktualit                |
-| section-title     | 30 / 36 / 48 px (sm, md)     | 900        | -0.05em            | 0.98       | H2 sekcí                                 |
-| card-title-lg     | 30 / 36 px                   | 900        | -0.05em            | 0.98       | připnutá aktualita, album, karta týmu    |
-| card-title        | 24 px                        | 800        | -0.04em            | 1.05       | karta aktuality                          |
-| subtitle          | 20 px                        | 800        | -0.035em           | 28 px      | názvy v panelech, prázdné stavy          |
-| score-xl          | 36 / 60 px                   | 900        | -0.075em           | 1          | výsledek na homepage                     |
-| score             | 30 px karta, 36 px detail    | 900        | -0.055 až -0.07em  | 1          | výsledek v kartě a v detailu             |
-| kickoff           | 30 px den, 14 px čas         | 900 / 700  | -0.06em / 0        | 1          | výkop                                    |
-| figure            | 36 až 48 px                  | 900        | -0.055 až -0.065em | 1          | čísla statistik a faktů                  |
-| lead              | 16 / 18 px                   | 400        | 0                  | 28 / 32 px | perex pod H1                             |
-| body              | 14 / 16 px (sm)              | 400        | 0                  | 24 / 28 px | odstavce v kartách a sekcích             |
-| article           | 16 / 17 px (sm)              | 400        | 0                  | 32 / 36 px | text článku, ink-900                     |
-| nav               | 13 px                        | 600        | 0                  | 1.5        | položky navigace                         |
-| button            | 14 px (malé 12 px)           | 600 až 800 | 0                  | 1.5        | tlačítka, věta                           |
-| eyebrow           | 10 / 12 px (sm)              | 700        | +0.18em            | 1.5        | VERZÁLKY nad nadpisem                    |
-| label             | 8 až 10 px                   | 700 až 900 | +0.12 až +0.16em   | 1.5        | VERZÁLKY: popisky čísel, štítky, záhlaví |
-| meta              | 11 / 12 px                   | 500 / 600  | 0                  | 16 px      | datum, soutěž, kolo, hřiště              |
+Nic není menší než 12 px. Styl 12 px je jen eyebrow (verzálky) a meta (krátké jednořádkové doplňky); souvislý text má nejméně 14 px, odstavce 16 px. Řádkování nadpisů je o něco volnější než u Daniela (0.88 a 0.98), aby se háčky a čárky nad verzálkami (Č, Ř, Ž, Ú) nedotýkaly předchozího řádku. Velké karty (připnutá aktualita, hlavní album, karta Mužů, rozcestník klubu) mají vzhled H2 bez ohledu na úroveň elementu.
 
-Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prvek je dvoubarevný H1: první řádek brand-900, druhý (akcent) brand-500 jako blok pod ním („Fotbal v / Lichnově."), na tmavé bílá a bílá /48. Verzálky jen v eyebrow, popiscích a štítcích.
+Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prvek je dvoubarevný nadpis: první řádek brand-900, druhý (akcent) brand-500 jako blok pod ním („Fotbal v / Lichnově."); na tmavé bílá a `on-dark-muted`. Akcent brand-500 je dovolený, protože H1 a H2 mají vždy aspoň 30 px. Verzálky jen v eyebrow, popiscích a štítcích.
 
-Časy a skóre vždy `font-variant-numeric: tabular-nums` (u Daniela jen na dvou místech, zde povinné). Platí i pro tabulky a čísla statistik.
-
-> **Návrh úpravy NÚ-6: drobné písmo**
->
-> Problém: popisky v 8 px (15 výskytů: statistiky v hero týmu, záhlaví tabulek statistik, štítky v kartách), 9 px (54) a 10 px (100). Ve verzálkách a s tlumenou barvou jsou to nejhůře čitelné texty webu, často zároveň pod 4.5:1 (NÚ-4, NÚ-5).
->
-> Návrh: nejmenší písmo 11 px. Eyebrow 11 px, od 640 px 12 px. Popisky a štítky 11 px. Metadata 12 px.
-
-> **Návrh úpravy NÚ-15: nadpisy**
->
-> Problém: H1 stránek má sedm variant clampu (3.0 až 3.3rem, 6.6 až 7vw, 6.2 až 6.7rem; proklad -0.068 až -0.075em; řádkování 0.86 až 0.91). H2 sekcí střídá 30/36/48 px s 36/48 px a proklad -0.05, -0.055 a -0.06em.
->
-> Návrh: jeden `display-hero` clamp(3.15rem, 7vw, 6.5rem) / 900 / 0.88 / -0.072em (hodnota PublicPageHero) a jeden `section-title` 30/36/48 px / 900 / 0.98 / -0.05em (hodnota SectionHeading). Ostatní display styly z tabulky zůstávají, protože mají vlastní roli.
+Časy, skóre, data, tabulky a čísla statistik vždy `font-variant-numeric: tabular-nums`.
 
 ## 4. Logo a znak
 
-- Znak klubu se vždy zobrazuje v bílém kruhu: `rounded-full bg-white p-1 ring-1 ring-sand-200`, obrázek `object-contain`. Velikosti: sm 36 px, md 48 px, lg 64 px (80 px od 640 px), hero 96 / 160 / 208 / 224 px (`p-2.5` až `p-3`, ring bílá /80, stín `0 14px 36px rgb(0 0 0 / 0.28)`).
-- Znak NFC Lichnov bere `next` z `public/brand/` (Daniel ho bral z `teams.logo_url`). Znaky soupeřů přicházejí z FAČR.
+- Znak klubu se vždy zobrazuje v bílém kruhu: `rounded-full bg-white p-1 ring-1 ring-sand-200`, obrázek `object-contain`. Velikosti: sm 36 px, md 48 px, lg 64 px (80 px od 640 px), hero 96 / 160 / 208 / 224 px (padding 8 až 12 px, ring bílá /80, `shadow-lg`).
+- Znak NFC Lichnov bere `next` z `public/brand/`. Znaky soupeřů přicházejí z FAČR.
 - Bez znaku: kruh brand-700 s iniciálami klubu, bílé písmo 700. Nikdy šedý kruh, nikdy ikona štítu.
-- Header: znak md (48 px) a slovo „NFC Lichnov" 15 px / 800 / -0.035em / brand-900 (od 640 px). Mobilní menu stejně.
+- Header: znak md (48 px, pod 640 px 40 px) a slovo „NFC Lichnov" 16 px / 800 / -0.03em / brand-900 (od 640 px). Mobilní menu stejně.
 - Patička nemá znak, ale velkou slovní značku „NFC Lichnov" (display-wordmark, bílá, zarovnaná vpravo, mírně přetéká okraj).
-- Na stránce týmu sedí znak na bílé dlaždici 80 / 96 px (radius 24 px, stín `shadow-xl`). V pásu hráčů je znak v kruhu 68 px s 4px lemem brand-900 na rozhraní sekcí.
+- Na stránce týmu sedí znak na bílé dlaždici 80 / 96 px (radius lg, `shadow-lg`). V pásu hráčů je znak v kruhu 64 px s 4 px lemem brand-900 na rozhraní sekcí.
 - Zakázáno: deformace, otočení, obrys, znak bez bílého kruhu na fotce nebo na zelené, znak jako vodoznak přes fotky hráčů.
 - Favicon: `favicon.ico` z `main` (na `next` už je).
 
@@ -252,341 +216,344 @@ Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prve
 
 ### 5.1 Fotka hřiště jako kulisa
 
-`/hero-lichnov-field.webp` (hřiště, smrky, Beskydy, modré nebe; 4624 × 2084) je jedna vrstva pod všemi veřejnými stránkami. Přepíná se jen průhledností (300 ms) a tónem:
+`/hero-lichnov-field.webp` (hřiště, smrky, Beskydy, modré nebe; 4624 × 2084) je jedna vrstva pod všemi veřejnými stránkami. Přepíná se jen průhledností a tónem:
 
-- Rám: vpravo nahoře. Pod 640 px celá šířka, výška min(70svh, 588 px); od 640 px min(76svh, 638 px); od 1024 px šířka 72 %, výška min(55svh, 495 px). `object-position: 66% center`.
-- Filtr: `saturate(.82) contrast(.92) brightness(1.08)`. Jiné barevné filtry nejsou.
-- Světlý tón (výchozí): závoj sand-50 zleva `.98 → .72 (22 %) → .28 (48 %) → .08 (72 %) → .02` a zespodu `.02 → .06 (48 %) → .58 (78 %) → 1`, nad tím `hero-glow` (dvě jemné radiální skvrny, zelená /9 a béžová /28, krytí 45 %).
+- Rám: vpravo nahoře, `object-position: 66% center`. Od 1024 px šířka 72 %, výška min(55svh, 496 px). Pod 1024 px začíná rám až pod textovým blokem hero (NÚ-10): eyebrow, H1 a perex stojí na čisté sand-50, fotka běží pod nimi za kartami zápasů nebo za dalším obsahem hero, celá šířka, výška min(60svh, 480 px).
+- Filtr: `saturate(.82) contrast(.92) brightness(1.08)`. Jiné filtry nejsou.
+- Světlý tón (výchozí): závoj sand-50 zleva `.98 (0 %) → .92 (34 %) → .45 (55 %) → .12 (75 %) → .02`, takže celý textový sloupec od 1024 px leží na aspoň 90 % písku, a zespodu `.02 → .06 (48 %) → .58 (78 %) → 1`. Nad tím `hero-glow` (dvě jemné radiální skvrny, brand-500 /9 a sand-100 /28, krytí 45 %).
 - Tmavý tón (detail článku a alba): plocha brand-900, závoj brand-900 zleva `1 → .82 (24 %) → .40 (55 %) → .12` a zespodu `.04 → .12 (48 %) → .70 (78 %) → 1`.
-- Stránka týmu má vlastní fotku týmu ve stejném rámu (82 % šířky od 1024 px) se silnějším pískovým závojem zleva `.98 → .86 (12 %) → .58 (26 %) → .28 (42 %) → .08 (58 %) → 0 (72 %)`.
+- Stránka týmu má vlastní fotku týmu ve stejném rámu (82 % šířky od 1024 px) se silnějším pískovým závojem zleva `.98 → .92 (24 %) → .58 (40 %) → .28 (52 %) → .08 (64 %) → 0 (76 %)`; pod 1024 px platí stejné pravidlo jako u hero (fotka pod textem).
 
 ### 5.2 Fotky v obsahu
 
-- Karty s fotkou mají tmavý závoj brand-900 zespodu (album: `brand-900 → /82 → 0`, připnutá aktualita: `/0.06 → /0.38 (48 %) → /0.97`).
-- Detail článku: fotka přes celou šířku, závoje `rgb(9 25 19)` zleva `.84 → .36 (58 %) → .12` a zespodu `.96 → .36 (55 %) → 0`.
-- Scéna aktualit na homepage: fotka maskovaná radiálním a svislým přechodem do stage, smaragdová záře zleva, jemná textura. Jediné místo s maskou fotky.
-- Galerie moment na homepage: `saturate(.94) contrast(.97) brightness(.96)`, prolínání fotek 1050 ms.
-- Najetí myší: zoom 1.02 za 500 až 700 ms.
+- Karty s fotkou mají tmavý závoj brand-900 zespodu, kotvený k textu (5.3).
+- Detail článku: fotka přes celou šířku, závoje brand-950 zleva `.84 → .36 (58 %) → .12` a zespodu `.96 → .60 (nad horním řádkem titulku) → 0`.
+- Scéna aktualit na homepage: fotka maskovaná radiálním a svislým přechodem do brand-950, smaragdová záře zleva, jemná textura. Jediné místo s maskou fotky.
+- Galerie moment na homepage: `saturate(.94) contrast(.97) brightness(.96)`. Fotka se mění jen na pokyn uživatele.
+- Najetí myší: zoom 1.02 za 420 ms (NÚ-16).
 
-Ořezy: karta aktuality 16:10, fotka v článku 4:3, video 16:9, album v detailu v původním poměru (sloupce), karta člena realizačního týmu 4:4.2 (od 640 px), pás hráčů na výšku 310 × 350 až 420 px (`object-top`), OG 1200 × 630.
+Ořezy: karta aktuality 16:10, fotka v článku 4:3, video 16:9, album v detailu v původním poměru (sloupce), karta člena realizačního týmu 4:4.2 (od 640 px), pás hráčů na výšku (`object-top`), OG 1200 × 630.
 
-Bez fotky: Danielova fotka hřiště v ploše brand-900 s krytím 35 až 70 % (podle karty), u hráčů `player-placeholder.webp`, u realizačního týmu `staff-placeholder.webp`. Nikdy šedý obdélník, nikdy ikona fotoaparátu.
+Bez fotky: Danielova fotka hřiště v ploše brand-900 s krytím 35 až 70 % (podle karty), u hráčů `public/player-placeholder.webp`, u realizačního týmu `public/staff-placeholder.webp` (obojí z `main`). Nikdy šedý obdélník, nikdy ikona fotoaparátu.
 
 Fotky jsou vždy z Lichnova (zápas, trénink, areál, klubovna, ples). Nikdy fotobanka v produkci. Mládež: obličeje zblízka jen se souhlasem rodičů evidovaným v adminu; bez souhlasu záběry zezadu, z dálky, nebo bez dětí. Web nikdy nepřidává jména k fotkám mládeže.
 
 ### 5.3 Text na fotce
 
-Text na fotce musí mít kontrast 4.5:1 (velký text 3:1) i v nejhorším místě fotky pod ním, tedy i na bílém pixelu pod světlým textem a na černém pixelu pod tmavým textem. Z toho plynou nejmenší krytí závoje přímo pod textem:
+Text na fotce musí mít kontrast 4.5:1 (velký text 3:1) i v nejhorším místě fotky pod ním, tedy i na bílém pixelu pod světlým textem a na černém pixelu pod tmavým textem. Závoj se kotví k textovému bloku, ne ke kartě (NÚ-11): krytí se měří od horní hrany nejvyššího řádku textu (titulek, metadata, štítek) a v celé ploše textu musí být aspoň hodnota z tabulky. Implementace jako dosavadní `tile-scrim` na `next`. Závoj je vždy brand-900, brand-950 nebo sand-50, nikdy černý ani zelený.
 
-| Text                  | Závoj     | Nejmenší krytí pod textem  |
-| --------------------- | --------- | -------------------------- |
-| bílá, běžný text      | brand-900 | 66 %                       |
-| bílá /80              | brand-900 | 75 %                       |
-| bílá /70              | brand-900 | 81 %                       |
-| bílá /55              | brand-900 | 94 %                       |
-| bílá, běžný text      | brand-950 | 59 %                       |
-| brand-900, běžný text | sand-50   | 61 %                       |
-| brand-900, velký text | sand-50   | 49 %                       |
-| brand-500, velký text | sand-50   | 90 %                       |
-| ink-500               | sand-50   | 100 %, tedy nikdy na fotce |
+| Text                          | Závoj     | Nejmenší krytí pod textem         |
+| ----------------------------- | --------- | --------------------------------- |
+| bílá (`on-dark`), běžný text  | brand-900 | 66 %                              |
+| bílá (`on-dark`), běžný text  | brand-950 | 59 %                              |
+| `on-dark-muted` nebo `mint`   | brand-900 | 82 %                              |
+| `on-dark-subtle`              |           | nikdy na fotce, jen na plné ploše |
+| brand-900 nebo ink-900, běžný | sand-50   | 61 %                              |
+| brand-900, velký text         | sand-50   | 49 %                              |
+| brand-500, velký text         | sand-50   | 90 %                              |
+| ink-500                       |           | nikdy na fotce                    |
 
-> **Návrh úpravy NÚ-10: světlý závoj hero na mobilu a tabletu**
->
-> Problém: na homepage leží H1 a perex přes modré nebe a linii smrků, kde světlý závoj k pravému konci textu klesá pod 30 % (390 px: asi 17 % na konci H1, pod perexem většinou pod 10 %). Měřeno na pixelech fotky s Danielovým filtrem a závoji (p10 = hodnota, pod kterou je 10 % pixelů pod textem):
->
-> | Šířka   | Text                         | Potřeba | p10  | Medián |
-> | ------- | ---------------------------- | ------- | ---- | ------ |
-> | 390 px  | „Lichnově." brand-500, 52 px | 3:1     | 2.44 | 3.33   |
-> | 390 px  | perex ink-500, 16 px         | 4.5:1   | 1.12 | 2.05   |
-> | 768 px  | „Lichnově." brand-500        | 3:1     | 2.86 | 3.30   |
-> | 768 px  | perex ink-500, 18 px         | 4.5:1   | 1.15 | 2.57   |
-> | 1440 px | „Lichnově." brand-500, 80 px | 3:1     | 3.76 | 3.82   |
-> | 1440 px | perex ink-500, 18 px         | 4.5:1   | 3.53 | 4.55   |
->
-> Řádek „Fotbal v" v brand-900 vyhovuje všude (390 px: p10 7.24).
->
-> Návrh: pod 1024 px začíná rám fotky až pod textovým blokem hero (text stojí na čisté sand-50, fotka pokračuje pod ním a za kartami zápasů). Od 1024 px závoj zleva drží aspoň 90 % přes celý textový sloupec (perex končí asi na 30 % šířky rámu), potom teprve klesá. Perex na fotce jen v brand-900, ne v ink-500.
-
-> **Návrh úpravy NÚ-11: tmavé závoje pod drobným textem**
->
-> Problém: Danielovy závoje jsou kotvené ke kartě, ne k textu, a tlumený text na nich nemá rezervu. Metadata bílá /55 v kartě alba a aktuality leží zhruba na 82 % brand-900: na světlém místě fotky 3.55. Horní řádky dlouhého titulku článku leží jen pod levým závojem (asi 29 % při 70 % šířky): bílá na bílém pixelu 1.92. Číslo dresu `#E8D9A9` v pásu hráčů leží nad 20 % černé: 1.67 na světlém dresu.
->
-> Návrh: závoj kotvit k textovému bloku jako dosud `tile-scrim` na `next` (krytí měřené od horní hrany textu), s krytím podle tabulky 5.3: bílý text nejméně 66 %, metadata bílá /80 a nejméně 75 % (místo bílé /55). Titulek článku: spodní závoj sahá nad nejvyšší řádek titulku. Číslo dresu na vlastním štítku brand-900 /80, nebo bílé s černým stínem textu a závojem 66 %.
+Perex hero na fotce je proto ink-900, ne ink-500. Metadata v kartách s fotkou jsou `on-dark-muted` na aspoň 82 % závoje. Titulek článku: spodní závoj sahá nad nejvyšší řádek titulku. Číslo dresu v pásu hráčů stojí na plné destičce brand-900.
 
 ## 6. Rozvržení
 
-- Obsah: `max-width: 1240px`, okraje 20 px, od 768 px 32 px. Užší bloky: 1180 px (tabulky, statistiky, galerie na homepage), 860 px (text článku), 900 px (jednoduché stránky). Širší: lišta navigace 1210 px, patička 1460 px, e-shop 1480 px.
-- Breakpointy: výchozí Tailwind 640 / 768 / 1024 / 1280 px, navíc 480 px (od něj se v kartách zápasů zobrazují názvy klubů). Desktopová navigace od 1024 px.
-- Sekce: `py-16 md:py-24` (64 / 96 px); kompaktní `py-14 md:py-20` a `py-10 md:py-12`. Odstup nadpisu sekce od obsahu 32 px.
-- Mřížky karet: 1 / 2 (768 px) / 3 (1024 px) sloupce, mezera 16 px. Homepage zápasy: 12 sloupců, výsledek 7, další zápas 5. Hero s textem vpravo: `1fr .46fr` od 1024 px.
-- Header je sticky a zabírá v toku 84 px (88 px od 640 px). Hero sekce se o tuto výšku posouvají nahoru (`-mt-[84px]`), aby fotka běžela pod plovoucí lištou. `scroll-padding-top: 7rem`.
-- Pořadí sekcí homepage u Daniela: hero (H1, přepínač týmů, výsledek a další zápas, tlačítka, dvě čísla), scéna aktualit, tabulka mužů v tmavém panelu, e-shop, galerie moment, pás hráčů mužů, sociální sítě, partneři, patička.
-- Vodorovně posuvné řádky (přepínač týmů, filtry, výpis aktualit na mobilu, pás hráčů, e-shop, související články) skrývají posuvník. Na okraji smí mít jemný přechod do barvy plochy jako náznak dalšího obsahu (u Daniela maska pásu partnerů 3.5 % z každé strany); jinde se přechod jako výplň nepoužívá. Kde není přechod ani šipky, posuvník se neskrývá.
+### 6.1 Mřížka
+
+- Obsah: `max-width: 1240px`, okraje 20 px, od 768 px 32 px. Užší bloky: 1180 px (tabulky, statistiky, galerie na homepage), 70ch (text článku a jednoduché textové stránky). Širší: lišta navigace 1210 px, patička 1460 px, e-shop 1480 px.
+- Breakpointy: výchozí Tailwind 640 / 768 / 1024 / 1280 px, navíc 480 px. Desktopová navigace od 1024 px.
+- Sekce: 64 / 96 px nahoře i dole (`py-16 md:py-24`); kompaktní 56 / 80 px a 40 / 48 px. Odstup nadpisu sekce od obsahu 32 px.
+- Mřížky karet: 1 / 2 (768 px) / 3 (1024 px) sloupce, mezera 16 px (od 1024 px 24 px). Homepage zápasy od 1024 px 12 sloupců: poslední výsledek 7, další zápas 5.
+- Header je sticky a zabírá v toku 84 px (88 px od 640 px). Hero sekce se o tuto výšku posouvají nahoru (`-mt-[84px]`), aby fotka běžela pod plovoucí lištou. `scroll-padding-top: 112px`.
+- Vodorovně posuvné řádky (přepínač týmů, filtry, výpis aktualit na mobilu, pás hráčů, e-shop, související články) skrývají posuvník a mají na okraji jemný přechod do barvy plochy jako náznak dalšího obsahu. Kde není přechod ani šipky, posuvník se neskrývá.
+
+### 6.2 Homepage
+
+Rozvržení podle Daniela; dosavadní hero s článkem na `next` se ruší.
+
+1. Hero: eyebrow, dvoubarevné H1 „Fotbal v / Lichnově.", přepínač týmů, tabule zápasů (poslední výsledek a další zápas s flip odpočtem, 7. Zápasy na homepage), perex, tlačítka a dvě čísla.
+2. Aktuality: scéna aktualit.
+3. Dál: tabulka Mužů v tmavém panelu, nadcházející zápasy všech týmů, týmy, galerie moment, pás hráčů Mužů, nábor, sociální sítě, e-shop (jen se skutečnou adresou obchodu), partneři, patička.
+
+Mobil (pod 1024 px): pořadí v hero je eyebrow, H1, přepínač týmů, karta dalšího zápasu, karta posledního výsledku, teprve pak perex, tlačítka a čísla. Kontrola při 390 × 844: karta dalšího zápasu začíná nejvýš 520 px od horního okraje a karta posledního výsledku začíná v první výšce a půl obrazovky. Hero homepage nemá na mobilu pevnou výšku na celou obrazovku.
 
 ## 7. Komponenty
 
 ### Header
 
-Sticky, `z-50`, vnější okraj 12 px (od 640 px 20 px vodorovně a 16 px nahoře). Plovoucí lišta: výška 72 px, max 1210 px, radius 22 px, pozadí card /90, okraj bílá /80, `shadow-nav`, `backdrop-blur-2xl`, při najetí silnější stín; při načtení vyjede o 10 px shora (440 ms).
+Sticky, `z-50`, vnější okraj 12 px (od 640 px 20 px vodorovně a 16 px nahoře). Plovoucí lišta: výška 72 px, max 1210 px, radius lg, pozadí card /90, okraj bílá /80, `shadow-nav`, `backdrop-blur-2xl`, při najetí `shadow-soft`. Při prvním načtení se jednou objeví (opacity a posun 8 px, 420 ms).
 
 - Vlevo znak a slovo „NFC Lichnov" (sekce 4).
-- Uprostřed (od 1024 px) položky 13 px / 600 / ink-900, padding 14 × 8 px. Najetí, fokus a aktivní stránka: brand-500 a 2 px linka pod textem, která se roztáhne zleva (420 ms). Na `next` aktivní stav podle NÚ-2 v brand-600, linka zůstává brand-500.
-- Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Panel: radius 24 px, card /95, okraj bílá /85, ring sand-200 /60, `shadow-soft`, rozmazání; otevírá se najetím i fokusem, vyjede o 8 px (460 ms). Týmy: dva sloupce, 430 px, položka s tečkou (zde barva týmu), názvem 14 px / 600 a nápovědou 11 px „Zápasy · hráči · statistiky". Klub: 330 px, položka s názvem, popisem 11 px a šipkou ArrowUpRight.
-- Vpravo tlačítko „Kontakt ↗" (brand-900, bílý text 14 px / 600, radius 15 px; najetí brand-700 a posun o 2 px nahoru).
-- Pod 1024 px ikonové tlačítko menu 40 px, bílé, radius 14 px, ring sand-200.
+- Uprostřed (od 1024 px) položky nav 14 px / 600 / ink-900, padding 12 × 8 px, výška cíle 44 px. Najetí, fokus a aktivní stránka: text brand-600 a 2 px linka brand-500 pod textem, která se roztáhne zleva (200 ms). Aktivní položka má `aria-current="page"`.
+- Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Otevírají se najetím, fokusem i klikem (Enter, mezerník), zavírá Esc. Panel: radius lg, card /95, okraj bílá /85, `shadow-soft`, rozmazání; vyjede o 8 px (420 ms). Týmy: dva sloupce, 432 px, položka s tečkou barvy týmu, názvem 14 px / 600 a nápovědou meta „Zápasy · hráči · statistiky". Klub: 328 px, položka s názvem, popisem meta a šipkou ArrowUpRight.
+- Vpravo tlačítko „Kontakt" (tmavé, sm).
+- Pod 1024 px ikonové tlačítko menu 44 px, bílé, kulaté, ring sand-200.
 
 Obsah navigace (položky, Nábor, E-shop, sítě) se řídí `src/config/navigation.ts` na `next`, ne Danielovým seznamem.
 
 ### Mobilní menu
 
-Překryv brand-900 /25 s rozmazáním. Panel zprava: celá výška, max 448 px, radius 30 px, card, okraj bílá /70, `shadow-soft`, padding 20 px, vyjede o 20 px (560 ms). Položky 20 px / 600, radius 16 px, najetí bílá. Skupiny Týmy a Klub jako rozbalovací (ChevronDown, výška se animuje), podpoložky 14 px / 500 se svislou linkou sand-200. Dole tmavá karta brand-900 (radius 26 px) s eyebrow, větou „Fotbal v Lichnově. Od nejmenších až po muže." (20 px / 800) a bílým tlačítkem Kontakt. Zavírá Esc, klik mimo a změna stránky.
+Překryv brand-900 /25 s rozmazáním. Panel zprava s okrajem 12 px: celá výška, max 448 px, radius xl, card, okraj bílá /70, `shadow-soft`, padding 20 px, vyjede o 20 px (420 ms). Položky subtitle 20 px / 600, výška 48 px, radius md, najetí bílá. Skupiny Týmy a Klub jako rozbalovací (ChevronDown, výška se animuje 420 ms), podpoložky 16 px / 500 se svislou linkou sand-200, výška 44 px. Dole tmavá karta brand-900 (radius lg) s eyebrow mint, větou „Fotbal v Lichnově. Od nejmenších až po muže." (subtitle, bílá) a světlým tlačítkem Kontakt. Fokus je uvnitř panelu; zavírá Esc, klik mimo a změna stránky, fokus se vrátí na tlačítko menu.
 
 ### Patička a pás partnerů
 
-Pás partnerů: bílá, horní linka brand-900 /7, loga v polích 210 × 86 px (od 640 px 250 × 98 px), nekonečný posun 62 s, maska 3.5 % po stranách, najetí krytí 75 %. Pod `prefers-reduced-motion` stojí a dá se posouvat.
+Pás partnerů: bílá, horní linka sand-200, eyebrow „Partneři klubu", loga v polích 208 × 88 px (od 640 px 248 × 96 px) v plné barvě. Pás stojí (žádný nekonečný posun): na mobilu vodorovně posuvný s přechodem na okraji, od 1024 px zalomená vycentrovaná řada. Logo s webem partnera je odkaz ven.
 
-Patička: brand-900 s přechodem a skvrnami (2.1), obsah max 1460 px, nahoře 56 / 64 / 80 px. Tři sloupce, od 1024 px oddělené svislou linkou bílá /14: Klub, Objevuj, Kontakt. Nadpisy sloupců eyebrow 10 px bílá /38 (NÚ-4), odkazy 14 px / 600 bílá /72 (najetí bílá a posun o 2 px vpravo), text bílá /58. Sítě: kulatá tlačítka 40 px, okraj bílá /16, pozadí bílá /5.5, ikony 19 px. Pod tím slovní značka (display-wordmark) a řádek s autorem 11 px bílá /48 vpravo.
+Patička: brand-900 s přechodem a skvrnou (2.1), obsah max 1460 px, nahoře 56 / 64 / 80 px. Tři sloupce, od 1024 px oddělené svislou linkou bílá /14: Klub, Objevuj, Kontakt. Nadpisy sloupců eyebrow `on-dark-muted`, odkazy 16 px / 600 `on-dark-muted` s cílem 44 px (najetí bílá a posun o 2 px vpravo), text `on-dark-muted`. Sítě: kulatá tlačítka 44 px, okraj bílá /16, pozadí bílá /6, ikony 20 px. Pod tím slovní značka (display-wordmark) a spodní řádek meta `on-dark-subtle`: ©, odkazy na ochranu osobních údajů a cookies, autor webu.
 
 ### Hero stránky
 
-Světlá kulisa (5.1). Eyebrow brand-500, H1 display-hero dvoubarevný, vpravo nebo pod ním perex (body / lead, ink-500) a volitelný doplněk (štítek s počtem, tlačítka, fakta). Výška min(900 px, 100svh), na mobilu min(840 px, 100svh). Fakta v hero: buňky s linkou brand-900 /10, číslo 20 / 24 px / 900, popisek label.
+Světlá kulisa (5.1). Eyebrow brand-600, H1 dvoubarevný, vpravo nebo pod ním perex (lead, ink-900) a volitelný doplněk (štítek s počtem, tlačítka, fakta). Výšku určuje obsah: nahoře výška headeru a 48 / 80 px, dole 48 / 64 px; jen homepage má vysoké hero. Fakta v hero: buňky s linkou brand-900 /10, číslo 24 px / 900 tabulkové, popisek eyebrow ink-500.
 
 ### Nadpis sekce
 
-Eyebrow (brand-500, mezera 12 px), H2 section-title brand-900, volitelný perex 14 / 16 px ink-500 (max 672 px). Vpravo nebo pod ním odkaz jako bílé tlačítko (radius 15 px, ring sand-200, 14 px / 700, ArrowUpRight; najetí posun nahoru a `shadow-soft`). Na tmavé: eyebrow bílá /45 (NÚ-4), H2 bílá, druhý řádek bílá /48.
+Eyebrow (brand-600, mezera 12 px), H2 brand-900 (dvoubarevný volitelně), volitelný perex body ink-500 (max 672 px). Vpravo nebo pod ním odkaz jako světlé tlačítko sm s ArrowRight. Na tmavé: eyebrow mint, H2 bílá, druhý řádek `on-dark-muted`, perex `on-dark-muted`.
 
 ### Tlačítka
 
-| Varianta  | Vzhled                                                      | Najetí                     |
-| --------- | ----------------------------------------------------------- | -------------------------- |
-| tmavé     | brand-900, bílý text 14 px / 600 až 700, padding 20 × 12 px | brand-700                  |
-| světlé    | bílá /80 nebo bílá, brand-900 text, ring sand-200           | bílá, `shadow-soft`, posun |
-| na tmavé  | bílá, brand-900 text 14 px / 800                            | brand-50 nebo `#DEF2E3`    |
-| průhledné | bílá /6, okraj bílá /15, bílý text                          | bílá /12                   |
-| malé      | jako tmavé, 12 px, padding 16 × 10 px                       | brand-700                  |
-| ikonové   | kruh 40 až 44 px, ring sand-200 nebo bílá /10 na tmavé      | sand-100 nebo bílá /20     |
+Dvě velikosti, jeden radius md, vždy věta, nikdy verzálky (NÚ-14).
 
-Ikona vpravo: ArrowRight u výzev k přechodu dál („Zobrazit zápasy →"), ArrowUpRight u odkazů na jinou sekci a ven („Otevřít fotogalerii ↗", „Celý fanshop ↗").
+| Velikost | Písmo       | Výška | Padding vodorovně | Ikona |
+| -------- | ----------- | ----- | ----------------- | ----- |
+| md       | 16 px / 700 | 48 px | 24 px             | 20 px |
+| sm       | 14 px / 700 | 44 px | 16 px             | 16 px |
 
-> **Návrh úpravy NÚ-14: tlačítka**
->
-> Problém: stejné tmavé tlačítko má radius 13, 14, 15 nebo 16 px, padding 16 × 10, 20 × 12 nebo 24 × 14 px, písmo 12 nebo 14 px a váhu 600 až 900. Tlačítko „Přečíst" ve scéně aktualit je jako jediné ve verzálkách s prokladem +0.09em. ArrowUpRight se používá pro interní i externí odkazy bez pravidla.
->
-> Návrh: dvě velikosti. Střední 14 px / 700, padding 20 × 12 px, radius 16 px; malé 12 px / 700, padding 16 × 10 px, radius 12 px. Vždy věta, nikdy verzálky. ArrowRight pro výzvy v rámci webu, ArrowUpRight pro rohy karet a odkazy ven (ty mají navíc text „otevře se v novém okně" pro čtečky).
+| Varianta  | Vzhled                                            | Najetí                           |
+| --------- | ------------------------------------------------- | -------------------------------- |
+| tmavé     | brand-900, bílý text                              | brand-700                        |
+| světlé    | bílá, brand-900 text, ring sand-200               | `shadow-sm`, posun o 2 px nahoru |
+| na tmavé  | bílá, brand-900 text                              | brand-50                         |
+| průhledné | bílá /6, okraj bílá /16, bílý text (jen na tmavé) | bílá /12                         |
+| odkaz     | text brand-600, podtržení 2 px brand-500          | text brand-900                   |
+| ikonové   | kruh 44 px, ring sand-200 (na tmavé bílá /16)     | sand-100 (na tmavé bílá /12)     |
 
-### Štítky, záložky a filtry
+Mezera mezi textem a ikonou 8 px. ArrowRight u výzev v rámci webu („Zobrazit zápasy"), ArrowLeft u návratu, ArrowUpRight jen v rohu karty a u odkazů ven; odkazy ven mají navíc skrytý text „(otevře se v novém okně)". Neaktivní tlačítko: sand-100, text ink-500, bez stínu.
 
-- Štítek (pill): plně kulatý, 9 až 10 px / 700 až 900 / verzálky, padding 10 × 4 až 12 × 6 px. Na světlé: brand-50, brand-700, okraj brand-900 /10. Na tmavé: bílá /10, okraj bílá /15 až /20, bílá /85. Na skle: bílá /65 až /75, okraj bílá /70, rozmazání.
-- Přepínač týmů na homepage: skupina radius 16 px, bílá /70, okraj bílá /70, rozmazání, padding 6 px; záložka radius 11 px, 11 px / 700, aktivní brand-900 a bílá, neaktivní ink-500 a najetí sand-100.
-- Filtr týmů u zápasů: radius 16 px, 14 px / 700, padding 16 × 10 px; aktivní brand-900 a bílá, neaktivní bílá, ring sand-200, ink-500. Panel kolem: bílá /90, radius 24 px, rozmazání.
-- Filtry aktualit: plně kulaté, 12 px / 700 s počtem 9 px; filtr týmů 10 px. Navigace sekcí na stránce týmu: lišta radius 24 px, bílá /82, odkazy radius 16 px, sticky od 768 px.
+### Štítky
 
-> **Návrh úpravy NÚ-13: jedna komponenta pro záložky a filtry**
->
-> Problém: stejná funkce (výběr týmu nebo kategorie) má šest podob: radius 11, 12, 16 px nebo kulatý, písmo 10, 11, 12 nebo 14 px, okraj ring sand-200, okraj brand-900 /8 nebo žádný.
->
-> Návrh: jeden filtr, plně kulatý, 13 px / 700, padding 14 × 8 px (cíl nejméně 32 px na výšku); aktivní brand-900 a bílá, neaktivní bílá, ring sand-200, ink-500 (NÚ-5), najetí brand-900 text. Segmentová varianta pro přepínač ve skupině: kontejner radius 16 px, záložka radius 12 px. Tečka barvy týmu před názvem.
+Plně kulatý, eyebrow 12 px, padding 12 × 4 px (štítek není ovládací prvek). Na světlé: brand-50, brand-700, okraj brand-900 /10. Na tmavé: bílá /10, okraj bílá /16, bílý text. Na skle nad fotkou: bílá /75, okraj bílá /70, rozmazání, brand-900 text. Pořadí v tabulce a jiné malé zelené plochy: brand-600 a bílý text. Štítek týmu: světlý štítek s tečkou barvy týmu před názvem.
+
+### Filtry a záložky
+
+Jedna komponenta pro všechny výběry týmu, kategorie, metriky nebo stránky (NÚ-13); dvě podoby:
+
+- Filtr: plně kulatý, 14 px / 700, výška 44 px, padding 16 px vodorovně. Aktivní brand-900 a bílý text; neaktivní bílá, ring sand-200, text ink-500; najetí text brand-900 a ring field-line. Počet uvnitř jako meta. Tečka barvy týmu před názvem týmu.
+- Segmentová skupina: kontejner radius md, padding 4 px, na světlé sand-100, na fotce bílá /75 s rozmazáním a okrajem bílá /70; záložka radius sm, výška 44 px, stejné barvy jako filtr. Přepínač týmů na homepage, přepínač metrik, přepínač žebříčků.
+
+Na mobilu vodorovně posuvné (6.1). Sémantika podle funkce: odkazy na jiné URL `aria-current="page"`, přepínání obsahu na stránce `role="tablist"` a `aria-selected` se šipkami na klávesnici, přepínače `aria-pressed`. Navigace sekcí na stránce týmu je řada filtrů v liště radius lg, bílá /90 s rozmazáním, sticky od 768 px pod headerem.
 
 ### Zápasy na homepage
 
-Nad kartami popisek „Kategorie" (label brand-500), znak sm a název týmu 18 px / 800, vpravo přepínač týmů. Dvě karty vedle sebe (od 1024 px 7 : 5 sloupců), celé jsou odkazem na detail:
+Nad kartami segmentový přepínač týmů, znak sm a název vybraného týmu (subtitle). Dvě karty, celé jsou odkazem na detail; od 1024 px vedle sebe (výsledek 7 sloupců vlevo, další zápas 5 vpravo), pod 1024 px nejdřív další zápas, pak výsledek (6.2).
 
-- Poslední výsledek (světlá): bílá /90, okraj sand-200, radius 32 px, stín `0 22px 60px` /0.08, min. výška 300 / 330 px, padding 20 / 28 px. Eyebrow „Poslední výsledek", vpravo soutěž a kolo (10 px ink-500). Uprostřed znaky lg, názvy klubů 14 px / 800 (od 480 px), mezi nimi popisek „Konečný stav" a skóre score-xl brand-900. Dole za linkou datum 12 px / 600 ink-500.
-- Nadcházející zápas (tmavá): brand-900, radius 32 px, stín /0.16, radiální záře brand-500 /34 vpravo nahoře. Popisek „Výkop", den 30 px / 900 bílá, čas 14 px / 700 brand-500 (NÚ-3). Dole datum bílá /55 a odkaz „Hřiště" do map (štítek bílá /8, radius 11 px, 10 px / 700).
-- Bez zápasu: stejná karta s vnitřním polem (sand-50, resp. bílá /6) a větou „Pro tento tým zatím nemáme…".
+- Poslední výsledek (světlá): bílá, okraj sand-200, radius xl, `shadow-soft`, min. výška 304 / 328 px, padding 24 / 32 px. Eyebrow „Poslední výsledek" brand-600, vpravo soutěž a kolo (meta ink-500). Uprostřed znaky lg, pod nimi názvy klubů 14 px / 800 (nejvýš dva řádky), mezi nimi popisek „Konečný stav" (eyebrow ink-500) a skóre score-xl brand-900. Dole za linkou sand-200 datum (small ink-500).
+- Další zápas (tmavá): brand-900, radius xl, `shadow-lg`, radiální záře brand-500 /34 vpravo nahoře (dekorace). Eyebrow „Další zápas" mint, znaky a názvy klubů bílé, mezi nimi flip odpočet DNY HOD MIN SEK: číslice countdown v dlaždicích bílá /7, radius sm, vlasová linka uprostřed, popisky eyebrow `on-dark-muted`. Pod odpočtem den a čas výkopu (16 px / 700, čas mint, tabulkové). Dole datum `on-dark-muted` a odkaz „Hřiště" do map (průhledné tlačítko sm s MapPin). Od výkopu „Právě se hraje" 120 minut, pak další zápas (beze změny logiky).
+- Číslice odpočtu jsou pro čtečky skryté (`aria-hidden`); čtečka dostane jednou větu s datem a časem výkopu.
+- Bez zápasu: stejná karta s vnitřním polem (sand-50, resp. bílá /6) a větou „Pro tento tým zatím nemáme naplánovaný zápas." nebo „Pro tento tým zatím nemáme odehraný zápas."
 
 ### Stavy zápasu (bez Danielova ekvivalentu)
 
-Daniel rozlišuje jen „budoucí" (podle času) a „odehraný" (podle skóre). Pravidla z CLAUDE.md vyžadují víc stavů; všechny používají tokeny výše:
+Daniel rozlišuje jen „budoucí" (podle času) a „odehraný" (podle skóre). Pravidla z CLAUDE.md vyžadují víc stavů:
 
-| Stav (CLAUDE.md)                          | Místo skóre                                                      |
-| ----------------------------------------- | ---------------------------------------------------------------- |
-| naplánovaný, `state = 2`                  | čas výkopu (box brand-50 v kartě, den a čas v tmavé kartě)       |
-| odehraný, `state = 3`                     | skóre, tabulkové číslice                                         |
-| odehraný zápas přípravky                  | štítek „Odehráno", žádné skóre, střelci ani barva výsledku       |
-| čeká na zápis (`state = 2`, výkop > 24 h) | štítek „čeká na zápis" (sand-100, ink-500), bez času a bez skóre |
-| jiný stav                                 | štítek „neuvedeno" ve stejném stylu                              |
+| Stav (CLAUDE.md)                          | Místo skóre                                                       |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| naplánovaný, `state = 2`                  | čas výkopu (box brand-50 v kartě, odpočet nebo den a čas v tmavé) |
+| odehraný, `state = 3`                     | skóre, tabulkové číslice                                          |
+| odehraný zápas přípravky                  | štítek „Odehráno", žádné skóre, střelci ani barva výsledku        |
+| čeká na zápis (`state = 2`, výkop > 24 h) | štítek „čeká na zápis" (sand-100, ink-500), bez času a bez skóre  |
+| jiný stav                                 | štítek „neuvedeno" ve stejném stylu                               |
 
-Události a sestavy jen u odehraných zápasů. Forma týmu (V / R / P) a barvy výsledku jen z odehraných zápasů, nikdy u přípravek. Odpočet do výkopu (flip, z verze 1) Danielův design nemá; pokud zůstane, sedí v tmavé kartě místo dne a času, číslice 30 px / 900 tabulkové, pozadí bílá /7, radius 12 px, pod `prefers-reduced-motion` bez otáčení.
+Události a sestavy jen u odehraných zápasů. Forma týmu (V / R / P) a barvy výsledku jen z odehraných zápasů, nikdy u přípravek.
 
 ### Karta zápasu (výpis zápasů)
 
-Odkaz přes celou kartu: card, okraj sand-200, radius 30 px, padding 20 / 24 px; najetí bílá, `shadow-soft`, posun o 2 px nahoru. Nahoře název týmu 12 px / 700 brand-500 (NÚ-2) a datum 12 px ink-500, vpravo ChevronRight. Uprostřed domácí a hosté: znak v bílé dlaždici 44 px (radius 16 px, ring černá /5), název 14 / 16 px / 800 (od 480 px); mezi nimi skóre 30 px / 900 nebo box výkopu (brand-50, radius 16 px, čas 16 px / 900, popisek „Výkop" 10 px brand-500). Dole za linkou soutěž, kolo, hřiště 11 px ink-500. Tlačítko „Zobrazit další (n)" pod výpisem: bílé, radius 16 px, okraj sand-200, ChevronDown.
+Odkaz přes celou kartu: card, okraj sand-200, radius xl, padding 20 / 24 px; najetí bílá, `shadow-soft`, posun o 2 px nahoru. Nahoře tečka a název týmu 14 px / 700 brand-900 a datum small ink-500, vpravo ChevronRight. Uprostřed domácí a hosté: znak v bílé dlaždici 44 px (radius md, ring sand-200), název 16 px / 800 (nejvýš dva řádky, na všech šířkách); mezi nimi skóre score nebo box výkopu (brand-50, radius lg, čas 16 px / 900 tabulkový, popisek „Výkop" eyebrow brand-600) nebo štítek stavu. Dole za linkou soutěž, kolo, hřiště (meta ink-500). Pod výpisem světlé tlačítko md „Zobrazit další (n)" s ChevronDown.
 
-Nejbližší zápas nad výpisem: tmavá karta brand-900, radius 38 px, dvě radiální záře, znaky v dlaždicích 64 / 80 px, názvy 20 / 24 / 30 px / 800, uprostřed box bílá /7 (radius 24 px) s dnem 30 px / 900 a časem; dole soutěž, kolo, hřiště s ikonami Trophy a MapPin, bílá /50 (NÚ-4).
+Nejbližší zápas nad výpisem: tmavá karta brand-900, radius 2xl, dvě radiální záře, znaky v dlaždicích 64 / 80 px (radius lg), názvy subtitle / h3 bílé, uprostřed box bílá /7 (radius lg) s odpočtem nebo dnem (countdown) a časem mint; dole soutěž, kolo, hřiště s ikonami Trophy a MapPin, `on-dark-muted`.
 
 ### Detail zápasu
 
-Hero: tmavá karta brand-900 (radius 32 px) s fotkou hřiště v krytí 12 % a přechodem `#18352A → /0.96 → brand-700 /0.82`. Nahoře soutěž a tým jako label bílá /50, uprostřed týmy a skóre 36 px / 900 nebo box výkopu (bílá /7, radius 22 px), dole za linkou bílá /10 datum, hřiště a odkaz do map. Vedle (od 1024 px, 340 px) panel card /92, radius 30 px, okraj sand-200, s fakty o zápase.
+Hero: tmavá karta brand-900 (radius 2xl) s fotkou hřiště v krytí 12 % a přechodem brand-900 → brand-700 /82. Nahoře soutěž a tým jako eyebrow `on-dark-muted`, uprostřed týmy a skóre score-xl nebo box výkopu (bílá /7, radius lg) nebo štítek stavu, dole za linkou bílá /10 datum, hřiště a odkaz do map. Vedle (od 1024 px, 344 px) panel card, radius xl, okraj sand-200, s fakty o zápase.
 
-Průběh zápasu: svislá linka sand-200 uprostřed (na mobilu vlevo), minuta v kruhu 40 px s lemem 3 px card, barva kruhu podle události (gól brand-900, karta `card-yellow` / `card-red`), událost v bílé kartičce (radius 14 px, ring sand-200): typ 12 px / 800 brand-900, hráč 14 px / 600, detail 11 px ink-500. Konec: kruh „90'" brand-900 a štítek „Konec" (brand-50, brand-700, 10 px / 900 verzálky). Karty v sestavě: obdélníček 2 px radius v barvě karty.
+Průběh zápasu: svislá linka sand-200 uprostřed (na mobilu vlevo), minuta v kruhu 40 px s lemem 4 px card, barva kruhu podle události (gól brand-900 a bílý text, žlutá karta `card-yellow` a ink-900, červená `card-red` a bílý text 14 px / 800), událost v bílé kartičce (radius sm, ring sand-200): typ 14 px / 800 brand-900, hráč 16 px / 600, detail meta ink-500. Konec: kruh „90'" brand-900 a štítek „Konec". Karty v sestavě: obdélníček 8 × 12 px v barvě karty.
 
-Sestavy: Daniel kreslí hřiště s rozestavením (zelené pole, linky, hráči v kruzích). `next` má seznam; restyle seznamu: položky v bílých dlaždicích radius 16 px, ring sand-200, číslo a pozice 11 px ink-500. Jména podle CLAUDE.md (jen povolené týmy, jinak „Hráč").
+Sestavy: seznam v bílých dlaždicích radius md, ring sand-200, číslo tabulkové a pozice meta ink-500. Hřiště s rozestavením přijde jen pro Muže (port z `main`). Jména podle CLAUDE.md (jen povolené týmy, jinak „Hráč").
 
 ### Tabulka soutěže
 
-Bílá, okraj sand-200, radius 32 px. Záhlaví: label 10 px / 700 / +0.16em ink-500, sloupce # / Tým / Z / B a od 640 px Skóre. Řádky 14 px, padding 12 px (hustá varianta 6 px), linka sand-200 /70. Řádek Lichnova: pozadí brand-50, pořadí brand-500 (NÚ-2), název brand-900; ostatní pořadí ink-500 / 800. Body 800 ink-900, čísla tabulková. Znak sm zmenšený na 86 až 88 %.
+Bílá, okraj sand-200, radius xl. Záhlaví eyebrow ink-500 (`th` se `scope`). Sloupce podle stávající tabulky; pod 640 px jen # / Tým / Z / B. Řádky small 14 px, padding 12 px (hustá varianta 8 px), linka sand-200. Řádek Lichnova: pozadí brand-50, pořadí brand-600, název brand-900 / 700; ostatní pořadí ink-500 / 800. Body 800 ink-900, všechna čísla tabulková. Znaky 24 px.
 
-Tabulka sedí v tmavém panelu brand-900 (radius 38 px na stránce týmu, 42 px na homepage; NÚ-7): vlevo eyebrow, H2 bílá, perex bílá /58 až /60, štítky sezóny a pořadí (pořadí: pill brand-500, bílý text 10 px / 900, NÚ-2), od 1024 px sticky. Vpravo vnitřní pole card, radius 26 až 30 px, padding 6 až 12 px.
+Tabulka sedí v tmavém panelu brand-900 (radius 2xl): vlevo eyebrow mint, H2 bílá, perex `on-dark-muted`, štítky sezóny (tmavý štítek) a pořadí (brand-600, bílý text), od 1024 px sticky. Vpravo vnitřní pole card, radius lg, padding 8 / 12 px.
 
 ### Scéna aktualit (homepage)
 
-Tmavá stage přes celou šířku, od 1024 px výška 800 px. Vlevo aktivní článek: fotka (5.2), řada meta (linka 36 × 2 px mátová, štítek kategorie `#174D35` /55 s mátovým textem, štítek „K zápasu", datum bílá /75), titulek display-spotlight bílá, perex 14 / 17 px bílá /85 (2 řádky), tlačítko „Přečíst" (bílé, radius 16 px, NÚ-14). Má-li článek zápas, nad titulkem velké znaky obou klubů a skóre nebo „VS" (znaky hero, skóre 36 až 72 px / 900 se stínem).
+Tmavá plocha brand-950 přes celou šířku, od 1024 px výška 800 px. Vlevo aktivní článek: fotka (5.2), řada meta (linka 32 × 2 px mint, tmavý štítek kategorie s mint textem, štítek „K zápasu", datum `on-dark-muted`), titulek H2 bílá, perex body bílá (2 řádky), tlačítko na tmavé md „Přečíst článek" s ArrowRight. Má-li článek zápas, nad titulkem znaky obou klubů a skóre nebo „VS" (znaky hero, skóre score-xl bílé, `shadow-lg` pod znaky).
 
-Vpravo (340 / 390 px) seznam až pěti článků: záhlaví „Vyber aktualitu" a počet, položky s náhledem 90 × 64 px (radius 10 px), kategorií 9 px mátovou, titulkem 12 / 13 px / 800 a datem 10 px bílá /50. Vybraná položka: přechod do zelené a 3 px mátový proužek (na mobilu dole, na desktopu vlevo). Výběr najetím, fokusem i klikem. Dole „Více aktualit ↗". Na mobilu je seznam vodorovně posuvný.
+Vpravo (344 / 392 px) seznam až pěti článků: záhlaví „Vyber aktualitu" (eyebrow) a počet, položky s náhledem 88 × 64 px (radius sm), kategorií eyebrow mint, titulkem 14 px / 800 bílá a datem meta `on-dark-subtle`. Vybraná položka: plocha brand-900 a 4 px mint proužek (na mobilu dole, na desktopu vlevo). Výběr klikem a klávesnicí (tablist, šipky), ne najetím. Dole odkaz „Všechny aktuality" s ArrowRight. Na mobilu je seznam vodorovně posuvný.
 
 ### Karta aktuality
 
-Odkaz přes celou kartu: bílá, okraj sand-200, radius 30 px; najetí `shadow-soft` a posun o 2 px nahoru, fotka zoom 1.02 (700 ms). Fotka 16:10 (bez fotky viz 5.2; má-li článek zápas, přes fotku znaky a skóre s jemným tmavým závojem). Text padding 24 px: kategorie eyebrow brand-500, štítek „Zápas" (brand-50, brand-700), vpravo ArrowUpRight; titulek card-title brand-900; perex 14 px ink-500 (3 řádky); za linkou datum 12 px ink-500.
+Odkaz přes celou kartu: bílá, okraj sand-200, radius xl; najetí `shadow-soft` a posun o 2 px nahoru, fotka zoom 1.02. Fotka 16:10 (bez fotky viz 5.2; má-li článek zápas, přes fotku znaky a skóre se závojem podle 5.3). Text padding 24 px: kategorie eyebrow brand-600, štítek „Zápas", vpravo ArrowUpRight; titulek h3 brand-900; perex body ink-500 (3 řádky); za linkou datum small ink-500.
 
-Připnutá aktualita v hero výpisu: tmavá karta s fotkou, radius 34 px, min. výška 300 px, štítek „Připnutá aktualita" s ikonou Pin, titulek card-title-lg bílá, perex bílá /65. Panel filtrů pod hero: card /95, radius 28 px, okraj brand-900 /8, `shadow 0 14px 38px` /0.06; pole hledání výška 48 px, radius 16 px, ikona Search.
+Připnutá aktualita: tmavá karta s fotkou, radius xl, min. výška 304 px, štítek „Připnutá aktualita" s ikonou Pin, titulek ve vzhledu H2 bílá, perex bílá. Panel filtrů pod hero: card, radius lg, okraj sand-200, `shadow-sm`; pole hledání podle Formulářů s ikonou Search.
 
-`next` má navíc řádkový výpis (`news-row`) a stránkování; řádek přebírá styl karty bez fotky, stránkování filtry z NÚ-13.
+Řádkový výpis (`news-row`, jen na `next`): řádek ve stylu karty bez fotky, radius lg. Stránkování: filtry.
 
 ### Detail článku
 
-Hero fotka přes celou šířku (5.2), min. výška 530 / 610 / 690 px, obsah dole. Řada meta: kategorie `#B1D4B8` (NÚ-3), tečka, datum, 10 / 12 px / 900 / +0.17em. Titulek display-article bílá (max 1020 px), perex 16 / 20 px bílá /80.
+Hero fotka přes celou šířku (5.2), min. výška 528 / 608 / 688 px, obsah dole. Řada meta: kategorie mint, tečka, datum `on-dark-muted`, eyebrow. Titulek H1 bílá (max 1020 px), perex lead bílá.
 
-Text: bílá sekce, sloupec 860 px. Nad textem proužek 48 × 6 px brand-500 a popisek. Odstavce article (ink-900), mezinadpisy 800 brand-900 s prokladem -0.035em, odkazy brand-500 podtržené s odsazením 3 px (NÚ-2). Fotky a videa pod textem: nadpis s ikonou Images, mřížka 2 sloupce, fotky 4:3 radius 20 px, video 16:9 na celou šířku na brand-900. Pod textem tlačítko zpět (tmavé, radius 15 px). Související články: sand-100, vodorovně posuvné karty 330 px (radius 24 px, bez okraje, stín `0 12px 30px` /0.06).
+Text: bílá sekce, sloupec 70ch. Nad textem proužek 48 × 4 px brand-500 a eyebrow. Odstavce article ink-900 (`ArticleBody`, prostý text). Fotky a videa pod textem: nadpis h3 s ikonou Images, mřížka 2 sloupce, fotky 4:3 radius md, video 16:9 na celou šířku na brand-900. Pod textem tmavé tlačítko md „Zpět na aktuality" s ArrowLeft a tlačítko pro zkopírování odkazu. Související články: sand-100, vodorovně posuvné karty 328 px (radius lg, bez okraje, `shadow-sm`).
 
 ### Galerie
 
-Karta alba: odkaz přes celou kartu, plocha brand-900, radius 30 px, stín `0 12px 34px` /0.05 (najetí /0.10). Náhled ze tří fotek vedle sebe jako akordeon: od 640 px se fotka pod myší rozšíří (flex 3.25, 300 ms) a ukáže pořadí v rohu. Dole závoj brand-900 (NÚ-11) s metadaty 10 px bílá /55 (datum · počet fotek, tečka brand-500), titulkem 24 px / 900 (hlavní album 30 / 36 px a perex) a čtvercovou šipkou 40 px (bílá /10, okraj bílá /20; NÚ-7). Hlavní album zabírá dva řádky mřížky, výška 440 / 520 / 590 px, ostatní 300 / 330 px.
+Karta alba: odkaz přes celou kartu, plocha brand-900, radius xl, `shadow-sm` (najetí `shadow-soft`). Náhled ze tří fotek vedle sebe jako akordeon: od 640 px se fotka pod myší nebo s fokusem rozšíří (flex 3.25, 420 ms) a ukáže pořadí v rohu. Dole závoj brand-900 kotvený k textu (5.3) s metadaty meta `on-dark-muted` (datum · počet fotek, tečka brand-500), titulkem h3 bílá (hlavní album ve vzhledu H2 a s perexem) a kulatou šipkou 44 px (bílá /10, okraj bílá /20). Hlavní album zabírá dva řádky mřížky, výška 440 / 520 / 592 px, ostatní 304 / 336 px.
 
-Detail alba: tmavá kulisa (5.1), odkaz „Zpět na galerie", eyebrow, H1 display-hero bílá, datum bílá /60, popis bílá /70. Fotky ve sloupcích 1 / 2 / 3 (mezera 16 px), radius 28 px, pozadí sand-100, najetí zoom 1.02; popisek fotky v bílém pruhu pod ní 12 px ink-500. Postupný nástup fotek (krok 95 ms).
+Detail alba: tmavá kulisa (5.1), odkaz „Zpět na galerie" s ArrowLeft, eyebrow mint, H1 bílá, datum `on-dark-muted`, popis bílá. Fotky ve sloupcích 1 / 2 / 3 (mezera 16 px), radius lg, pozadí sand-100, najetí zoom 1.02; popisek fotky v bílém pruhu pod ní (meta ink-500). Jednorázový nástup fotek při načtení (krok 95 ms, nejvýš prvních 12 fotek).
 
-Lightbox: brand-900 /95 s rozmazáním přes celou obrazovku, fotka max 82vh, radius 24 px, `shadow-2xl`; ovládání kulatá tlačítka 44 px bílá /10 (najetí /20) se šipkami a X; pod fotkou pořadí „3 / 24" a popisek 12 px bílá /55 (4.69 na závoji, vyhovuje). Esc, šipky, klik mimo zavírá. Otevření 420 ms, zavření 320 ms.
+Lightbox: brand-950 /95 přes celou obrazovku, fotka max 82vh, radius lg, `shadow-lg`; ovládání kulatá tlačítka 44 px bílá /10 (najetí /20) se šipkami a X; pod fotkou pořadí „3 / 24" (tabulkové) a popisek small `on-dark-muted`. Esc, šipky, potažení na dotyku, klik mimo zavírá. Otevření 420 ms, zavření 200 ms. Fokus uvnitř, po zavření zpět na fotku.
 
-Galerie moment na homepage: fotka v panelu brand-900 (radius 34 / 42 px, 84 % šířky od 1024 px) se střídajícími se fotkami alb, přes ni tmavá karta (430 px, radius 34 px) s ikonou Images v dlaždici bílá /10, eyebrow, H2 „Život klubu / v obrazech.", textem, vybraným albem a bílým tlačítkem „Otevřít fotogalerii ↗".
+Galerie moment na homepage: fotka v panelu brand-900 (radius 2xl, 84 % šířky od 1024 px), přes ni tmavá karta (432 px, radius xl) s ikonou Images v dlaždici bílá /10 (radius sm), eyebrow mint, H2 „Život klubu / v obrazech.", textem, vybraným albem a tlačítkem na tmavé „Otevřít fotogalerii" s ArrowRight. Fotky se samy nestřídají; album se přepíná šipkami 44 px.
 
 ### Týmy
 
-Výpis: karty radius 32 px, padding 24 / 28 px, min. výška 230 px, najetí posun o 4 px nahoru a `shadow-soft`. První karta (Muži) tmavá s fotkou hřiště v krytí 12 % a přechodem, znak v bílé dlaždici (radius 24 px); ostatní card, okraj sand-200, najetí bílá. Dole label (kategorie · sezóna), název 30 px / 900, věta 14 px.
+Výpis: karty radius xl, padding 24 / 32 px, min. výška 232 px, najetí posun o 2 px nahoru a `shadow-soft`. První karta (Muži) tmavá s fotkou hřiště v krytí 12 % a přechodem, znak v bílé dlaždici (radius lg); ostatní card, okraj sand-200, najetí bílá. Dole eyebrow s tečkou barvy týmu (kategorie · sezóna), název ve vzhledu H2, věta body.
 
 Stránka týmu:
 
-- Hero s fotkou týmu (5.1): znak v dlaždici, label „NFC Lichnov" a štítky kategorie a sezóny (bílá /68, okraj brand-900 /10), vpravo tlačítko „Fotogalerie" (tmavé, kulaté). Soutěž jako eyebrow, H1 display-team, pod linkou brand-900 /12 fakta: popisek label 8 px (NÚ-6), hodnota 18 px / 900, detail 10 px; forma jako kruhy 28 px (V: brand-500 a bílá, NÚ-2; R: bílá /70, okraj; P: sand-100 /70, ink-500).
-- Pod hero pruh bílá /72 s rozmazáním: poslední výsledek a další zápas vedle sebe (label, znaky 32 px v dlaždici radius 8 px, skóre 24 px / 900 nebo den a čas) a odkaz „Všechna utkání →".
-- Navigace sekcí (Tabulka, Statistiky, Galerie, Hráči, Realizační tým, Všechna utkání), sticky od 768 px (NÚ-13).
-- Tabulka v tmavém panelu. Statistiky sezóny: přepínač metriky (kulaté filtry 10 px), dvě karty souhrnu (radius 22 px), tabulka hráčů (min. šířka 760 px, radius 30 px, záhlaví label 9 px, avatar 40 px v kruhu, hodnoty s tabulkovými číslicemi).
+- Hero s fotkou týmu (5.1): znak v dlaždici, eyebrow „NFC Lichnov" ink-500 a štítky kategorie a sezóny (sklo), vpravo tlačítko „Fotogalerie" (tmavé, sm, ArrowRight). Soutěž jako eyebrow brand-600, H1, pod linkou brand-900 /12 fakta: popisek eyebrow, hodnota 20 px / 900, detail meta; forma jako kruhy 32 px s písmeny (V: brand-600 a bílá; R: bílá, ring sand-200, brand-900; P: sand-100, ink-500). Forma nikdy u přípravek.
+- Pod hero pruh bílá /90 s rozmazáním: poslední výsledek a další zápas vedle sebe (eyebrow, znaky 32 px v dlaždici radius sm, skóre 24 px / 900 nebo den a čas) a odkaz „Všechna utkání" s ArrowRight.
+- Navigace sekcí (jen sekce, které na stránce jsou): filtry (7, Filtry a záložky).
+- Tabulka v tmavém panelu. Statistiky sezóny: přepínač metriky (segmentová skupina), dvě karty souhrnu (radius lg), tabulka hráčů (min. šířka 760 px s vodorovným posunem, radius xl, záhlaví eyebrow, avatar 40 px v kruhu, hodnoty tabulkové). Mládež bez jmen.
 - Pás hráčů a realizační tým (níže), galerie moment týmu.
 
 ### Pás hráčů
 
-Tmavý pás brand-900 přes celou šířku s 4 až 5 px proužkem brand-500 nahoře. Karty hráčů vodorovně posuvné, nekonečné, tažení myší i šipkami: výška 350 / 390 / 420 px, šířka 72vw (max 310 px), 42vw, 31vw a od 1024 px sedm na řádek; svislé linky bílá /10. Fotka zespodu (92 % výšky, `object-top`), přechod černá /75 zespodu, číslo dresu 30 px / 900 `#E8D9A9` (NÚ-11), jméno 20 px / 800 bílá, pozice label bílá /50 (NÚ-4). Pod pásem 7 px linka brand-900 se znakem v kruhu 68 px uprostřed, který přesahuje do další sekce.
+Tmavý pás brand-900 přes celou šířku se 4 px proužkem brand-500 nahoře. Karty hráčů vodorovně posuvné, tažení myší, šipky 44 px a klávesnice; samy se neposouvají. Výška 352 / 392 / 424 px, šířka 72vw (max 312 px), 42vw, 31vw a od 1024 px sedm na řádek; svislé linky bílá /10. Fotka zespodu (92 % výšky, `object-top`), závoj brand-950 zespodu podle 5.3, číslo dresu 30 px / 900 bílé tabulkové na plné destičce brand-900 (radius sm), jméno subtitle bílá, pozice eyebrow `on-dark-muted`. Pod pásem 8 px linka brand-900 se znakem v kruhu 64 px uprostřed, který přesahuje do další sekce.
 
 Soukromí: pás hráčů jen pro týmy s `showsPlayerNames` v `src/config/teams.ts` (dnes Muži). Ostatní týmy mají soupisku bez jmen („Hráč") a bez fotek obličejů, podle CLAUDE.md.
 
-Realizační tým: karty bílá /82 s rozmazáním, radius 30 px, na mobilu fotka 116 px vlevo, od 640 px fotka 4:4.2 nahoře; role eyebrow brand-500, jméno 20 px / 800, popis 14 px ink-500 (3 řádky). Mřížka vycentrovaná, max 390 px na kartu.
+Realizační tým: karty card, okraj sand-200, radius xl; na mobilu fotka 112 px vlevo, od 640 px fotka 4:4.2 nahoře; role eyebrow brand-600, jméno subtitle, popis small ink-500 (3 řádky). Mřížka vycentrovaná, max 392 px na kartu.
 
 ### Klubové stránky
 
 Hero jako hero stránky s fakty. Sekce střídají bílou, sand-100 a tmavé panely. Dlaždice:
 
-- Rozcestník (ExploreCard): `#F4F1E9` (NÚ-9), radius 32 px, min. výška 250 px, eyebrow, ArrowUpRight, název 30 px / 800, text 14 px; najetí bílá, `shadow-soft`, posun nahoru.
-- Číslo (StatCard): card, okraj sand-200, radius 30 px, číslo 36 px / 900, popisek label.
-- Kontakt (ContactCard): card, radius 32 px, ikona v dlaždici 48 px brand-50 / brand-700 (radius 16 px), popisek, hodnota 20 px / 800 (odkaz najetí brand-500).
-- Osoby (PersonRow): řádky s rolí (label 160 px) a jménem 800.
-- Záznamy a statistiky klubu: karty radius 32 px se stínem `0 18px 60px rgb(18 48 36 / 0.08)` a rozmazáním, tabulky jako u týmu, přepínač žebříčků (radius 12 px, NÚ-13).
+- Rozcestník (ExploreCard): sand-100 na bílé sekci, card na sand-100, radius xl, min. výška 248 px, eyebrow, ArrowUpRight v rohu, název ve vzhledu H2, text body; najetí bílá, `shadow-soft`, posun o 2 px nahoru.
+- Číslo (StatCard): card, okraj sand-200, radius xl, číslo figure, popisek eyebrow.
+- Kontakt (ContactCard): card, radius xl, ikona v dlaždici 48 px brand-50 / brand-700 (radius md), popisek eyebrow, hodnota subtitle (odkaz: najetí brand-600 a podtržení).
+- Osoby (PersonRow): řádky s rolí (eyebrow, sloupec 160 px) a jménem 16 px / 800.
+- Záznamy a statistiky klubu: karty radius xl, `shadow-soft`, tabulky jako u týmu, přepínač žebříčků (segmentová skupina).
 
-`next` má navíc stránky Partneři (`partner-cards`), Nábor, historii s časovou osou a archivní tabulky sezon: přebírají dlaždice výše (karta card, radius dle NÚ-7, eyebrow, nadpis sekce).
+Stránky jen na `next` (Partneři, Nábor, historie s časovou osou, archivní tabulky sezon) přebírají tytéž dlaždice, nadpis sekce a tabulku.
 
 ### Formuláře a pole
 
-Pole hledání: výška 48 px, bílá, radius 16 px, okraj brand-900 /8, fokus okraj brand-500 /35, ikona brand-900 /45, text 14 px / 600 brand-900, placeholder ink-500 /55. Na mobilu písmo polí 16 px (bez zoomu na iOS). Danielův admin: `admin-input` výška 48 px, radius 16 px, okraj `#E7E0D2`, fokus okraj brand-500 /72 a prstenec 4 px brand-500 /9.
-
-> **Návrh úpravy NÚ-12: hranice polí**
->
-> Problém: okraj pole je jediná vizuální hranice ovládacího prvku a má mít 3:1. Danielovy okraje: brand-900 /8 na bílé 1.15, `#E7E0D2` 1.31, sand-200 1.34. Placeholder ink-500 /55 má asi 2.1.
->
-> Návrh: okraj polí brand-900 /55 (3.35) nebo ink-500 (4.83), fokus 2 px brand-500. Placeholder ink-500 bez průhlednosti (s NÚ-5 `#5F6862`). Okraje karet a dekorativní linky zůstávají sand-200 (nejsou hranicí ovládacího prvku).
+Pole: výška 48 px, bílá, radius md, okraj 1 px field-line (NÚ-12), text 16 px / 500 ink-900 na všech šířkách (bez zoomu na iOS), placeholder ink-500. Fokus: okraj 2 px brand-500 a fokusový obrys. Popisek nad polem small 14 px / 700 ink-900, nepovinná pole „(nepovinné)", nápověda pod polem meta ink-500. Chyba: okraj `error`, text small `error` s ikonou pod polem, `aria-invalid` a `aria-describedby`; při odeslání s chybami fokus na první chybné pole. Zaškrtávací pole 24 px, okraj field-line, zaškrtnuté brand-600. Pole hledání: stejné pole s ikonou Search ink-500 vlevo. Úspěch nahradí formulář nadpisem h3 „Díky, ozveme se." a jednou větou. Admin používá stejná pole.
 
 ### Načítání, prázdný a chybový stav
 
-- Načítání: řádky 80 px, radius 24 px, bílá /70, okraj sand-200 /70, nástup s krokem 70 ms a lesk přejíždějící 1.45 s. Celostránkové načítání kopíruje hero a sekce prázdnými bloky. Skeleton se ukáže až po 140 ms.
-- Prázdný stav: card, okraj sand-200, radius 30 px, padding 24 × 44 px, uprostřed proužek 40 × 4 px brand-500, titulek 20 px / 800 brand-900, text 14 px ink-500.
-- Chyba: stejný tvar, okraj `error-line`, pozadí `error-bg` /70, proužek `error-accent`, tlačítko „Zkusit znovu" (tmavé, radius 16 px).
+Každý datový blok (zápasy, tabulka, aktuality, galerie, týmy, statistiky, partneři) má všechny tři stavy:
+
+- Načítání: skeleton ve tvaru výsledného obsahu (řádky 80 px radius lg, karty ve tvaru karet), bílá, okraj sand-200, lesk přejíždějící 1.4 s (pod `prefers-reduced-motion` stojí). Skeleton se ukáže až po 150 ms. Kontejner má `aria-busy="true"` a skrytý text „Načítám…".
+- Prázdný stav: card, okraj sand-200, radius xl, padding 40 × 24 px, uprostřed proužek 40 × 4 px brand-500, titulek subtitle brand-900, text body ink-500. Věta říká, co se děje a co bude dál, například „Pro tento tým zatím nemáme naplánovaný zápas. Rozpis doplníme, jakmile ho svaz zveřejní."
+- Chyba: stejný tvar, okraj `error-line`, pozadí `error-bg`, proužek `error-accent`, titulek „Tohle se nepodařilo načíst", text „Zkuste stránku načíst znovu. Když to nepomůže, napište nám." a tlačítko „Zkusit znovu" (tmavé, sm). Nikdy technický kód nebo výpis chyby. Chyba jednoho bloku nerozbije zbytek stránky.
+- Na tmavé ploše: vnitřní pole bílá /6, okraj bílá /16, text bílý a `on-dark-muted`.
 
 ### Sociální sítě a e-shop (homepage)
 
-Sociální sítě: bílá sekce, nadpis „Navštivte nás na / sociálních sítích.", tři karty (card, radius 26 px, min. výška 204 px), ikona v bílé dlaždici 56 px (radius 18 px) v barvě sítě. Najetí: karta se vyplní přechodem sítě (Facebook `#1877F2 → #174890`, Instagram `#F4A145 → #E44483 → #8C47C5`, TikTok `#153E3F → #883F69`), text bílý, posun o 4 px. Jediné místo, kde se používají barvy cizích značek.
+Sociální sítě: jen odkazy, které jsou v `src/config/club.ts` nebo na `main`. Bílá sekce, nadpis „Navštivte nás na / sociálních sítích.", karta pro každou síť (card, radius lg, min. výška 208 px), ikona v bílé dlaždici 56 px (radius md) v barvě sítě. Najetí: posun o 2 px nahoru a `shadow-soft`; karta se nevyplňuje barvou sítě (bílý text na barvách sítí nemá 4.5:1). Barva sítě jen na ikoně.
 
-E-shop: bílá sekce s fotkou hřiště v krytí 30 % ve stupních šedi a bílým závojem /52, obří nápis „FANSHOP" brand-500 /14 (clamp(9rem, 20vw, 20rem)) jako dekorace, vlevo nadpis a tlačítko, vpravo vodorovně posuvné karty produktů 280 až 325 × 480 až 510 px (radius 26 px, cena ve štítku, název 20 / 24 px / 900, kruhová šipka). `next` má jen odkaz E-shop v hlavičce a patičce.
+E-shop: jen pokud existuje skutečná adresa obchodu. Bílá sekce, obří nápis „FANSHOP" brand-500 /14 (clamp(9rem, 20vw, 20rem)) jako dekorace s `aria-hidden`, vlevo nadpis a tlačítko, vpravo vodorovně posuvné karty produktů 280 až 328 × 480 až 512 px (radius lg, cena ve štítku, název h3, kulatá šipka 44 px).
 
 ### Ikony
 
-lucide-react (ISC), tah 2, u sociálních sítí 1.8, velikosti 12 až 22 px; TikTok jako vlastní SVG. Používané: ArrowRight, ArrowUpRight, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Menu, X, MapPin, CalendarDays, CalendarClock, Clock3, Trophy, Images, Play, Pin, Search, ShieldCheck, Shield, Users, UsersRound, Building2, Mail, Phone, Flag, Goal, Home, ShoppingBag, Check, ArrowUp, ArrowDown, Facebook, Instagram. Ikony v kruzích jen jako ovládací prvky nebo ikona v dlaždici u kontaktu a galerie, ne jako dekorace odstavců.
+lucide-react (ISC), tah 2 všude, velikosti 16, 20 a 24 px; TikTok jako vlastní SVG se stejným tahem. Používané: ArrowRight, ArrowUpRight, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Menu, X, MapPin, CalendarDays, CalendarClock, Clock3, Trophy, Images, Play, Pin, Search, ShieldCheck, Shield, Users, UsersRound, Building2, Mail, Phone, Flag, Goal, Home, ShoppingBag, Check, ArrowUp, ArrowDown, Facebook, Instagram. Ikony v kruzích jen jako ovládací prvky nebo ikona v dlaždici u kontaktu a galerie, ne jako dekorace odstavců. Dekorativní ikony mají `aria-hidden`, ikonová tlačítka `aria-label`.
 
 ## 8. Pohyb
 
-- Křivky: `--motion-ease: cubic-bezier(0.22, 1, 0.36, 1)` (výchozí i `ease-smooth`), `--motion-ease-soft: cubic-bezier(0.16, 1, 0.3, 1)` (nástupy obsahu).
-- Délky (proměnné): fast 280 ms, base 420 ms, slow 720 ms. Výchozí délka přechodu v Tailwindu 380 ms.
-- Najetí: posun karty o 2 až 4 px nahoru, zoom fotky 1.02 (500 až 700 ms), šipka ArrowUpRight o 2 px nahoru a vpravo, změna barvy.
-- Nástupy: obsah stránky z 0.84 na 1 (340 ms), sekce s daty fade 540 až 600 ms, karty v mřížce postupně (krok 95 ms, posun 10 px, 760 ms), přepnutí karty v přepínači 520 až 560 ms.
-- Menu a dropdowny 420 až 560 ms, lightbox 420 / 320 ms, prolínání fotek 700 a 1050 ms, pás partnerů 62 s lineárně.
-- Žádný parallax. Pod `prefers-reduced-motion: reduce` jsou všechny animace a přechody na 0.01 ms a scroll okamžitý; pás partnerů stojí a dá se posouvat, duplikát log se skryje.
+Pohyb jen pro změnu stavu (NÚ-16).
 
-> **Návrh úpravy NÚ-16: délky pohybu**
->
-> Problém: v kódu je 22 různých délek (180, 200, 220, 260, 280, 300, 320, 340, 380, 420, 440, 460, 500, 520, 540, 560, 600, 700, 720, 760, 1000 a 1050 ms) a proměnné `--motion-*` se používají jen v CSS, ne v komponentách.
->
-> Návrh: tři délky. fast 200 ms (barvy, stín, ikony), base 420 ms (menu, dropdown, přepínač, posun karty), slow 700 ms (zoom a prolínání fotek, nástup sekce). Krok postupného nástupu 95 ms. Výjimky jen pás partnerů a prolínání galerie moment.
+- Křivka: `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` pro všechno.
+- `--duration-fast: 200ms`: změny stavu (barva, okraj, stín, podtržení, šipka, otočení ChevronDown, posun karty o 2 px, přepnutí filtru), zavření lightboxu.
+- `--duration-base: 420ms`: větší přechody (menu, dropdown, rozbalení výšky, otevření lightboxu, přepnutí karty v přepínači týmů, zoom fotky, rozšíření fotky v kartě alba, flip číslice odpočtu, jednorázové objevení headeru).
+- `--duration-slow: 700ms`: jen jednorázový nástup sekce nebo mřížky při prvním zobrazení (posun 8 px, krok 95 ms); nikdy opakovaně.
+- Žádný parallax. Nic se nepřehrává samo: žádné automaticky se střídající fotky, žádný nekonečný posun log, žádné automatické video. Výjimky jsou jen odpočet a lesk skeletonu.
+- Pod `prefers-reduced-motion: reduce` zůstává jen změna průhlednosti (nejvýš 200 ms). Posuny, zoom, flip, rozšiřování, lesk skeletonu a plynulý scroll jsou vypnuté.
 
 ## 9. Přístupnost
 
-- WCAG 2.2 AA. Kontrast 4.5:1, velký text 3:1, ovládací prvky, fokus a hranice polí 3:1 (sekce 2.4, NÚ-2 až NÚ-5, NÚ-12). Text na fotkách podle 5.3.
-- Fokus: `outline: 2px solid` brand-500, odsazení 3 px, jen `:focus-visible`. Na tmavých plochách a fotkách bílý obrys. Karta jako odkaz má fokus na celé kartě (u Daniela `ring-2` a `ring-offset-2`).
-- Odkaz „Přeskočit na obsah": brand-900, bílý text 14 px / 700, radius 12 px, vlevo nahoře, viditelný jen při fokusu.
-- Cíle dotyku aspoň 24 × 24 px; ikonová tlačítka 40 až 44 px, tečky karuselu 36 px.
+- WCAG 2.2 AA. Kontrast 4.5:1, velký text 3:1, ovládací prvky, fokus a hranice polí 3:1 (2.4). Text na fotkách podle 5.3.
+- Fokus: `outline: 2px solid` brand-500, odsazení 3 px, jen `:focus-visible`. Na tmavých plochách a fotkách bílý obrys. Obrys se nikdy neodstraňuje bez náhrady. Karta jako odkaz má fokus na celé kartě.
+- Odkaz „Přeskočit na obsah": brand-900, bílý text 14 px / 700, radius sm, vlevo nahoře, viditelný jen při fokusu.
+- Cíle dotyku nejméně 44 × 44 px: tlačítka, filtry, záložky, ikonová tlačítka, šipky karuselů, odkazy v menu a v patičce (svislým paddingem). Výjimka jen pro odkazy uvnitř souvislého textu.
 - Celá karta jako odkaz: překryvný odkaz s `aria-label` (kdo s kým, nebo titulek), vnořené ovládací prvky (odkaz do map) nad ním.
-- Přepínač týmů `role="tablist"` a `aria-selected`, filtry `aria-pressed`, karusely `aria-roledescription="carousel"` a šipky na klávesnici, dialogy (menu, lightbox, album) `aria-modal`, Esc a návrat fokusu.
+- Přepínač týmů a výběr v scéně aktualit `role="tablist"` a `aria-selected`, filtry `aria-pressed` nebo `aria-current`, karusely `aria-roledescription="carousel"` a šipky na klávesnici, dialogy (menu, lightbox) `aria-modal`, Esc a návrat fokusu. Nic není dostupné jen najetím myší.
+- Jeden H1 na stránce, nadpisy bez přeskakování úrovní. Tabulky s `th`, `scope` a skrytým `caption`.
 - Barva nikdy nenese informaci sama: forma má písmena V / R / P, barva týmu stojí vedle názvu, aktivní záložka má i jinou plochu.
 - Obrázky: obsahové s `alt`, dekorativní (kulisa, závoje, náhledy v seznamu) s `alt=""` a `aria-hidden`.
-- Pohyb vypnutý pod `prefers-reduced-motion` (sekce 8). Na mobilu písmo polí 16 px.
-- Světlý režim, bez tmavého režimu.
+- Pohyb podle sekce 8. Písmo polí 16 px.
+- `lang="cs"`, světlý režim, bez tmavého režimu.
 
 ## 10. Grafiky na sítě a OG obrázek
 
-Danielův design šablony pro sociální sítě a nástěnku nemá. Šablony z verze 1 neplatí; když budou potřeba, vzniknou z tokenů tohoto souboru. OG obrázek článku (1200 × 630) přebírá tokeny: fotka článku se závojem brand-900 podle 5.3 (bez fotky plocha brand-900 s fotkou hřiště), znak v bílém kruhu, titulek 900 bílý, kategorie mátová (NÚ-3).
+Danielův design šablony pro sociální sítě a nástěnku nemá. Šablony z verze 1 neplatí; když budou potřeba, vzniknou z tokenů tohoto souboru. OG obrázky (1200 × 630; výchozí, článek, galerie, tým) přebírají tokeny: fotka se závojem brand-900 podle 5.3 (bez fotky plocha brand-900 s fotkou hřiště), znak v bílém kruhu, titulek Figtree 900 bílý z lokálních souborů fontu, kategorie mint.
 
 ## 11. Jazyk
 
-Krátké věty, přítomný čas. Tykání ve výzvách rodičům a dětem („Přiveď dítě na fotbal"), vykání v kontaktech a dokumentech. Výsledek z pohledu čtenáře: nejdřív kdo s kým, pak skóre. Česká typografie: uvozovky „ ", nikdy pomlčky místo vět, žádné verzálky pro důraz, žádné emoji v nadpisech, žádné fráze z tiskových zpráv. Texty jsou z `src/content` a `src/config` na `next`, ne z Danielova webu.
+Krátké věty, přítomný čas. Tykání ve výzvách rodičům a dětem („Přiveď dítě na fotbal"), vykání v kontaktech a dokumentech. Výsledek z pohledu čtenáře: nejdřív kdo s kým, pak skóre. Česká typografie: uvozovky „ ", nikdy pomlčky místo vět, žádné verzálky pro důraz, žádné emoji v nadpisech, žádné fráze z tiskových zpráv. Prázdné a chybové stavy mluví lidsky a říkají, co bude dál. Texty jsou z `src/content` a `src/config` na `next`, ne z Danielova webu.
 
 ## 12. Zakázáno
 
-- Barvy mimo tokeny sekce 2 (výjimky: barvy sociálních sítí v jejich kartách, stavové barvy).
+- Barvy mimo tokeny sekce 2 (výjimky: barvy sociálních sítí na jejich ikonách, stavové barvy).
 - Text pod 4.5:1 (velký text pod 3:1), i na fotkách, měřeno v nejhorším pixelu.
-- Zelený akcent brand-500 jako běžný text pod 24 px (19 px tučně); viz NÚ-2.
-- Barva týmu jako plocha nebo barva textu.
-- Font z externího CDN a nenačtený font (vždy self-hosted, NÚ-1).
+- brand-500 jako text pod 24 px (19 px tučně): použij brand-600. brand-500 jako text na tmavé: použij mint.
+- Průhledný text (bílá /x, ink /x, brand-900 /x): použij `on-dark-muted`, `on-dark-subtle` nebo ink-500.
+- Text menší než 12 px; 12 px jinde než v eyebrow a meta.
+- Zaoblení, stíny, délky pohybu a mezery mimo škály (2.5, 2.6, 2.7, 8).
+- Jiný font než Figtree, font z externího CDN, nenačtený font.
 - Verzálkové nadpisy a verzálková tlačítka. Verzálky jen v eyebrow, popiscích a štítcích.
-- Text menší než 11 px (po schválení NÚ-6), zaoblení a stíny mimo škálu (po schválení NÚ-7 a NÚ-8).
-- Zelený nebo barevný filtr na fotkách; jediný filtr je ten z 5.1. Fotobanka v produkci.
+- Barva týmu jako plocha nebo barva textu.
+- Barevný filtr na fotkách (jediný filtr je ten z 5.1), černý nebo zelený závoj. Fotobanka v produkci.
+- Matné sklo (rozmazání) mimo lištu navigace, dropdowny, překryv mobilního menu, štítky a lišty nad fotkou.
 - Znak bez bílého kruhu na fotce nebo na zelené, znak jako vodoznak přes fotky hráčů.
 - Jména mládeže a obličeje mládeže bez souhlasu (CLAUDE.md, Soukromí).
 - Kódy soutěží („MLP A") místo názvů, emoji, dlouhé pomlčky.
-- Parallax a pohyb, který se nevypne pod `prefers-reduced-motion`.
+- Parallax, automatické přehrávání (střídání fotek, nekonečný posun, video) a pohyb, který se nevypne pod `prefers-reduced-motion`.
+- Ovládání dostupné jen najetím myší.
+- Datový blok bez stavu načítání, prázdného a chybového stavu.
 
-Danielův design naopak výslovně používá to, co verze 1 zakazovala: zaoblení, stíny, matné sklo s rozmazáním, přechody a závoje v barvě brand-900, druhou barvu v nadpisu.
+Danielův design naopak výslovně používá to, co verze 1 zakazovala, a v2 to přebírá: zaoblení, stíny, matné sklo, přechody a závoje v barvě brand-900, druhou barvu v nadpisu.
 
-## 13. Přehled návrhů úprav
+## 13. Změny oproti Danielovu webu
 
-| NÚ    | Oblast           | Problém (měření)                                                 | Návrh                                                         |
-| ----- | ---------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| NÚ-1  | Font             | Inter se nenačítá, web se zobrazuje v systémových fontech        | self-hosted Inter variable (nebo ponechat Figtree)            |
-| NÚ-2  | Zelený malý text | brand-500 na světlé 3.53 až 4.05, bílá na brand-500 4.05         | brand-600 `#007A35` pro text pod 24 px (4.77 až 5.48)         |
-| NÚ-3  | Akcent na tmavé  | brand-500 na brand-900 3.28; sedm mátových odstínů               | jeden token mint `#91D3A6` (7.63)                             |
-| NÚ-4  | Tlumená bílá     | bílá /35 až /48 na brand-900 3.00 až 4.30                        | jen bílá, /72, /55 (nejméně 5.14)                             |
-| NÚ-5  | Šedý text        | ink-500 na sand-100 4.21; průhledné šedé 1.84 až 3.27            | ink-500 `#5F6862` (5.02 na sand-100), bez průhlednosti        |
-| NÚ-6  | Drobné písmo     | popisky 8, 9 a 10 px (169 výskytů)                               | nejméně 11 px, eyebrow 11 / 12 px, metadata 12 px             |
-| NÚ-7  | Zaoblení         | 24 hodnot, stejná role 24 až 34 px                               | škála 12 / 16 / 24 / 32 / 40 px a kulaté                      |
-| NÚ-8  | Stíny            | 56 hodnot a výchozí stíny Tailwindu                              | čtyři tokeny sm, soft, lg, nav                                |
-| NÚ-9  | Plochy           | sedm krémových a šest tmavě zelených odstínů                     | sand-50, sand-100, card, bílá; brand-900, brand-950           |
-| NÚ-10 | Hero na mobilu   | perex p10 1.12 (390 px), akcent H1 p10 2.44 (potřeba 3)          | fotka pod textem do 1024 px, od 1024 px závoj 90 % pod textem |
-| NÚ-11 | Tmavé závoje     | metadata na fotce 3.55, titulek článku až 1.92, číslo dresu 1.67 | závoj kotvený k textu, krytí podle tabulky 5.3                |
-| NÚ-12 | Hranice polí     | okraj pole 1.15 až 1.34 (potřeba 3)                              | okraj brand-900 /55 (3.35) nebo ink-500 (4.83)                |
-| NÚ-13 | Záložky a filtry | šest podob téže funkce                                           | jeden kulatý filtr 13 px a segmentová varianta                |
-| NÚ-14 | Tlačítka         | čtyři radiusy, tři paddingy, jedno verzálkové                    | dvě velikosti, radius 16 / 12 px, vždy věta                   |
-| NÚ-15 | Nadpisy          | sedm variant H1, tři varianty H2                                 | jeden display-hero a jeden section-title                      |
-| NÚ-16 | Pohyb            | 22 různých délek                                                 | fast 200, base 420, slow 700 ms                               |
+Rozhodnutí z prosince 2026. Sloupec „Daniel" je stav na `main`, sloupec „v2" platí.
+
+| Č.    | Oblast            | Daniel (`main`)                                                 | v2                                                                                                                             |
+| ----- | ----------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| NÚ-1  | Font              | Inter ve stacku, nikde nenačtený (zobrazí se systémový font)    | Figtree variable self-hosted přes `next/font/local`, jediná rodina                                                             |
+| NÚ-2  | Zelený malý text  | brand-500 i pro text 10 až 14 px (3.53 až 4.05)                 | brand-600 `#007A35` pro zelený text pod 24 px (4.77 až 5.48); brand-500 pro velký text, ikony, plochy                          |
+| NÚ-3  | Akcent na tmavé   | brand-500 (3.28) a sedm mátových odstínů                        | jeden token mint `#91D3A6` (7.63)                                                                                              |
+| NÚ-4  | Tlumená bílá      | bílá /35 až /90 v mnoha krocích (od 3.00)                       | jen bílá, 72 % a 55 % (nejméně 5.15), jako plné barvy `on-dark-muted` a `on-dark-subtle`                                       |
+| NÚ-5  | Šedý text         | ink-500 `#6B746E` (4.21 na sand-100) a průhledné šedé (od 1.84) | ink-500 `#5F6862` (5.02 na sand-100), text nikdy průhledný                                                                     |
+| NÚ-6  | Drobné písmo      | popisky 8, 9 a 10 px (169 výskytů)                              | nic pod 12 px; eyebrow 12 px / 700 / +0.12em, meta 12 px                                                                       |
+| NÚ-7  | Zaoblení          | 24 hodnot, stejná role 24 až 34 px                              | škála 12 / 16 / 24 / 32 / 40 px a kulaté; pod 640 px o stupeň méně                                                             |
+| NÚ-8  | Stíny             | 56 zápisů, černé stíny Tailwindu                                | čtyři tokeny sm, soft, lg, nav; žádné černé stíny                                                                              |
+| NÚ-9  | Plochy            | sedm krémových a šest tmavě zelených odstínů                    | světlé sand-50, sand-100, card, bílá; tmavé brand-900, brand-950                                                               |
+| NÚ-10 | Hero na mobilu    | text přes nebe a smrky (perex p10 1.12 při 390 px)              | pod 1024 px fotka pod textovým blokem, od 1024 px závoj aspoň 90 % pod textem                                                  |
+| NÚ-11 | Tmavé závoje      | závoj kotvený ke kartě (metadata 3.55, titulek až 1.92)         | závoj kotvený k textu, krytí podle tabulky 5.3; číslo dresu na destičce                                                        |
+| NÚ-12 | Hranice polí      | okraj pole 1.15 až 1.34                                         | field-line `#80908A` (3.35), fokus 2 px brand-500, placeholder ink-500                                                         |
+| NÚ-13 | Filtry a záložky  | šest podob téže funkce                                          | jedna komponenta: kulatý filtr 14 px / 44 px a segmentová skupina                                                              |
+| NÚ-14 | Tlačítka          | radius 13 až 16 px, tři paddingy, jedno verzálkové              | dvě velikosti (md 48 px, sm 44 px), jeden radius 16 px, vždy věta                                                              |
+| NÚ-15 | Nadpisy           | sedm variant H1, tři varianty H2, další display styly           | jeden H1, jeden H2, jeden H3; řádkování 0.94 / 1.0 kvůli diakritice                                                            |
+| NÚ-16 | Pohyb             | 22 délek od 180 do 1050 ms                                      | 200 ms stav, 420 ms větší přechod, 700 ms jen jednorázový nástup; reduced motion jen průhlednost                               |
+| +1    | Základní text     | 14 px na mobilu, 16 px od 640 px; článek 16 / 17 px             | text 16 px na všech šířkách, článek 18 px, řádek nejvýš 70ch                                                                   |
+| +2    | Homepage          | hero s H1 a zápasy (na `next` hero s článkem)                   | Danielovo pořadí: H1 a tabule zápasů s flip odpočtem v kartě dalšího zápasu, pak aktuality, pak zbytek; hero s článkem se ruší |
+| +3    | Mobilní hero      | výsledek nad dalším zápasem, perex před kartami                 | pod 1024 px nejdřív další zápas, pak výsledek, perex až pod kartami                                                            |
+| +4    | Cíle dotyku       | ikonová tlačítka 40 px, filtry kolem 30 px                      | všechny ovládací prvky nejméně 44 × 44 px                                                                                      |
+| +5    | Automatický pohyb | nekonečný pás partnerů, střídání fotek v galerii moment         | pás partnerů stojí, fotky se mění jen na pokyn                                                                                 |
+| +6    | Hero podstránek   | min(900 px, 100svh)                                             | výška podle obsahu, data jsou hned pod ním                                                                                     |
+| +7    | Sociální sítě     | karta se při najetí vyplní barvou sítě                          | barva sítě jen na ikoně (bílý text na barvách sítí nemá 4.5:1)                                                                 |
+| +8    | Scéna aktualit    | výběr článku i najetím myší                                     | výběr klikem a klávesnicí                                                                                                      |
+| +9    | Barvy týmů        | žádné (vše brand-900 a brand-500)                               | šest barev týmů z verze 1 jako tečka 8 px vedle názvu                                                                          |
+| +10   | Stavy dat         | jen některé bloky mají skeleton a chybu                         | každý datový blok má načítání, prázdný a chybový stav                                                                          |
+| +11   | Navigace a ikony  | nav 13 px, ikony sítí s tahem 1.8, tlačítko „Kontakt ↗"         | nav 14 px, tah ikon 2 všude, „Kontakt" bez ikony                                                                               |
