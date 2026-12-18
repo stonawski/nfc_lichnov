@@ -1,35 +1,44 @@
 'use client'
 
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
-import { Container } from '@/components/container'
-import { CloseIcon, MenuIcon, SocialIcon } from '@/components/icons'
-import { NavLabel } from '@/components/nav-label'
+import { HomeLink } from '@/components/home-link'
+import { ButtonLink, iconButtonClass } from '@/components/ui/button'
+import { SocialIcon } from '@/components/ui/social-icon'
+import { TeamDot } from '@/components/ui/team-dot'
 import {
   ariaCurrent,
-  eshopLink,
+  contactLink,
   findActiveHref,
   isItemActive,
   socialLinks,
   type NavItem,
+  type NavLink,
 } from '@/config/navigation'
+import { cx } from '@/lib/cx'
 
-const PANEL_ID = 'mobilni-menu'
-const FOCUSABLE = 'a[href], button:not([disabled])'
 const DESKTOP = '(min-width: 1024px)'
+const NEW_WINDOW = ' (otevře se v novém okně)'
+
+const rowClass = cx(
+  'flex min-h-12 w-full items-center gap-2 rounded-md px-4 text-left text-[20px] leading-tight font-semibold tracking-[-0.02em]',
+  'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out hover:bg-white',
+)
 
 /**
- * Menu below 1024px: a toggle button and a full-screen forest panel under the header bar.
- * While open, focus is trapped between the button and the panel, the page behind is inert
- * and does not scroll. Escape, the button and every route change close it; focus then
- * returns to the button.
+ * Menu below 1024 px (DESIGN.md v2, 7, Mobilní menu): a modal dialog with a panel from the right
+ * over a blurred brand-900 /25 overlay. The native dialog keeps focus inside and the page inert.
+ * Escape, a click outside, the close button and every link close it; focus then returns to the
+ * menu button.
  */
 export function MobileMenu({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
 
   // Close on route change (state adjusted during render, not in an effect).
@@ -40,151 +49,242 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
   }
 
   useEffect(() => {
-    const button = buttonRef.current
-    const panel = panelRef.current
-    if (!open || !button || !panel) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    if (!open) {
+      // Fires `close`, whose handler returns focus to the menu button.
+      if (dialog.open) dialog.close()
+      return
+    }
+
+    dialog.showModal()
+    closeRef.current?.focus()
 
     const root = document.documentElement
     const previousOverflow = root.style.overflow
     root.style.overflow = 'hidden'
 
-    const background = [...document.querySelectorAll<HTMLElement>('#obsah, body > footer')]
-    for (const element of background) element.inert = true
-
-    panel.querySelector<HTMLElement>(FOCUSABLE)?.focus()
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setOpen(false)
-        return
-      }
-      if (event.key !== 'Tab' || !button || !panel) return
-
-      const focusable = [button, ...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      const current = document.activeElement as HTMLElement | null
-      const inside = current !== null && focusable.includes(current)
-
-      if (event.shiftKey && (current === first || !inside)) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && (current === last || !inside)) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    // The panel is hidden from 1024px up; close it instead of leaving the page locked.
+    // The dialog is hidden from 1024 px up; close it instead of leaving the page locked.
     const desktop = window.matchMedia(DESKTOP)
     function handleDesktop(event: MediaQueryListEvent) {
       if (event.matches) setOpen(false)
     }
-
-    document.addEventListener('keydown', handleKeyDown)
     desktop.addEventListener('change', handleDesktop)
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
       desktop.removeEventListener('change', handleDesktop)
       root.style.overflow = previousOverflow
-      for (const element of background) element.inert = false
-      button.focus()
     }
   }, [open])
+
+  function handleDialogClick(event: MouseEvent<HTMLDialogElement>) {
+    // The dialog box itself is the area around the panel; every link inside closes the menu too.
+    const target = event.target as HTMLElement
+    if (target === event.currentTarget || target.closest('a')) setOpen(false)
+  }
 
   return (
     <>
       <button
         ref={buttonRef}
         type="button"
-        className="-mr-2.5 ml-auto flex size-11 items-center justify-center lg:hidden"
+        className={iconButtonClass(false, 'ml-auto lg:hidden')}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={PANEL_ID}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => setOpen(true)}
       >
-        {open ? <CloseIcon size={26} /> : <MenuIcon size={26} />}
+        <Menu size={20} aria-hidden="true" />
         <span className="sr-only">Menu</span>
       </button>
 
-      <div
-        ref={panelRef}
-        id={PANEL_ID}
-        hidden={!open}
-        className="fixed inset-x-0 top-[68px] bottom-0 overflow-y-auto overscroll-contain bg-forest lg:hidden"
+      <dialog
+        ref={dialogRef}
+        aria-label="Menu"
+        // Every way of closing ends here, Escape included (the browser closes the dialog itself).
+        onClose={() => {
+          setOpen(false)
+          buttonRef.current?.focus()
+        }}
+        onClick={handleDialogClick}
+        className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-3 text-ink-900 backdrop:bg-brand-900/25 backdrop:backdrop-blur-md motion-safe:backdrop:animate-fade-in lg:hidden"
       >
-        <Container className="flex min-h-full flex-col pt-4 pb-10">
-          <nav aria-label="Hlavní navigace">
-            <ul className="divide-y divide-forest-2 border-b border-forest-2">
-              {items.map((item) => {
-                const active = isItemActive(pathname, item)
-                const activeChild = findActiveHref(pathname, item.children ?? [])
-                return (
-                  <li key={item.href} className="py-3">
-                    <Link
-                      href={item.href}
-                      className="group inline-flex min-h-12 items-center text-[26px] leading-none font-extrabold tracking-[-0.01em] uppercase"
-                      aria-current={ariaCurrent(pathname, item.href, active)}
-                    >
-                      <NavLabel active={active}>{item.label}</NavLabel>
-                    </Link>
+        {open && (
+          <div className="ml-auto flex h-full w-full max-w-[448px] flex-col overflow-y-auto overscroll-contain rounded-lg border border-white/70 bg-card p-5 shadow-soft motion-safe:animate-panel-enter sm:rounded-xl">
+            <div className="flex items-center justify-between gap-4">
+              <HomeLink />
+              <button
+                ref={closeRef}
+                type="button"
+                className={iconButtonClass()}
+                onClick={() => setOpen(false)}
+              >
+                <X size={20} aria-hidden="true" />
+                <span className="sr-only">Zavřít menu</span>
+              </button>
+            </div>
+
+            <nav aria-label="Hlavní navigace" className="mt-8">
+              <ul className="space-y-1">
+                {items.map((item) => (
+                  <li key={item.href}>
                     {item.children?.length ? (
-                      <ul className="mb-2 ml-1 border-l border-forest-2 pl-4">
-                        {item.children.map((child) => (
-                          <li key={child.href}>
-                            <Link
-                              href={child.href}
-                              className="group flex min-h-11 items-center text-[18px] font-semibold text-paper/85"
-                              aria-current={ariaCurrent(
-                                pathname,
-                                child.href,
-                                child.href === activeChild,
-                              )}
-                            >
-                              <NavLabel active={child.href === activeChild}>{child.label}</NavLabel>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
+                      <MenuGroup item={item} pathname={pathname} />
+                    ) : (
+                      <MenuLink
+                        link={item}
+                        pathname={pathname}
+                        active={isItemActive(pathname, item)}
+                      />
+                    )}
                   </li>
-                )
-              })}
-            </ul>
-          </nav>
+                ))}
+              </ul>
+            </nav>
 
-          <div className="mt-auto pt-10">
-            <a
-              href={eshopLink.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex min-h-12 items-center text-[20px] leading-none font-extrabold uppercase"
-            >
-              <NavLabel active={false}>{eshopLink.label}</NavLabel>
-              <span className="sr-only"> (otevře se v novém okně)</span>
-            </a>
-
-            <p className="mt-8 text-eyebrow text-paper/70">Sledujte nás</p>
-            <ul className="mt-3">
-              {socialLinks.map((link) => (
-                <li key={link.network}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex min-h-11 items-center gap-3 text-[18px] font-semibold"
-                  >
-                    <SocialIcon network={link.network} size={18} />
-                    <NavLabel active={false}>{link.label}</NavLabel>
-                    <span className="sr-only"> (otevře se v novém okně)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-auto pt-8">
+              <div className="rounded-lg bg-brand-900 p-5 text-white">
+                <p className="type-eyebrow text-mint">NFC Lichnov</p>
+                <p className="mt-2 type-subtitle">Fotbal v Lichnově. Od nejmenších až po muže.</p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <ButtonLink href={contactLink.href} variant="on-dark" size="sm">
+                    {contactLink.label}
+                  </ButtonLink>
+                  <ul className="flex items-center gap-2" aria-label="Sociální sítě">
+                    {socialLinks.map((link) => (
+                      <li key={link.network}>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={iconButtonClass(true, 'border-white/16 bg-white/6')}
+                        >
+                          <SocialIcon network={link.network} size={20} />
+                          <span className="sr-only">
+                            {link.label}
+                            {NEW_WINDOW}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
-        </Container>
-      </div>
+        )}
+      </dialog>
     </>
+  )
+}
+
+function MenuLink({
+  link,
+  pathname,
+  active,
+}: {
+  link: NavLink
+  pathname: string
+  active: boolean
+}) {
+  if (link.external) {
+    return (
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className={rowClass}>
+        {link.label}
+        <ArrowUpRight size={20} aria-hidden="true" className="shrink-0 text-ink-500" />
+        <span className="sr-only">{NEW_WINDOW}</span>
+      </a>
+    )
+  }
+
+  return (
+    <Link
+      href={link.href}
+      aria-current={ariaCurrent(pathname, link.href, active)}
+      className={cx(rowClass, active && 'bg-white text-brand-600')}
+    >
+      {link.label}
+    </Link>
+  )
+}
+
+/**
+ * Týmy and Klub: a disclosure whose height animates (420 ms). The group of the current page
+ * starts open. Closed groups are inert, so their links stay out of the tab order.
+ */
+function MenuGroup({ item, pathname }: { item: NavItem; pathname: string }) {
+  const panelId = useId()
+  const active = isItemActive(pathname, item)
+  const [expanded, setExpanded] = useState(active)
+  const links: NavLink[] = [...(item.children ?? []), ...(item.overview ? [item.overview] : [])]
+  const activeChild = findActiveHref(pathname, links)
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={() => setExpanded((current) => !current)}
+        className={cx(rowClass, 'justify-between', active && 'text-brand-600')}
+      >
+        {item.label}
+        <ChevronDown
+          size={20}
+          aria-hidden="true"
+          className={cx(
+            'shrink-0 text-ink-500 motion-safe:transition-transform motion-safe:duration-420 motion-safe:ease-out',
+            expanded && 'rotate-180',
+          )}
+        />
+      </button>
+      <div
+        id={panelId}
+        inert={!expanded}
+        className={cx(
+          'grid motion-safe:transition-[grid-template-rows] motion-safe:duration-420 motion-safe:ease-out',
+          expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <ul className="mt-1 mb-2 ml-6 border-l border-sand-200 pl-3">
+            {links.map((link) => (
+              <li key={`${link.href}-${link.label}`}>
+                <SubLink link={link} pathname={pathname} active={link.href === activeChild}>
+                  {link.team && <TeamDot slug={link.team} />}
+                  {link.label}
+                </SubLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SubLink({
+  link,
+  pathname,
+  active,
+  children,
+}: {
+  link: NavLink
+  pathname: string
+  active: boolean
+  children: ReactNode
+}) {
+  return (
+    <Link
+      href={link.href}
+      aria-current={ariaCurrent(pathname, link.href, active)}
+      className={cx(
+        'flex min-h-11 items-center gap-2 rounded-md px-3 text-[16px] font-medium',
+        'hover:bg-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+        active ? 'bg-white text-brand-600' : 'text-ink-900',
+      )}
+    >
+      {children}
+    </Link>
   )
 }

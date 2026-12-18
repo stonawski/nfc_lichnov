@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 
+import { PartnerStrip } from '@/components/partner-strip'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 
 /**
- * Header, main landmark and footer of the public site. Used by the (site) layout and by the
- * root not-found page, which renders outside that layout. The admin has its own shell.
+ * Header, main landmark, partner strip and footer of the public site. Used by the (site) layout
+ * and by the root not-found page, which renders outside that layout. The admin has its own shell.
  */
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <main id="obsah" tabIndex={-1} className="flex-1">
         {children}
       </main>
+      <PartnerStrip />
       <SiteFooter />
     </>
   )

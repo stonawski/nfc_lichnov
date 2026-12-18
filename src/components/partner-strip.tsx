@@ -1,0 +1,100 @@
+import { ArrowRight } from 'lucide-react'
+import Image from 'next/image'
+
+import { ButtonLink } from '@/components/ui/button'
+import { Container } from '@/components/ui/container'
+import { type Partner, partners } from '@/config/partners'
+import { cx } from '@/lib/cx'
+
+const TITLE_ID = 'pas-partneru'
+
+/**
+ * Field 208 × 88 px, 248 × 96 px from 640 px; the logo keeps 12 px clear inside it. `relative`
+ * keeps the link's sr-only note inside the scrolling row, which would otherwise widen the page.
+ */
+const fieldClass =
+  'relative flex h-22 w-52 shrink-0 items-center justify-center rounded-md p-3 sm:h-24 sm:w-62'
+
+function Logo({ partner }: { partner: Partner }) {
+  if (!partner.logo) {
+    return (
+      <span className="line-clamp-2 text-center type-small font-extrabold text-brand-900">
+        {partner.name}
+      </span>
+    )
+  }
+
+  return (
+    <Image
+      src={partner.logo.src}
+      alt={partner.name}
+      width={partner.logo.width}
+      height={partner.logo.height}
+      sizes="224px"
+      className="h-auto max-h-16 w-auto max-w-full object-contain sm:max-h-18"
+    />
+  )
+}
+
+/**
+ * The partner strip above the footer on every public page (DESIGN.md v2, 7, Patička a pás
+ * partnerů): white, a sand-200 line on top, logos in full colour. It never moves by itself: below
+ * 1024 px a row that scrolls sideways with an edge fade, from 1024 px a centred wrapped row. A
+ * logo with the partner's website links there.
+ */
+export function PartnerStrip() {
+  if (partners.length === 0) return null
+
+  return (
+    <section
+      aria-labelledby={TITLE_ID}
+      className="border-t border-sand-200 bg-white py-10 md:py-12"
+    >
+      <Container>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id={TITLE_ID} className="type-eyebrow text-brand-600">
+            Partneři klubu
+          </h2>
+          <ButtonLink href="/klub/partneri" variant="light" size="sm" iconEnd={ArrowRight}>
+            Všichni partneři
+          </ButtonLink>
+        </div>
+      </Container>
+
+      {/* Full width below 1024 px, so the row scrolls from edge to edge. */}
+      <div className="mx-auto mt-6 max-w-[1240px] lg:px-8">
+        <ul
+          className={cx(
+            'scrollbar-none flex gap-2 overflow-x-auto scroll-fade-x px-5 md:px-8',
+            'lg:flex-wrap lg:justify-center lg:overflow-visible lg:[mask-image:none] lg:px-0',
+          )}
+        >
+          {partners.map((partner) => (
+            <li key={partner.name} className="shrink-0">
+              {partner.url ? (
+                <a
+                  href={partner.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cx(
+                    fieldClass,
+                    // The row clips overflow, so the focus outline sits inside the field.
+                    'focus-visible:-outline-offset-2',
+                    'hover:bg-sand-100 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+                  )}
+                >
+                  <Logo partner={partner} />
+                  <span className="sr-only"> (otevře se v novém okně)</span>
+                </a>
+              ) : (
+                <div className={fieldClass}>
+                  <Logo partner={partner} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

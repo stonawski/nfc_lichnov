@@ -5,10 +5,16 @@ export type NavLink = {
   href: string
   /** Opens another site in a new tab. */
   external?: boolean
+  /** One line under the label in the desktop dropdown (DESIGN.md v2, 7, Header). */
+  description?: string
+  /** `teams.slug` for the team colour dot next to the label. */
+  team?: string
 }
 
 export type NavItem = NavLink & {
   children?: NavLink[]
+  /** Overview link at the end of a dropdown, for groups whose trigger is not a link. */
+  overview?: NavLink
 }
 
 /** Team as the navigation needs it (active teams from Supabase `teams`, by sort_order). */
@@ -17,7 +23,15 @@ export type NavTeam = {
   slug: string
 }
 
-/** Main navigation. Týmy gets its children from Supabase, see `getNavTeams`. */
+export const eshopLink: NavLink = { label: 'E-shop', href: club.eshopUrl, external: true }
+
+/** The call to action on the right of the header and at the bottom of the mobile menu. */
+export const contactLink: NavLink = { label: 'Kontakt', href: '/kontakt' }
+
+/**
+ * Main navigation. Týmy gets its children from Supabase, see `getNavTeams`. Kontakt is not an
+ * item: the header shows it as a button (DESIGN.md v2, 7, Header).
+ */
 export function getMainNav(teams: NavTeam[]): NavItem[] {
   return [
     { label: 'Aktuality', href: '/aktuality' },
@@ -25,32 +39,43 @@ export function getMainNav(teams: NavTeam[]): NavItem[] {
     {
       label: 'Týmy',
       href: '/tymy',
-      children: teams.map((team) => ({ label: team.name, href: `/tymy/${team.slug}` })),
+      children: teams.map((team) => ({
+        label: team.name,
+        href: `/tymy/${team.slug}`,
+        team: team.slug,
+      })),
+      overview: { label: 'Všechny týmy', href: '/tymy' },
     },
     {
       label: 'Klub',
       href: '/klub',
       children: [
-        { label: 'O klubu', href: '/klub' },
-        { label: 'Historie', href: '/klub/historie' },
-        { label: 'Galerie', href: '/galerie' },
-        { label: 'Partneři', href: '/klub/partneri' },
+        { label: 'O klubu', href: '/klub', description: 'Kdo jsme a jak klub funguje' },
+        { label: 'Historie', href: '/klub/historie', description: 'Příběh fotbalu v Lichnově' },
+        { label: 'Galerie', href: '/galerie', description: 'Fotky ze zápasů a akcí klubu' },
+        { label: 'Partneři', href: '/klub/partneri', description: 'Kdo klub podporuje' },
       ],
     },
     { label: 'Nábor', href: '/nabor' },
-    { label: 'Kontakt', href: '/kontakt' },
+    eshopLink,
   ]
 }
 
-/** Footer column „Klub". */
+/** Footer columns „Klub" and „Objevuj" (DESIGN.md v2, 7, Patička). */
 export const footerClubNav: NavLink[] = [
-  { label: 'Kontakt', href: '/kontakt' },
+  { label: 'O klubu', href: '/klub' },
+  { label: 'Historie', href: '/klub/historie' },
   { label: 'Partneři', href: '/klub/partneri' },
-  { label: 'Galerie', href: '/galerie' },
-  { label: 'E-shop', href: club.eshopUrl, external: true },
+  { label: 'Nábor', href: '/nabor' },
+  eshopLink,
 ]
 
-export const eshopLink: NavLink = { label: 'E-shop', href: club.eshopUrl, external: true }
+export const footerExploreNav: NavLink[] = [
+  { label: 'Aktuality', href: '/aktuality' },
+  { label: 'Zápasy', href: '/zapasy' },
+  { label: 'Týmy', href: '/tymy' },
+  { label: 'Galerie', href: '/galerie' },
+]
 
 export const socialLinks: (NavLink & { network: SocialNetwork })[] = [
   { network: 'facebook', label: 'Facebook', href: club.socials.facebook, external: true },
@@ -78,6 +103,7 @@ export function findActiveHref(pathname: string, links: NavLink[]): string | und
 
 /** A top-level item is active for its own section and for every child's section. */
 export function isItemActive(pathname: string, item: NavItem) {
+  if (item.external) return false
   return (
     isWithin(pathname, item.href) || findActiveHref(pathname, item.children ?? []) !== undefined
   )

@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 }
 
+/**
+ * The admin keeps the v1 text defaults (18 px body, v1 ink) until it moves to design v2.
+ * `contents` keeps the header and main as direct flex items of the body.
+ */
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return children
+  return <div className="contents text-body text-ink">{children}</div>
 }

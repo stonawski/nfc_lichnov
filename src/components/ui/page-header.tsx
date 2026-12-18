@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Container } from '@/components/ui/container'
 import { TwoTone } from '@/components/ui/heading'
+import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdrop'
 
 type PageHeaderProps = {
   title: ReactNode
@@ -9,36 +10,36 @@ type PageHeaderProps = {
   accent?: ReactNode
   /** Eyebrow above the title, brand-600. */
   eyebrow?: ReactNode
-  /** Lead paragraph (18 / 20 px, ink-900: it may sit on the photo backdrop). */
+  /** Lead paragraph (18 / 20 px, ink-900). */
   lead?: ReactNode
   /** Under the lead: a chip with a count, buttons or HeroFacts. */
   children?: ReactNode
 }
 
 /**
- * Page hero (DESIGN.md v2, 7, Hero stránky): eyebrow, two-tone H1, lead and an optional extra on
- * the right from 1024 px, below it on smaller screens. The height follows the content: 48 / 80 px
- * above, 48 / 64 px below. The photo backdrop and the offset under the floating header come
- * with the site chrome.
+ * Page hero (DESIGN.md v2, 7, Hero stránky) on the light photo backdrop (5.1). It moves up under
+ * the floating header (84 / 88 px), then the height follows the content: 48 / 80 px above the
+ * text, 48 / 64 px below. From 1024 px the text column keeps to the left 52 %, where the sand veil
+ * covers the photo by at least 90 % (5.3: the lead is ink-900, the accent brand-500), so the lead
+ * and the extras sit under the H1. Below 1024 px the photo starts under the hero and runs on
+ * behind the first content of the page.
  */
 export function PageHeader({ title, accent, eyebrow, lead, children }: PageHeaderProps) {
   return (
-    <Container as="header" className="pt-12 pb-12 md:pt-20 md:pb-16">
-      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-7">
+    <header className="relative -mt-21 sm:-mt-22">
+      <PhotoBackdrop />
+      <Container className="pt-33 pb-12 sm:pt-34 md:pt-42 md:pb-16">
+        <div className="lg:max-w-[52%]">
           {eyebrow && <p className="mb-3 type-eyebrow text-brand-600">{eyebrow}</p>}
           <h1 className="type-h1 text-balance">
             <TwoTone title={title} accent={accent} />
           </h1>
+          {lead && <p className="mt-6 max-w-[60ch] type-lead text-ink-900">{lead}</p>}
+          {children && <div className="mt-6">{children}</div>}
         </div>
-        {(lead || children) && (
-          <div className="lg:col-span-5 lg:pb-2">
-            {lead && <p className="max-w-[60ch] type-lead text-ink-900">{lead}</p>}
-            {children && <div className={lead ? 'mt-6' : undefined}>{children}</div>}
-          </div>
-        )}
-      </div>
-    </Container>
+      </Container>
+      <PhotoBackdropBelow />
+    </header>
   )
 }
 

@@ -1,6 +1,5 @@
 import { HomeHero } from '@/components/home/home-hero'
 import { HomeMatches } from '@/components/home/home-matches'
-import { HomePartners } from '@/components/home/home-partners'
 import { HomeLatestNews } from '@/components/home/latest-news'
 import { HomeRecruitment } from '@/components/home/recruitment'
 import { HomeTeams } from '@/components/home/team-tiles'
@@ -34,7 +33,7 @@ export default async function HomePage() {
       <HomeLatestNews excludeId={article?.id} />
       <HomeTeams />
       <HomeRecruitment />
-      <HomePartners />
+      {/* Partners: the strip above the footer, on every page (SiteChrome). */}
     </>
   )
 }
