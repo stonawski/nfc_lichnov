@@ -8,7 +8,7 @@ Co se designem nemění: datová vrstva, routy, logika adminu a pravidla v CLAUD
 
 **Jak číst.** Všechny hodnoty v tomto souboru platí tak, jak jsou napsané. Kde se liší od Danielova kódu, jde o rozhodnutí z prosince 2026 (dříve „Návrh úpravy NÚ-n"); odkaz NÚ-n v textu vede na řádek tabulky v sekci 13. Kde komponenta uvádí hodnotu mimo škály ze sekcí 2, 3 a 8, platí škála.
 
-**Přechod.** Tokeny verze 1 (`club-green`, `forest`, `paper`, `ink` a další) zůstávají v `src/app/globals.css`, dokud se nepřestyluje celý web; posledním krokem je admin, který je pak odstraní. Nový a přestylovaný kód používá jen tokeny z tohoto souboru.
+**Přechod.** Tokeny verze 1 (`club-green`, `forest`, `paper`, `ink` a další) zůstávají v `src/app/globals.css`, dokud se nepřestyluje celý web; posledním krokem je admin, který je pak odstraní. Nový a přestylovaný kód používá jen tokeny z tohoto souboru. Základní komponenty verze 2 jsou v `src/components/ui/` (tlačítka, štítky, filtry a záložky, pole formulářů, kontejner, hero stránky, nadpis sekce, stavy dat, ikony sítí); komponenty verze 1 v `src/components/*.tsx` zůstávají, dokud je něco používá. Typová škála (sekce 3) je v utilitách `type-*` (`type-h1`, `type-eyebrow`, `type-meta` a další), protože názvy `text-*` ještě patří verzi 1.
 
 Kontrast je počítaný podle WCAG 2.2 (relativní jas sRGB). Průhledné plochy jsou smíchané s podkladem. Text na fotkách je měřený přímo na pixelech fotky `hero-lichnov-field.webp` s filtrem a závoji ze sekce 5.
 
@@ -467,7 +467,7 @@ E-shop: jen pokud existuje skutečná adresa obchodu. Bílá sekce, obří nápi
 
 ### Ikony
 
-lucide-react (ISC), tah 2 všude, velikosti 16, 20 a 24 px; TikTok jako vlastní SVG se stejným tahem. Používané: ArrowRight, ArrowUpRight, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Menu, X, MapPin, CalendarDays, CalendarClock, Clock3, Trophy, Images, Play, Pin, Search, ShieldCheck, Shield, Users, UsersRound, Building2, Mail, Phone, Flag, Goal, Home, ShoppingBag, Check, ArrowUp, ArrowDown, Facebook, Instagram. Ikony v kruzích jen jako ovládací prvky nebo ikona v dlaždici u kontaktu a galerie, ne jako dekorace odstavců. Dekorativní ikony mají `aria-hidden`, ikonová tlačítka `aria-label`.
+lucide-react (ISC), tah 2 všude, velikosti 16, 20 a 24 px. Používané: ArrowRight, ArrowUpRight, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Menu, X, MapPin, CalendarDays, CalendarClock, Clock3, Trophy, Images, Play, Pin, Search, ShieldCheck, Shield, Users, UsersRound, Building2, Mail, Phone, Flag, Goal, House, ShoppingBag, Check, ArrowUp, ArrowDown, CircleAlert (chyba pole), RotateCw („Zkusit znovu"). lucide-react 1.x nemá značky sítí, proto jsou Facebook, Instagram a TikTok vlastní SVG ve stylu lucide se stejným tahem (`SocialIcon` v `src/components/ui/social-icon.tsx`). Ikony v kruzích jen jako ovládací prvky nebo ikona v dlaždici u kontaktu a galerie, ne jako dekorace odstavců. Dekorativní ikony mají `aria-hidden`, ikonová tlačítka `aria-label`.
 
 ## 8. Pohyb
 

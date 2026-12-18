@@ -12,10 +12,10 @@ const TEAM_COLOR_SLUGS: ReadonlySet<string> = new Set([
 
 /**
  * CSS colour of a team. DESIGN.md: decorative only (chip stripe, dot), never a surface or text.
- * Unknown teams get forest.
+ * Unknown teams get brand-900.
  */
 export function teamColor(slug: string): string {
-  return TEAM_COLOR_SLUGS.has(slug) ? `var(--team-${slug})` : 'var(--color-forest)'
+  return TEAM_COLOR_SLUGS.has(slug) ? `var(--team-${slug})` : 'var(--color-brand-900)'
 }
 
 /** Adult teams. Everyone else is youth: no roster, and the trainings invite new players. */

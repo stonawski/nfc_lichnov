@@ -6,23 +6,14 @@ import { SITE_URL } from '@/lib/site-url'
 
 import './globals.css'
 
-// Figtree variable (OFL, see ./fonts/OFL.txt), wght 300 to 900. Upright is preloaded.
+// Figtree variable (OFL, see ./fonts/OFL.txt), the only family (DESIGN.md v2, section 3).
+// Weights 400 to 900 are used; the site sets no italics.
 const figtree = localFont({
   src: './fonts/Figtree-Variable.woff2',
   weight: '300 900',
   style: 'normal',
   display: 'swap',
   variable: '--font-figtree',
-})
-
-// Italic is only for rich-text quotes, so it is not preloaded.
-const figtreeItalic = localFont({
-  src: './fonts/Figtree-Italic-Variable.woff2',
-  weight: '300 900',
-  style: 'italic',
-  display: 'swap',
-  preload: false,
-  variable: '--font-figtree-italic',
 })
 
 export const metadata: Metadata = {
@@ -41,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="cs" className={`${figtree.variable} ${figtreeItalic.variable} antialiased`}>
+    <html lang="cs" className={`${figtree.variable} antialiased`}>
       <body className="flex min-h-svh flex-col">
         <a
           href="#obsah"
