@@ -9,7 +9,9 @@
  *
  *   supabase gen types typescript --project-id honbljogigtdhidsglgg > src/lib/supabase/types.ts
  *
- * The public frontend is read-only, so Insert and Update are `never`.
+ * The public site only reads. The admin writes `news` and `news_media` with the editor's session
+ * (RLS: `can_edit_content()`), so only those two tables have Insert and Update types; every
+ * other table keeps `never`.
  *
  * Data rules (CLAUDE.md):
  * - matches.state: 2 = scheduled, 3 = played. Never infer it from final_score or scores
@@ -25,6 +27,18 @@ type ReadOnlyTable<Row, Relationships extends Relationship[] = []> = {
   Row: Row
   Insert: never
   Update: never
+  Relationships: Relationships
+}
+
+/** A table the admin writes. `Insert` lists the required columns; the rest have defaults. */
+type WritableTable<
+  Row,
+  Required extends keyof Row,
+  Relationships extends Relationship[] = [],
+> = {
+  Row: Row
+  Insert: Pick<Row, Required> & Partial<Omit<Row, Required>>
+  Update: Partial<Row>
   Relationships: Relationships
 }
 
@@ -247,7 +261,7 @@ export type Database = {
         },
         [BelongsTo<'staff_team_id_fkey', 'team_id', 'teams'>]
       >
-      news: ReadOnlyTable<
+      news: WritableTable<
         {
           id: string
           team_id: string | null
@@ -265,12 +279,13 @@ export type Database = {
           created_at: string
           updated_at: string
         },
+        'title' | 'slug',
         [
           BelongsTo<'news_team_id_fkey', 'team_id', 'teams'>,
           BelongsTo<'news_match_id_fkey', 'match_id', 'matches'>,
         ]
       >
-      news_media: ReadOnlyTable<
+      news_media: WritableTable<
         {
           id: string
           news_id: string
@@ -279,6 +294,7 @@ export type Database = {
           sort_order: number
           created_at: string
         },
+        'news_id' | 'media_type' | 'media_url',
         [BelongsTo<'news_media_news_id_fkey', 'news_id', 'news'>]
       >
       galleries: ReadOnlyTable<
@@ -337,7 +353,10 @@ export type Database = {
       }>
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      /** True when the signed-in user may edit content (admin guard, RLS write policies). */
+      can_edit_content: { Args: never; Returns: boolean }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }

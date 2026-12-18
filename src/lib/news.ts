@@ -1,18 +1,22 @@
 import 'server-only'
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { type NewsCategory, groupNewsCategories } from '@/config/news'
 import { NEWS_PAGE_SIZE } from '@/lib/news-view'
 import { createClient } from '@/lib/supabase/server'
+import type { Database } from '@/lib/supabase/types'
 
 /**
  * Published posts (`news.published = true`; RLS also hides drafts from the publishable key).
  * Queries are cached for five minutes, like the pages that show them.
  */
 const REVALIDATE_SECONDS = 300
-const CACHE_TAGS = ['news']
+/** Admin saves expire this tag (`updateTag`), so edits show up at once. */
+export const NEWS_CACHE_TAG = 'news'
+const CACHE_TAGS = [NEWS_CACHE_TAG]
 
 const TEASER_COLUMNS = 'id, slug, title, excerpt, category, cover_image, published_at'
 const ARTICLE_SELECT =
@@ -198,36 +202,51 @@ export type NewsArticle = NewsTeaser & {
   videos: NewsMediaItem[]
 }
 
+type NewsClient = SupabaseClient<Database>
+
+/**
+ * A post with its media, by slug or id. Public pages pass the publishable-key client and
+ * `publishedOnly`; the admin's draft preview passes the editor's client without it (RLS shows
+ * drafts to editors only).
+ */
+export async function queryArticle(
+  client: NewsClient,
+  by: { slug: string } | { id: string },
+  { publishedOnly }: { publishedOnly: boolean },
+): Promise<NewsArticle | null> {
+  let query = client.from('news').select(ARTICLE_SELECT)
+  query = 'slug' in by ? query.eq('slug', by.slug) : query.eq('id', by.id)
+  if (publishedOnly) query = query.eq('published', true)
+
+  const { data, error } = await query
+    .order('sort_order', { referencedTable: 'news_media', ascending: true })
+    .order('created_at', { referencedTable: 'news_media', ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  const label = 'slug' in by ? `"${by.slug}"` : by.id
+  if (error) throw new Error(`Loading article ${label} failed: ${error.message}`)
+  if (!data) return null
+
+  const media = (type: 'image' | 'video') =>
+    data.news_media
+      .filter((item) => item.media_type === type)
+      .map((item) => ({ id: item.id, url: item.media_url }))
+
+  return {
+    ...toTeaser(data),
+    content: data.content,
+    updatedAt: data.updated_at,
+    matchId: data.match_id,
+    team: data.teams?.active ? { slug: data.teams.slug, name: data.teams.name } : null,
+    images: media('image'),
+    videos: media('video'),
+  }
+}
+
 const loadArticle = unstable_cache(
-  async (slug: string): Promise<NewsArticle | null> => {
-    const { data, error } = await createClient()
-      .from('news')
-      .select(ARTICLE_SELECT)
-      .eq('slug', slug)
-      .eq('published', true)
-      .order('sort_order', { referencedTable: 'news_media', ascending: true })
-      .order('created_at', { referencedTable: 'news_media', ascending: true })
-      .limit(1)
-      .maybeSingle()
-
-    if (error) throw new Error(`Loading article "${slug}" failed: ${error.message}`)
-    if (!data) return null
-
-    const media = (type: 'image' | 'video') =>
-      data.news_media
-        .filter((item) => item.media_type === type)
-        .map((item) => ({ id: item.id, url: item.media_url }))
-
-    return {
-      ...toTeaser(data),
-      content: data.content,
-      updatedAt: data.updated_at,
-      matchId: data.match_id,
-      team: data.teams?.active ? { slug: data.teams.slug, name: data.teams.name } : null,
-      images: media('image'),
-      videos: media('video'),
-    }
-  },
+  async (slug: string): Promise<NewsArticle | null> =>
+    queryArticle(createClient(), { slug }, { publishedOnly: true }),
   ['news-article'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )

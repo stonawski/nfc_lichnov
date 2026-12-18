@@ -1,19 +1,18 @@
 /**
- * Labels for `news.category`. The admin writes the category as free text (its placeholder
- * suggests "Klub, Muži, Mládež…"), so the same category can arrive in different spellings.
- * Known categories get one canonical label; anything else is shown as written.
- *
- * Values in Supabase on 2026-12-16: "Muži" and "Mládež". The other keys are the categories the
- * previous site offered as filters.
+ * Categories the admin offers in its select, in this order. The admin stores the label itself
+ * in `news.category`.
  */
-const CATEGORY_LABELS: Record<string, string> = {
-  muzi: 'Muži',
-  mladez: 'Mládež',
-  klub: 'Klub',
-  zapasy: 'Zápasy',
-  turnaje: 'Turnaje',
-  rozhovory: 'Rozhovory',
-}
+export const NEWS_CATEGORIES = [
+  'Muži',
+  'Mládež',
+  'Klub',
+  'Zápasy',
+  'Turnaje',
+  'Akce',
+  'Rozhovory',
+] as const
+
+export type NewsCategoryOption = (typeof NEWS_CATEGORIES)[number]
 
 /** Label for a post without a category. */
 export const DEFAULT_NEWS_CATEGORY = 'Aktuality'
@@ -23,11 +22,38 @@ function categoryKey(category: string): string {
   return category.trim().toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '')
 }
 
+/**
+ * Labels for `news.category`. The previous admin took the category as free text (its
+ * placeholder suggested "Klub, Muži, Mládež…"), so older posts can carry other spellings.
+ * Known categories get one canonical label; anything else is shown as written.
+ *
+ * Values in Supabase on 2026-12-16: "Muži" and "Mládež".
+ */
+const CATEGORY_LABELS: Record<string, NewsCategoryOption> = Object.fromEntries(
+  NEWS_CATEGORIES.map((label) => [categoryKey(label), label]),
+)
+
 /** Czech label for the chip of a post. */
 export function newsCategoryLabel(category: string | null): string {
   const trimmed = category?.trim()
   if (!trimmed) return DEFAULT_NEWS_CATEGORY
   return CATEGORY_LABELS[categoryKey(trimmed)] ?? trimmed
+}
+
+/**
+ * Option of the admin's category select for a stored value: "muzi" and "MUŽI" give "Muži".
+ * Null for an empty value and for free text outside the list ("Ples 2027"): the editor then
+ * picks a category.
+ */
+export function toNewsCategory(category: string | null): NewsCategoryOption | null {
+  const trimmed = category?.trim()
+  if (!trimmed) return null
+  return CATEGORY_LABELS[categoryKey(trimmed)] ?? null
+}
+
+/** Whether `value` is one of the admin's categories, spelled exactly as in the list. */
+export function isNewsCategory(value: string): value is NewsCategoryOption {
+  return (NEWS_CATEGORIES as readonly string[]).includes(value)
 }
 
 /**
