@@ -82,6 +82,9 @@ type scale, components, photography, language and the forbidden list.
 - Youth team FAČR ids live in `team_seasons`, not `teams`.
 - Never select `players.birth_date` or any `source_payload` in frontend code. ESLint rejects
   string literals that name them.
+- Never use `select('*')` on FAČR tables (matches, match_events, match_players, standings,
+  players, staff, team_seasons, club_*). Column privileges are enforced in the database since
+  16 Dec 2026; always list columns explicitly.
 - `matches.playing_at` holds the Prague kickoff wall clock labelled as UTC (`15:00+00` means
   15:00 in Lichnov). Never format or compare it directly: use `src/lib/kickoff.ts`
   (`formatKickoff`, `kickoffInstant`, `toPlayingAt`).
