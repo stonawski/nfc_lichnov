@@ -37,31 +37,6 @@ export type HeroArticle = {
   coverImage: string | null
 }
 
-/**
- * Post for the home page hero: the newest featured post, else the newest published one. Null
- * when nothing is published.
- */
-export const getHeroArticle = cache(async (): Promise<HeroArticle | null> => {
-  const { data, error } = await createClient()
-    .from('news')
-    .select('id, slug, title, category, cover_image')
-    .eq('published', true)
-    .order('featured', { ascending: false, nullsFirst: false })
-    .order('published_at', { ascending: false, nullsFirst: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (error) throw new Error(`Loading the hero article failed: ${error.message}`)
-  if (!data) return null
-  return {
-    id: data.id,
-    slug: data.slug,
-    title: data.title,
-    category: data.category,
-    coverImage: data.cover_image || null,
-  }
-})
-
 export type NewsTeaser = HeroArticle & {
   /** Real publication instant (`news.published_at` is a true timestamptz). Null if unset. */
   publishedAt: string | null
@@ -91,7 +66,25 @@ function toTeaser(row: TeaserRow): NewsTeaser {
 }
 
 /**
- * Newest published posts, newest first, without `excludeId` (the post in the home page hero).
+ * The post the home page news scene opens with: the newest featured post, else the newest
+ * published one. Null when nothing is published.
+ */
+export const getHeroArticle = cache(async (): Promise<NewsTeaser | null> => {
+  const { data, error } = await createClient()
+    .from('news')
+    .select(TEASER_COLUMNS)
+    .eq('published', true)
+    .order('featured', { ascending: false, nullsFirst: false })
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) throw new Error(`Loading the hero article failed: ${error.message}`)
+  return data ? toTeaser(data) : null
+})
+
+/**
+ * Newest published posts, newest first, without `excludeId` (the post the news scene opens with).
  * The home page is regenerated every 300 s, which is how fresh this list is.
  */
 export const getLatestNews = cache(

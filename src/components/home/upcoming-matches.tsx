@@ -1,6 +1,9 @@
-import { Container } from '@/components/container'
-import { SectionHeader } from '@/components/section-header'
+import type { ReactNode } from 'react'
+
 import { MatchList } from '@/components/matches/match-list'
+import { Container } from '@/components/ui/container'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
+import { SectionHeading } from '@/components/ui/section-heading'
 import type { MatchView } from '@/lib/match-view'
 import { getUpcoming } from '@/lib/matches'
 
@@ -9,42 +12,72 @@ const TITLE_ID = 'nejblizsi-zapasy'
 const LIMIT = 6
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
-type Upcoming = { matches: MatchView[]; title: string }
+type Upcoming = { matches: MatchView[]; thisWeek: boolean }
 
-/**
- * The next six scheduled matches of all active teams. The heading is „Tento týden" when all of
- * them kick off within seven days, „Nejbližší zápasy" otherwise. Null without any (or on error).
- */
+/** The matches, and whether all of them kick off within seven days. Null when loading fails. */
 async function loadUpcoming(): Promise<Upcoming | null> {
   try {
     const matches = await getUpcoming({ limit: LIMIT })
-    if (matches.length === 0) return null
     const weekEnd = Date.now() + WEEK_MS
-    const thisWeek = matches.every((match) => match.kickoff.getTime() < weekEnd)
-    return { matches, title: thisWeek ? 'Tento týden' : 'Nejbližší zápasy' }
+    return { matches, thisWeek: matches.every((match) => match.kickoff.getTime() < weekEnd) }
   } catch (error) {
     console.error(error)
     return null
   }
 }
 
-/** „Nejbližší zápasy" (or „Tento týden"): upcoming matches grouped by day. Hidden without any. */
-export async function HomeUpcomingMatches() {
-  const upcoming = await loadUpcoming()
-  if (!upcoming) return null
-
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={TITLE_ID} className="pb-16 md:pb-24">
+    <section aria-labelledby={TITLE_ID} className="bg-white py-16 md:py-24">
       <Container>
-        <SectionHeader
+        <SectionHeading
           id={TITLE_ID}
-          title={upcoming.title}
+          eyebrow="Všechny týmy"
+          title={title}
           link={{ href: '/zapasy', label: 'Celý rozpis' }}
         />
-        <div className="mt-6 md:mt-8">
-          <MatchList matches={upcoming.matches} groupBy="day" headingLevel={3} />
-        </div>
+        <div className="mt-8">{children}</div>
       </Container>
     </section>
+  )
+}
+
+export function HomeUpcomingSkeleton() {
+  return (
+    <Section title="Nejbližší zápasy">
+      <Skeleton count={4} />
+    </Section>
+  )
+}
+
+/**
+ * The next six scheduled matches of all active teams, grouped by day. The heading is „Tento
+ * týden" when all of them kick off within seven days, „Nejbližší zápasy" otherwise.
+ */
+export async function HomeUpcomingMatches() {
+  const upcoming = await loadUpcoming()
+
+  if (!upcoming) {
+    return (
+      <Section title="Nejbližší zápasy">
+        <ErrorState />
+      </Section>
+    )
+  }
+  const { matches, thisWeek } = upcoming
+  if (matches.length === 0) {
+    return (
+      <Section title="Nejbližší zápasy">
+        <EmptyState title="Teď nás žádný zápas nečeká">
+          Další zápasy doplníme, jakmile svaz zveřejní rozpis.
+        </EmptyState>
+      </Section>
+    )
+  }
+
+  return (
+    <Section title={thisWeek ? 'Tento týden' : 'Nejbližší zápasy'}>
+      <MatchList matches={matches} groupBy="day" headingLevel={3} />
+    </Section>
   )
 }

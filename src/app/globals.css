@@ -505,6 +505,44 @@
 }
 
 /*
+ * News scene on the home page (DESIGN.md v2, 5.2), the only masked photo: a radial and a vertical
+ * mask, intersected, dissolve it into brand-950 (the radial one is transparent at the left and
+ * right edges, so the frame shows no edge). The glow adds an emerald light from the left and
+ * a faint diagonal texture (white /4 hairlines).
+ */
+@utility news-scene-mask {
+  mask-image:
+    radial-gradient(
+      ellipse 50% 60% at 50% 50%,
+      #000 30%,
+      rgb(0 0 0 / 0.8) 55%,
+      rgb(0 0 0 / 0.24) 82%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 0.34) 14%,
+      #000 30%,
+      #000 61%,
+      rgb(0 0 0 / 0.48) 78%,
+      transparent 100%
+    );
+  mask-composite: intersect;
+}
+
+@utility news-scene-glow {
+  background-image:
+    radial-gradient(
+      ellipse 85% 115% at -15% 54%,
+      rgb(0 146 63 / 0.3) 0%,
+      rgb(0 146 63 / 0.12) 45%,
+      transparent 80%
+    ),
+    repeating-linear-gradient(128deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 8px);
+}
+
+/*
  * Readability overlay on the home hero photo: ink only, never green (DESIGN.md sections 1 and 5).
  * Bottom: 85 % at the bottom edge, 64 % at 62 % of the height, 0 at the top. Left: 60 % to 0
  * over the left 55 %. The lightest point under any hero text has at least 65 % ink, so paper

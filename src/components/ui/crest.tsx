@@ -3,13 +3,17 @@ import Image from 'next/image'
 import { clubInitials } from '@/components/matches/club-mark'
 import { cx } from '@/lib/cx'
 
-export type CrestSize = 'sm' | 'md' | 'lg'
+export type CrestSize = 'xs' | 'sm' | 'md' | 'lg'
 
-/** DESIGN.md v2, 4: sm 36 px, md 48 px, lg 64 px (80 px from 640 px). */
+/**
+ * DESIGN.md v2, 4: sm 36 px, md 48 px, lg 64 px (80 px from 640 px); xs 24 px for table rows
+ * (7, Tabulka soutěže). Padding is part of the size: 2 px at 24 px, 4 px above.
+ */
 const sizes: Record<CrestSize, { box: string; px: number; initials: string }> = {
-  sm: { box: 'size-9', px: 36, initials: 'text-[12px]' },
-  md: { box: 'size-12', px: 48, initials: 'text-[16px]' },
-  lg: { box: 'size-16 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
+  xs: { box: 'size-6 p-0.5', px: 24, initials: 'text-[12px]' },
+  sm: { box: 'size-9 p-1', px: 36, initials: 'text-[12px]' },
+  md: { box: 'size-12 p-1', px: 48, initials: 'text-[16px]' },
+  lg: { box: 'size-16 p-1 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
 }
 
 type CrestProps = {
@@ -52,7 +56,8 @@ export function Crest({ name, src, size = 'md', className, eager = false }: Cres
     <span
       aria-hidden="true"
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-white p-1 ring-1 ring-sand-200',
+        // overflow-hidden: square FAČR crests stay inside the circle.
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-sand-200',
         box,
         className,
       )}

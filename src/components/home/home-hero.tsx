@@ -1,70 +1,128 @@
-import Image from 'next/image'
+import { ArrowRight } from 'lucide-react'
+import { Suspense } from 'react'
 
-import { ButtonLink } from '@/components/button'
-import { Chip } from '@/components/chip'
-import { Container } from '@/components/container'
-import { newsCategoryLabel } from '@/config/news'
-import type { HeroArticle } from '@/lib/news'
-import { articleHref } from '@/lib/news-view'
+import { loadHomeMatches } from '@/components/home/match-data'
+import { MatchBoard } from '@/components/home/match-board'
+import { ButtonLink } from '@/components/ui/button'
+import { Container } from '@/components/ui/container'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
+import { TwoTone } from '@/components/ui/heading'
+import { type HeroFact, HeroFacts } from '@/components/ui/page-header'
+import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdrop'
+import { club } from '@/config/club'
+import { getCurrentTeamSeason } from '@/lib/matches'
+import { getHomeTeams } from '@/lib/teams'
 
-/** Lichnov pitch, for posts without a cover and for the static fallback. */
-const FALLBACK_PHOTO = '/hero-lichnov-field.webp'
+/** Selected when the page loads. */
+const DEFAULT_TEAM = 'muzi'
 
-const TITLE_ID = 'hero-nadpis'
+/** Every team's match cards; switching teams in the browser makes no request. */
+async function HeroBoard() {
+  const data = await loadHomeMatches()
+  if (!data) return <ErrorState />
+  if (data.teams.length === 0) {
+    return (
+      <EmptyState title="V rozpisu zatím nejsou žádné zápasy">
+        Rozpis nové sezóny doplníme, jakmile ho svaz zveřejní.
+      </EmptyState>
+    )
+  }
+
+  return (
+    <MatchBoard
+      teams={data.teams}
+      initialSlug={
+        data.teams.find((team) => team.slug === DEFAULT_TEAM)?.slug ?? data.teams[0].slug
+      }
+      renderedAt={data.renderedAt}
+    />
+  )
+}
+
+/** Loading shape of the board: the switcher row and the two cards. */
+function BoardSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <Skeleton count={1} className="max-w-[480px]" />
+      <Skeleton
+        shape="card"
+        count={2}
+        cardClassName="h-76 sm:h-82"
+        className="lg:grid-cols-[7fr_5fr] lg:gap-6"
+      />
+    </div>
+  )
+}
+
+/** Active teams and the current season (Muži), like Daniel's hero. Facts that fail are left out. */
+async function Facts() {
+  const [teams, season] = await Promise.all([
+    getHomeTeams().catch((error: unknown) => {
+      console.error(error)
+      return null
+    }),
+    getCurrentTeamSeason(DEFAULT_TEAM).catch((error: unknown) => {
+      console.error(error)
+      return null
+    }),
+  ])
+
+  const facts: HeroFact[] = [
+    ...(teams && teams.length > 0 ? [{ value: teams.length, label: 'Aktivních týmů' }] : []),
+    ...(season ? [{ value: season.season, label: 'Aktuální sezóna' }] : []),
+  ]
+  if (facts.length === 0) return null
+
+  return (
+    <div className="lg:min-w-[320px]">
+      <HeroFacts facts={facts} />
+    </div>
+  )
+}
 
 /**
- * DESIGN.md section 6 (Hero): the latest post over a full-width photo, min 640px and at most
- * 85svh on desktop (16:9 until then), 70svh on mobile. Ink readability gradients only
- * (`hero-scrim`), no green. Without any published post it shows a static club intro.
+ * Home hero (DESIGN.md v2, 6.2): eyebrow and the two-tone H1 „Fotbal v / Lichnově." on sand, the
+ * match board, then the lead, the buttons and two facts. The field photo sits top right from
+ * 1024 px; below that it starts under the H1 and runs on behind the board, whose cards have
+ * their own surfaces. At 390 × 844 the next match card starts about 400 px from the top.
  */
-export function HomeHero({ article }: { article: HeroArticle | null }) {
+export function HomeHero() {
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="relative isolate flex min-h-[70svh] flex-col justify-end overflow-hidden bg-forest md:h-[min(56.25vw,85svh)] md:min-h-[640px]"
-    >
-      <Image
-        src={article?.coverImage ?? FALLBACK_PHOTO}
-        alt=""
-        fill
-        preload
-        fetchPriority="high"
-        sizes="100vw"
-        className="-z-10 object-cover"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 hero-scrim" />
+    <section aria-labelledby="hero-nadpis" className="relative -mt-21 sm:-mt-22">
+      <PhotoBackdrop />
+      <Container className="pt-33 sm:pt-34 md:pt-42">
+        <div className="lg:max-w-[52%]">
+          <p className="mb-3 type-eyebrow text-brand-600">Lichnov · od roku {club.founded}</p>
+          <h1 id="hero-nadpis" className="type-h1">
+            <TwoTone title="Fotbal v" accent="Lichnově." />
+          </h1>
+        </div>
+      </Container>
+      <PhotoBackdropBelow />
 
-      <Container className="pt-28 pb-10 md:pb-16">
-        <div className="max-w-[720px] text-paper">
-          {article ? (
-            <>
-              <Chip>{newsCategoryLabel(article.category)}</Chip>
-              <h2 id={TITLE_ID} className="mt-4 text-display-xl text-balance md:mt-5">
-                {article.title}
-              </h2>
-              <ButtonLink
-                href={articleHref(article)}
-                variant="paper"
-                chevron
-                className="mt-6 md:mt-8"
-              >
-                Přečíst více
+      <Container className="pt-8 pb-12 md:pt-10 md:pb-16">
+        <Suspense fallback={<BoardSkeleton />}>
+          <HeroBoard />
+        </Suspense>
+
+        <div className="mt-10 grid gap-8 border-t border-brand-900/10 pt-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <p className="max-w-[60ch] type-lead text-ink-900">
+              Poslední výsledky a nejbližší zápasy všech týmů na jednom místě. Od předpřípravky po
+              muže.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="/zapasy" iconEnd={ArrowRight}>
+                Zobrazit zápasy
               </ButtonLink>
-            </>
-          ) : (
-            <>
-              <h1 id={TITLE_ID} className="text-display-xl text-balance">
-                Fotbal v Lichnově
-              </h1>
-              <p className="mt-4 max-w-[60ch] text-body-lg md:mt-5">
-                Šest týmů od předpřípravky po muže. Okresní přebor, mládež a parta, která drží klub
-                přes 60 let.
-              </p>
-              <ButtonLink href="/nabor" variant="paper" chevron className="mt-6 md:mt-8">
-                Nábor dětí
+              <ButtonLink href="/tymy" variant="light">
+                Naše týmy
               </ButtonLink>
-            </>
-          )}
+            </div>
+          </div>
+          <Suspense fallback={null}>
+            <Facts />
+          </Suspense>
         </div>
       </Container>
     </section>
