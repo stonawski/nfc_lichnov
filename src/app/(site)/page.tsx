@@ -1,39 +1,41 @@
+import { Suspense } from 'react'
+
+import { HomeGallery, HomeGallerySkeleton } from '@/components/home/home-gallery'
 import { HomeHero } from '@/components/home/home-hero'
-import { HomeMatches } from '@/components/home/home-matches'
-import { HomeLatestNews } from '@/components/home/latest-news'
+import { HomeNews, HomeNewsSkeleton } from '@/components/home/home-news'
+import { HomeStandings, HomeStandingsSkeleton } from '@/components/home/home-standings'
+import { HomeTeamsSection, HomeTeamsSkeleton } from '@/components/home/home-teams'
 import { HomeRecruitment } from '@/components/home/recruitment'
-import { HomeTeams } from '@/components/home/team-tiles'
-import { HomeUpcomingMatches } from '@/components/home/upcoming-matches'
-import { club } from '@/config/club'
-import { type HeroArticle, getHeroArticle } from '@/lib/news'
+import { HomeUpcomingMatches, HomeUpcomingSkeleton } from '@/components/home/upcoming-matches'
 
 export const revalidate = 300
 
-/** A failed query shows the static hero rather than an error page. */
-async function loadHeroArticle(): Promise<HeroArticle | null> {
-  try {
-    return await getHeroArticle()
-  } catch (error) {
-    console.error(error)
-    return null
-  }
-}
-
-export default async function HomePage() {
-  const article = await loadHeroArticle()
-
+/**
+ * Home page in Daniel's order (DESIGN.md v2, 6.2): the hero with the match board, the news
+ * scene, then Muži's table, the next matches of all teams, the teams, the gallery moment and
+ * recruitment. Every data block loads on its own: a slow or failing one shows its skeleton or
+ * error state without holding up the rest. Partners: the strip above the footer (SiteChrome).
+ */
+export default function HomePage() {
   return (
     <>
-      {/* The static hero brings its own visible h1; over a post the page title stays hidden. */}
-      {article && <h1 className="sr-only">{club.shortName}</h1>}
-      <HomeHero article={article} />
-      <HomeMatches />
-      <HomeUpcomingMatches />
-      {/* The hero post does not repeat in the list. */}
-      <HomeLatestNews excludeId={article?.id} />
-      <HomeTeams />
+      <HomeHero />
+      <Suspense fallback={<HomeNewsSkeleton />}>
+        <HomeNews />
+      </Suspense>
+      <Suspense fallback={<HomeStandingsSkeleton />}>
+        <HomeStandings />
+      </Suspense>
+      <Suspense fallback={<HomeUpcomingSkeleton />}>
+        <HomeUpcomingMatches />
+      </Suspense>
+      <Suspense fallback={<HomeTeamsSkeleton />}>
+        <HomeTeamsSection />
+      </Suspense>
+      <Suspense fallback={<HomeGallerySkeleton />}>
+        <HomeGallery />
+      </Suspense>
       <HomeRecruitment />
-      {/* Partners: the strip above the footer, on every page (SiteChrome). */}
     </>
   )
 }

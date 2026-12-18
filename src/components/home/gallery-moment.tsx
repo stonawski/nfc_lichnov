@@ -1,0 +1,104 @@
+'use client'
+
+import { ArrowRight, ChevronLeft, ChevronRight, Images } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
+
+import { ButtonLink, IconButton } from '@/components/ui/button'
+import { TwoTone } from '@/components/ui/heading'
+import { isClubGalleryMedia, stepIndex } from '@/lib/gallery-view'
+
+export type MomentAlbum = {
+  slug: string
+  title: string
+  href: string
+  cover: string
+  /** "12. října 2026 · 24 fotek" */
+  meta: string
+}
+
+type GalleryMomentProps = { albums: MomentAlbum[]; titleId: string }
+
+/**
+ * Gallery moment (DESIGN.md v2, 7, Galerie): an album cover in a brand-900 panel (radius 2xl, 84 %
+ * wide from 1024 px) under a dark card with the heading, the selected album and „Otevřít
+ * fotogalerii". The photo never changes by itself; the 44 px arrows switch the album.
+ */
+export function GalleryMoment({ albums, titleId }: GalleryMomentProps) {
+  const [index, setIndex] = useState(0)
+  const album = albums[index]
+  const many = albums.length > 1
+
+  return (
+    <div className="relative lg:flex lg:min-h-148 lg:items-center">
+      <div className="relative h-90 overflow-hidden rounded-xl bg-brand-900 shadow-lg sm:h-108 sm:rounded-2xl lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[84%]">
+        <Image
+          key={album.slug}
+          src={album.cover}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 990px, (min-width: 1024px) 84vw, 100vw"
+          unoptimized={!isClubGalleryMedia(album.cover)}
+          className="object-cover brightness-96 contrast-97 saturate-94 motion-safe:animate-fade-in"
+        />
+      </div>
+
+      <div className="relative mx-3 -mt-24 rounded-lg border border-white/10 bg-brand-900 p-6 text-white shadow-lg sm:mx-5 sm:rounded-xl sm:p-8 lg:m-0 lg:w-108 lg:p-10">
+        <span className="flex size-12 items-center justify-center rounded-sm bg-white/10">
+          <Images size={24} aria-hidden="true" />
+        </span>
+        <p className="mt-6 type-eyebrow text-mint">Fotogalerie</p>
+        <h2 id={titleId} className="mt-3 type-h2 text-balance">
+          <TwoTone title="Život klubu" accent="v obrazech." onDark />
+        </h2>
+        <p className="mt-4 type-body text-on-dark-muted">
+          Zápasy, turnaje, tréninky i chvíle mimo hřiště. Fotky z alb klubu na jednom místě.
+        </p>
+
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <p className="type-eyebrow text-on-dark-muted tabular-nums">
+            Vybrané album
+            {many && (
+              <>
+                {' '}
+                · {index + 1} / {albums.length}
+              </>
+            )}
+          </p>
+          <div aria-live="polite">
+            <p className="mt-2 type-subtitle">
+              <Link
+                href={album.href}
+                className="underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-mint focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
+              >
+                {album.title}
+              </Link>
+            </p>
+            <p className="mt-1 type-meta text-on-dark-muted tabular-nums">{album.meta}</p>
+          </div>
+          {many && (
+            <div className="mt-4 flex gap-2">
+              <IconButton
+                onDark
+                label="Předchozí album"
+                icon={ChevronLeft}
+                onClick={() => setIndex(stepIndex(index, -1, albums.length))}
+              />
+              <IconButton
+                onDark
+                label="Další album"
+                icon={ChevronRight}
+                onClick={() => setIndex(stepIndex(index, 1, albums.length))}
+              />
+            </div>
+          )}
+        </div>
+
+        <ButtonLink href="/galerie" variant="on-dark" iconEnd={ArrowRight} className="mt-8">
+          Otevřít fotogalerii
+        </ButtonLink>
+      </div>
+    </div>
+  )
+}

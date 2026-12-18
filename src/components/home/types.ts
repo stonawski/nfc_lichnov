@@ -14,6 +14,8 @@ export type HomeFixture = {
   date: string
   /** "ne 21. 3." */
   shortDate: string
+  /** "sobota 21. 3." */
+  weekdayDate: string
   /** "15:00" */
   time: string
   isHome: boolean
@@ -38,6 +40,10 @@ export type HomeResult = {
   score: Score
   penalties: Score | null
   result: MatchResult | null
+  /** "14. kolo" */
+  round: string | null
+  /** Readable competition name. */
+  competition: string
   /** "Góly: Petr Novák 2, Jan Svoboda"; null without public names or goals. */
   scorers: string | null
   /** "Sedlnice · 50 diváků"; null when FAČR has neither. */

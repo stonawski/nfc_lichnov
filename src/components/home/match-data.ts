@@ -8,7 +8,7 @@ import 'server-only'
 import type { HomeFixture, HomeResult, HomeTeam } from '@/components/home/types'
 import { formatScorers } from '@/components/matches/match-row'
 import { club, clubMapUrl, mapSearchUrl } from '@/config/club'
-import { formatDate, formatShortDate, formatTime } from '@/lib/kickoff'
+import { formatDate, formatShortDate, formatTime, formatWeekdayDate } from '@/lib/kickoff'
 import { type MatchView, roundLabel } from '@/lib/match-view'
 import { type HomeTeamMatches, getHomeMatchData } from '@/lib/matches'
 import { pluralForm } from '@/lib/plural'
@@ -33,6 +33,7 @@ function toFixture(match: MatchView): HomeFixture {
     kickoff: match.kickoff.toISOString(),
     date: formatDate(match.kickoff),
     shortDate: formatShortDate(match.kickoff),
+    weekdayDate: formatWeekdayDate(match.kickoff),
     time: formatTime(match.kickoff),
     isHome: match.isHome,
     home: match.home,
@@ -57,6 +58,8 @@ function toResult(match: MatchView): HomeResult | null {
     score: match.score,
     penalties: match.penalties,
     result: match.result,
+    round: roundLabel(match.round),
+    competition: match.competition,
     scorers: match.scorers.length > 0 ? `Góly: ${formatScorers(match.scorers)}` : null,
     venue: venue.length > 0 ? venue.join(' · ') : null,
   }
