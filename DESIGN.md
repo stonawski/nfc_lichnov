@@ -218,7 +218,7 @@ Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prve
 
 `/hero-lichnov-field.webp` (hřiště, smrky, Beskydy, modré nebe; 4624 × 2084) je jedna vrstva pod všemi veřejnými stránkami. Přepíná se jen průhledností a tónem:
 
-- Rám: vpravo nahoře, `object-position: 66% center`. Od 1024 px šířka 72 %, výška min(55svh, 496 px). Pod 1024 px začíná rám až pod textovým blokem hero (NÚ-10): eyebrow, H1 a perex stojí na čisté sand-50, fotka běží pod nimi za kartami zápasů nebo za dalším obsahem hero, celá šířka, výška min(60svh, 480 px).
+- Rám: vpravo nahoře, `object-position: 66% center`. Od 1024 px šířka 72 %, výška min(55svh, 496 px). Pod 1024 px začíná rám až pod textovým blokem hero (NÚ-10): eyebrow, H1 a perex stojí na čisté sand-50, fotka běží pod nimi za kartami zápasů nebo za dalším obsahem hero, celá šířka, výška min(60svh, 480 px). Horní hrana rámu pod 1024 px přechází do plochy stránky (závoj `1 → 0` na prvních 28 %), aby pod perexem nevznikla ostrá hrana.
 - Filtr: `saturate(.82) contrast(.92) brightness(1.08)`. Jiné filtry nejsou.
 - Světlý tón (výchozí): závoj sand-50 zleva `.98 (0 %) → .92 (34 %) → .45 (55 %) → .12 (75 %) → .02`, takže celý textový sloupec od 1024 px leží na aspoň 90 % písku, a zespodu `.02 → .06 (48 %) → .58 (78 %) → 1`. Nad tím `hero-glow` (dvě jemné radiální skvrny, brand-500 /9 a sand-100 /28, krytí 45 %).
 - Tmavý tón (detail článku a alba): plocha brand-900, závoj brand-900 zleva `1 → .82 (24 %) → .40 (55 %) → .12` a zespodu `.04 → .12 (48 %) → .70 (78 %) → 1`.
@@ -296,7 +296,7 @@ Překryv brand-900 /25 s rozmazáním. Panel zprava s okrajem 12 px: celá výš
 
 ### Patička a pás partnerů
 
-Pás partnerů: bílá, horní linka sand-200, eyebrow „Partneři klubu", loga v polích 208 × 88 px (od 640 px 248 × 96 px) v plné barvě. Pás stojí (žádný nekonečný posun): na mobilu vodorovně posuvný s přechodem na okraji, od 1024 px zalomená vycentrovaná řada. Logo s webem partnera je odkaz ven.
+Pás partnerů stojí nad patičkou na každé veřejné stránce (jako u Daniela), homepage ho neopakuje. Bílá, horní linka sand-200, eyebrow „Partneři klubu" a vpravo světlé tlačítko sm „Všichni partneři", loga v polích 208 × 88 px (od 640 px 248 × 96 px) v plné barvě. Pás stojí (žádný nekonečný posun): na mobilu vodorovně posuvný s přechodem na okraji, od 1024 px zalomená vycentrovaná řada. Logo s webem partnera je odkaz ven.
 
 Patička: brand-900 s přechodem a skvrnou (2.1), obsah max 1460 px, nahoře 56 / 64 / 80 px. Tři sloupce, od 1024 px oddělené svislou linkou bílá /14: Klub, Objevuj, Kontakt. Nadpisy sloupců eyebrow `on-dark-muted`, odkazy 16 px / 600 `on-dark-muted` s cílem 44 px (najetí bílá a posun o 2 px vpravo), text `on-dark-muted`. Sítě: kulatá tlačítka 44 px, okraj bílá /16, pozadí bílá /6, ikony 20 px. Pod tím slovní značka (display-wordmark) a spodní řádek meta `on-dark-subtle`: ©, odkazy na ochranu osobních údajů a cookies, autor webu.
 

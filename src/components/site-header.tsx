@@ -1,72 +1,31 @@
-import Image from 'next/image'
-import Link from 'next/link'
-
-import { Container } from '@/components/container'
 import { DesktopNav } from '@/components/desktop-nav'
-import { SocialIcon } from '@/components/icons'
+import { HomeLink } from '@/components/home-link'
 import { MobileMenu } from '@/components/mobile-menu'
-import { NavLabel } from '@/components/nav-label'
-import { club } from '@/config/club'
-import { eshopLink, getMainNav, socialLinks } from '@/config/navigation'
+import { ButtonLink } from '@/components/ui/button'
+import { contactLink, getMainNav } from '@/config/navigation'
 import { getNavTeams } from '@/lib/teams'
 
 /**
- * DESIGN.md section 6 (Header): forest, 4px club green bar on top, sticky, static logo
- * 56px (44px below 1024px). The team list comes from Supabase, cached for an hour.
+ * DESIGN.md v2, 7 (Header): a floating frosted bar, sticky. 12 px around it (20 px sideways and
+ * 16 px on top from 640 px), so it takes 84 / 88 px in the flow; heroes move up by that much to
+ * run their photo under it. The team list comes from Supabase, cached for an hour.
  */
 export async function SiteHeader() {
   const nav = getMainNav(await getNavTeams())
 
   return (
-    <header className="sticky top-0 z-40 border-t-4 border-club-green bg-forest text-paper">
-      <Container className="flex h-16 items-center lg:h-20">
-        <Link href="/" className="mr-10 flex shrink-0 items-center gap-3 xl:mr-12">
-          <Image
-            src="/brand/logo.svg"
-            alt=""
-            width={56}
-            height={56}
-            className="size-11 lg:size-14"
-          />
-          {/* Between 1024 and 1159px the full desktop row does not fit with the wordmark,
-              so it is visually hidden there (still the link's name for screen readers). */}
-          <span className="text-[20px] leading-none font-bold lg:text-[22px] lg:max-[1160px]:sr-only">
-            {club.shortName}
-          </span>
-        </Link>
-
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="mx-auto flex h-18 max-w-[1210px] items-center gap-4 rounded-lg border border-white/80 bg-card/90 px-3 shadow-nav backdrop-blur-2xl hover:shadow-soft motion-safe:animate-header-enter motion-safe:transition-shadow motion-safe:duration-200 motion-safe:ease-out sm:px-4">
+        <HomeLink />
         <DesktopNav items={nav} />
-
-        <div className="ml-auto hidden items-center lg:flex">
-          <ul className="flex items-center">
-            {socialLinks.map((link) => (
-              <li key={link.network}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-11 items-center justify-center hover:bg-forest-2"
-                >
-                  <SocialIcon network={link.network} size={18} />
-                  <span className="sr-only">{link.label} (otevře se v novém okně)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <span aria-hidden="true" className="mx-3 h-6 w-px bg-paper" />
-          <a
-            href={eshopLink.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex min-h-11 items-center text-[17px] leading-none font-bold uppercase"
-          >
-            <NavLabel active={false}>{eshopLink.label}</NavLabel>
-            <span className="sr-only"> (otevře se v novém okně)</span>
-          </a>
+        {/* A wrapper hides it: the button's own inline-flex would win over `hidden`. */}
+        <div className="ml-auto hidden lg:block">
+          <ButtonLink href={contactLink.href} size="sm">
+            {contactLink.label}
+          </ButtonLink>
         </div>
-
         <MobileMenu items={nav} />
-      </Container>
+      </div>
     </header>
   )
 }

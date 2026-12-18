@@ -34,11 +34,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="cs" className={`${figtree.variable} antialiased`}>
       <body className="flex min-h-svh flex-col">
+        {/* DESIGN.md v2, 9: brand-900, white 14 px / 700, radius sm, only visible on focus. */}
         <a
           href="#obsah"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-paper focus:px-[22px] focus:py-3.5 focus:text-button focus:text-forest"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-sm focus:bg-brand-900 focus:px-4 focus:type-button-sm focus:text-white"
         >
-          Přejít na obsah
+          Přeskočit na obsah
         </a>
         {/* Public pages: (site)/layout.tsx. Admin: admin/layout.tsx. Both render <main id="obsah">. */}
         {children}
