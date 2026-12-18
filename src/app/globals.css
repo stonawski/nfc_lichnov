@@ -23,10 +23,75 @@
   --color-ink:        #1F1A17;  /* text, přechody na fotkách */
   --color-white:      #FFFFFF;  /* jen text na zelených plochách */
   --color-line:       rgb(31 26 23 / 0.15);
-  --color-error:      #B3261E;  /* chyby formulářů, zrušené zápasy */
 
   --team-muzi: #00923F; --team-dorost: #1F6FB2; --team-starsi-zaci: #C0392B;
   --team-starsi-pripravka: #E67E22; --team-mladsi-pripravka: #8E44AD; --team-predpripravka: #16A085;
+}
+
+/*
+ * Design v2 tokens (DESIGN.md v2, section 2), next to the v1 tokens above until the whole site
+ * is restyled; the admin migration then removes v1. New and restyled code uses only these.
+ * `white` and the team colours are shared by both versions.
+ */
+/* prettier-ignore */
+@theme static {
+  /* 2.1 brand */
+  --color-brand-50:  #F5FFF8;  /* zvýrazněný řádek Lichnova, světlé štítky, box výkopu */
+  --color-brand-500: #00923F;  /* akcentní text od 24 px (19 px tučně), ikony, pruhy, fokus */
+  --color-brand-600: #007A35;  /* zelený text pod 24 px, malé zelené plochy s bílým textem */
+  --color-brand-700: #14532D;  /* najetí tmavých tlačítek, text na brand-50, záložní znak */
+  --color-brand-900: #18352A;  /* nadpisy, tmavé panely a karty, patička, aktivní filtr */
+  --color-brand-950: #102B22;  /* scéna aktualit, závoj článku, lightbox */
+  --color-mint:      #91D3A6;  /* jediný zelený akcent na tmavých plochách */
+
+  /* 2.1 světlé plochy */
+  --color-sand-50:   #FAF8F3;  /* pozadí stránky */
+  --color-sand-100:  #F3EFE6;  /* střídavé sekce, najetí položek */
+  --color-sand-200:  #E2DED4;  /* dekorativní linky, okraje karet */
+  --color-card:      #FBFAF6;  /* krémové karty, lišta navigace, dropdowny */
+
+  /* 2.1 text: never transparent */
+  --color-ink-900:        #202621;  /* běžný text */
+  --color-ink-500:        #5F6862;  /* doprovodný text, metadata, placeholder */
+  --color-on-dark:        #FFFFFF;  /* text na tmavé, 100 % */
+  --color-on-dark-muted:  #BEC6C3;  /* bílá 72 % na brand-900 jako plná barva */
+  --color-on-dark-subtle: #97A49F;  /* bílá 55 % na brand-900; nikdy na fotce */
+
+  /* 2.1 ovládací prvky */
+  --color-field-line: #80908A;  /* okraj polí formuláře, 3.35 na bílé */
+
+  /* 2.2 stavové barvy (v1 used #B3261E for error; both versions now share this one) */
+  --color-error:        #B91C1C;
+  --color-error-bg:     #FEF2F2;
+  --color-error-line:   #FECACA;
+  --color-error-accent: #EF4444;
+  --color-warning:      #B45309;
+  --color-warning-bg:   #FFFBEB;
+  --color-card-yellow:  #FACC15;
+  --color-card-red:     #DC2626;
+
+  /* 2.5 zaoblení; below 640 px cards and panels use one step less */
+  --radius-sm:   12px;
+  --radius-md:   16px;
+  --radius-lg:   24px;
+  --radius-xl:   32px;
+  --radius-2xl:  40px;
+  --radius-full: 9999px;
+
+  /* 2.6 stíny, always brand-900 */
+  --shadow-sm:   0 8px 24px rgb(24 53 42 / 0.06);
+  --shadow-soft: 0 18px 60px rgb(24 53 42 / 0.08);
+  --shadow-lg:   0 24px 70px rgb(24 53 42 / 0.16);
+  --shadow-nav:  0 10px 40px rgb(24 53 42 / 0.07);
+
+  /* 8 pohyb: use duration-200, duration-420 and duration-700 with ease-out */
+  --ease-out:        cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast:   200ms;
+  --duration-base:   420ms;
+  --duration-slow:   700ms;
+
+  /* 6.1 extra breakpoint next to Tailwind's 640 / 768 / 1024 / 1280 */
+  --breakpoint-xs: 30rem;
 }
 
 /*
@@ -90,6 +155,225 @@
       transform: translateX(0);
     }
   }
+
+  /*
+   * Skeleton (DESIGN.md v2, 7, Načítání): shows after 150 ms, then a sheen passes every 1.4 s.
+   * The global reduced-motion rule stops the sheen.
+   */
+  --animate-skeleton:
+    skeleton-appear 1ms linear 150ms both, skeleton-sheen 1.4s ease-in-out 150ms infinite;
+
+  @keyframes skeleton-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes skeleton-sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/*
+ * Design v2 type scale (DESIGN.md v2, section 3). Named `type-*` so they live next to the v1
+ * `text-*` styles; nothing is smaller than 12 px. Times, scores, dates and tables use
+ * tabular-nums.
+ */
+@utility type-h1 {
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.94;
+}
+
+@utility type-h2 {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1;
+
+  @media (width >= 40rem) {
+    font-size: 36px;
+  }
+
+  @media (width >= 48rem) {
+    font-size: 48px;
+  }
+}
+
+@utility type-h3 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+@utility type-subtitle {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+
+/* „NFC Lichnov" in the footer: decoration with aria-hidden, never a heading. */
+@utility type-wordmark {
+  font-size: clamp(3.9rem, 13vw, 13.5rem);
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+}
+
+@utility type-score-xl {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  @media (width >= 48rem) {
+    font-size: 60px;
+  }
+}
+
+@utility type-score {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-figure {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  @media (width >= 48rem) {
+    font-size: 48px;
+  }
+}
+
+@utility type-countdown {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  @media (width >= 48rem) {
+    font-size: 36px;
+  }
+}
+
+@utility type-lead {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
+
+  @media (width >= 48rem) {
+    font-size: 20px;
+  }
+}
+
+/* Article text; the column is at most 70ch. */
+@utility type-article {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.7;
+}
+
+/* 16 px on every screen size. */
+@utility type-body {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+@utility type-small {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+@utility type-nav {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+/* Buttons: sentence case, never uppercase. md 16 px, sm 14 px. */
+@utility type-button {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+@utility type-button-sm {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* The only uppercase style: above headings, number labels, tags, table heads. */
+@utility type-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* One-line extras in cards: competition, round, ground, hint. */
+@utility type-meta {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+/* Horizontally scrolling rows (DESIGN.md v2, 6.1): hidden scrollbar plus an edge fade. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The row fades into whatever surface is behind it, as a hint that more content follows. */
+@utility scroll-fade-x {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+/* Loading placeholder: white, sand-200 line, a sheen that stops under reduced motion. */
+@utility skeleton {
+  border: 1px solid var(--color-sand-200);
+  background-color: var(--color-white);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(--color-sand-100) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-skeleton);
 }
 
 /*
@@ -227,14 +511,25 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    /* DESIGN.md v2, section 3: no faux bold or italic. */
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
     /* Keeps in-page targets clear of the sticky header (4px bar + 80px row). */
     scroll-padding-top: 84px;
   }
 
-  /* Visible focus on every interactive element: 2px club green, 2px offset. */
+  ::selection {
+    background-color: rgb(0 146 63 / 0.18);
+    color: var(--color-brand-900);
+  }
+
+  /*
+   * Visible focus on every interactive element (DESIGN.md v2, 9): 2px brand-500, 3px offset.
+   * Dark surfaces and photos switch it to white with `focus-visible:outline-white`.
+   */
   :focus-visible {
-    outline: 2px solid var(--color-club-green);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
   }
 
   /* <main> takes focus from the skip link; it is a landmark, not a control. */
@@ -256,10 +551,5 @@
 
   body {
     @apply text-body;
-  }
-
-  /* Italic only in rich-text quotes; the italic face is loaded on demand (not preloaded). */
-  :where(em, i, cite, .italic) {
-    font-family: var(--font-figtree-italic), var(--font-sans);
   }
 }
