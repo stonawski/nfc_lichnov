@@ -87,7 +87,8 @@ export async function createUploadUrl(request: unknown): Promise<UploadTicketRes
 
   try {
     const ticket = await signUpload(editor.supabase, {
-      articleId: articleId.toLowerCase(),
+      scope: 'news',
+      resourceId: articleId.toLowerCase(),
       fileName,
       contentType,
       fileSize,
@@ -225,6 +226,7 @@ export async function saveArticle(raw: unknown, discardedUploads: unknown): Prom
     : []
   await deleteObjects(
     supabase,
+    'news',
     id,
     unreferencedObjectKeys(
       id,
@@ -285,6 +287,7 @@ export async function deleteArticle(
 
   await deleteObjects(
     supabase,
+    'news',
     id,
     unreferencedObjectKeys(
       id,

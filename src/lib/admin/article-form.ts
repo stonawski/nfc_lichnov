@@ -6,8 +6,11 @@
  * line endings normalised. A blank line starts a new paragraph on the public page.
  */
 
-import { R2_PUBLIC_ORIGIN } from '@/config/media'
 import { isNewsCategory } from '@/config/news'
+import {
+  ownedObjectKey as ownedMediaKey,
+  unreferencedObjectKeys as unreferencedMediaKeys,
+} from '@/lib/admin/media-keys'
 import { videoSource } from '@/lib/news-view'
 
 export const TITLE_MAX = 200
@@ -242,14 +245,7 @@ export function validateArticle(input: ArticleInput, now: Date): Validation {
  * else: other articles' files, other hosts, video links. Only such keys are ever deleted.
  */
 export function ownedObjectKey(url: string | null, articleId: string): string | null {
-  if (!url || !url.startsWith(`${R2_PUBLIC_ORIGIN}/`)) return null
-  let key: string
-  try {
-    key = decodeURIComponent(new URL(url).pathname.replace(/^\/+/, ''))
-  } catch {
-    return null
-  }
-  return key.startsWith(`news/${articleId.toLowerCase()}/`) ? key : null
+  return ownedMediaKey(url, 'news', articleId)
 }
 
 /**
@@ -261,11 +257,7 @@ export function unreferencedObjectKeys(
   previous: (string | null)[],
   kept: (string | null)[],
 ): string[] {
-  const keep = new Set(kept.map((url) => ownedObjectKey(url, articleId)).filter(Boolean))
-  const keys = previous
-    .map((url) => ownedObjectKey(url, articleId))
-    .filter((key): key is string => key !== null && !keep.has(key))
-  return [...new Set(keys)]
+  return unreferencedMediaKeys('news', articleId, previous, kept)
 }
 
 /** Upload limits of the `media-upload-url` Edge Function. */

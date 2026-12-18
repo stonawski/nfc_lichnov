@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
         pathname: '/staff/**',
       },
       // Gallery photos and covers (gallery_images.image_url, galleries.cover_image), same
-      // bucket, keys galleries/<gallery id>/<uuid>-<file name> (gallery-upload-url Edge Function).
+      // bucket, keys galleries/<gallery id>/<uuid>-<file name> (media-upload-url, scope "gallery").
       {
         protocol: 'https',
         hostname: 'pub-949c68a2607745a18d42898477705fc3.r2.dev',

@@ -2,8 +2,8 @@ import 'server-only'
 
 import { FunctionsHttpError } from '@supabase/supabase-js'
 
-import { R2_PUBLIC_ORIGIN } from '@/config/media'
 import type { AuthClient } from '@/lib/admin/guard'
+import { type MediaScope, mediaPrefix } from '@/lib/admin/media-keys'
 
 /**
  * Daniel's R2 Edge Functions (supabase/functions), called with the editor's session: the
@@ -12,12 +12,12 @@ import type { AuthClient } from '@/lib/admin/guard'
  * - `media-upload-url`: POST { scope, resourceId, fileName, contentType, fileSize } gives
  *   { uploadUrl, objectKey, publicUrl, expiresIn: 300 }. The browser then PUTs the file to
  *   `uploadUrl` with the same Content-Type. Images: JPEG, PNG, WebP, AVIF up to 12 MB; scope
- *   "news" also takes MP4 and WebM up to 100 MB. Keys: `news/<article id>/<uuid>-<name>`.
+ *   "news" also takes MP4 and WebM up to 100 MB. Keys: `<folder>/<resource id>/<uuid>-<name>`
+ *   with the folders of `MEDIA_FOLDERS` (scope "news": `news/`, scope "gallery": `galleries/`).
+ *   It does not look the resource up, so a new post or gallery can upload before its first save.
  * - `media-delete`: POST { scope, resourceId, objectKeys } gives { ok: true, deleted }. Keys
- *   must start with `news/<article id>/`.
+ *   must start with `<folder>/<resource id>/`, at most 1000 per call.
  */
-
-const SCOPE = 'news'
 
 export type UploadTicket = { uploadUrl: string; publicUrl: string }
 
@@ -39,15 +39,21 @@ export class MediaError extends Error {
 
 export async function signUpload(
   supabase: AuthClient,
-  file: { articleId: string; fileName: string; contentType: string; fileSize: number },
+  file: {
+    scope: MediaScope
+    resourceId: string
+    fileName: string
+    contentType: string
+    fileSize: number
+  },
 ): Promise<UploadTicket> {
   const { data, error } = await supabase.functions.invoke<{
     uploadUrl?: unknown
     publicUrl?: unknown
   }>('media-upload-url', {
     body: {
-      scope: SCOPE,
-      resourceId: file.articleId,
+      scope: file.scope,
+      resourceId: file.resourceId,
       fileName: file.fileName,
       contentType: file.contentType,
       fileSize: file.fileSize,
@@ -60,29 +66,37 @@ export async function signUpload(
     typeof uploadUrl !== 'string' ||
     !uploadUrl.startsWith('https://') ||
     typeof publicUrl !== 'string' ||
-    !publicUrl.startsWith(`${R2_PUBLIC_ORIGIN}/${SCOPE}/`)
+    !publicUrl.startsWith(mediaPrefix(file.scope, file.resourceId))
   ) {
     throw new MediaError('media-upload-url returned no usable URLs', null)
   }
   return { uploadUrl, publicUrl }
 }
 
-/** Deletes objects of one article from R2. Failures are logged, never thrown: they only leave
- * unused files behind, and the database change they follow has already succeeded. */
+/** Keys per `media-delete` call; the function accepts up to 1000. */
+const DELETE_BATCH = 500
+
+/**
+ * Deletes objects of one resource from R2. Failures are logged, never thrown: they only leave
+ * unused files behind, and the database change they follow has already succeeded.
+ */
 export async function deleteObjects(
   supabase: AuthClient,
-  articleId: string,
+  scope: MediaScope,
+  resourceId: string,
   objectKeys: string[],
 ): Promise<void> {
-  if (objectKeys.length === 0) return
-  try {
-    const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>('media-delete', {
-      body: { scope: SCOPE, resourceId: articleId, objectKeys },
-    })
-    if (error || data?.ok !== true) {
-      console.error('media-delete failed', { articleId, objectKeys, error })
+  for (let start = 0; start < objectKeys.length; start += DELETE_BATCH) {
+    const batch = objectKeys.slice(start, start + DELETE_BATCH)
+    try {
+      const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>('media-delete', {
+        body: { scope, resourceId, objectKeys: batch },
+      })
+      if (error || data?.ok !== true) {
+        console.error('media-delete failed', { scope, resourceId, objectKeys: batch, error })
+      }
+    } catch (error) {
+      console.error('media-delete failed', { scope, resourceId, objectKeys: batch, error })
     }
-  } catch (error) {
-    console.error('media-delete failed', { articleId, objectKeys, error })
   }
 }

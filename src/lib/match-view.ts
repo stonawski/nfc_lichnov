@@ -5,7 +5,7 @@
 
 import { competitionLabel, recordsScores } from '@/config/competitions'
 import { showsPlayerNames, teamColor } from '@/config/teams'
-import { kickoffInstant } from '@/lib/kickoff'
+import { kickoffInstant, toPlayingAt } from '@/lib/kickoff'
 import type { Tables } from '@/lib/supabase/types'
 
 /** FAČR match state. Never infer it from final_score: future matches carry 0:0. */
@@ -171,6 +171,14 @@ export function matchStatus(state: number | null, kickoff: Date, now: number): M
     return now - kickoff.getTime() > REPORT_GRACE_MS ? 'awaiting-report' : 'scheduled'
   }
   return 'unknown'
+}
+
+/**
+ * `playing_at` filter for matches awaiting their report at `now` (ms): a state 2 match whose
+ * stored `playing_at` is before this value is `awaiting-report` in `matchStatus`.
+ */
+export function awaitingReportBefore(now: number): string {
+  return toPlayingAt(new Date(now - REPORT_GRACE_MS))
 }
 
 /** Scheduled and not kicked off yet at `now`: the only matches that count as upcoming. */
