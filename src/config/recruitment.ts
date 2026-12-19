@@ -59,6 +59,17 @@ export function youngestFirst<T extends { slug: string }>(teams: readonly T[]): 
 }
 
 /**
+ * Photo of the share image of /nabor: the team photo of the youngest team in the form that has
+ * one (published by the club on that team's page and share image), or null for the field photo.
+ */
+export function recruitmentPhoto(
+  teams: readonly { slug: string; heroImage: string | null }[],
+): string | null {
+  const youth = youngestFirst(teams.filter((team) => recruitmentTeam(team.slug) !== undefined))
+  return youth.find((team) => team.heroImage)?.heroImage ?? null
+}
+
+/**
  * Team suggested for a child born in `birthYear`: the youngest category the child still fits in
  * this season. Too old for dorost gives null (the form then says „Nevím, poraďte").
  */

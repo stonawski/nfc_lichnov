@@ -12,7 +12,13 @@ import { InfoTile } from '@/components/ui/info-tile'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubAddressLine, clubEmailHref, clubMapUrl, clubPhoneHref } from '@/config/club'
-import { contactLead, contactRoutes, visitCall } from '@/content/contact'
+import {
+  CONTACT_FORM_ID,
+  contactLead,
+  contactRoutes,
+  contactRoutesLead,
+  visitCall,
+} from '@/content/contact'
 import { contactFormTexts } from '@/content/forms'
 import { cx } from '@/lib/cx'
 
@@ -31,7 +37,7 @@ const emailValue = (
   </>
 )
 
-const FORM_ID = 'napiste-nam'
+const FORM_ID = CONTACT_FORM_ID
 const ROUTES_ID = 'kam-se-obratit'
 const SOCIAL_ID = 'socialni-site'
 const VISIT_ID = 'na-zapas'
@@ -84,7 +90,7 @@ export default function ContactPage() {
             eyebrow="Kam se obrátit"
             title="Správný kontakt"
             accent="bez hledání."
-            lead="Na tréninky, nábor dětí i spolupráci s klubem máme vlastní stránky."
+            lead={contactRoutesLead}
           />
           <ExploreGrid links={contactRoutes} surface="card" className="mt-8" />
         </Container>

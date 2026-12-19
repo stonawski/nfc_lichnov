@@ -20,7 +20,7 @@ import {
   getPublishedGallerySlugs,
   getRelatedGalleries,
 } from '@/lib/galleries'
-import { galleryHref, galleryMetaLine } from '@/lib/gallery-view'
+import { galleryHref, galleryMetaLine, galleryPageTitle } from '@/lib/gallery-view'
 import { breadcrumbJsonLd } from '@/lib/json-ld'
 import { metaDescription } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site-url'
@@ -51,9 +51,10 @@ export async function generateMetadata({
     metaDescription(gallery.description) ||
     `${gallery.title}: ${galleryMetaLine(gallery.eventDate, gallery.photoCount)}. Fotogalerie ${club.shortName}.`
   const url = galleryHref(gallery)
+  const title = galleryPageTitle(gallery.title)
 
   return {
-    title: gallery.title,
+    title,
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -61,11 +62,11 @@ export async function generateMetadata({
       url,
       siteName: club.shortName,
       locale: 'cs_CZ',
-      title: gallery.title,
+      title,
       description,
       // No `images`: opengraph-image.tsx in this folder draws the card with the cover.
     },
-    twitter: { card: 'summary_large_image', title: gallery.title, description },
+    twitter: { card: 'summary_large_image', title, description },
   }
 }
 

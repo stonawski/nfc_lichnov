@@ -298,7 +298,7 @@ Překryv brand-900 /25 s rozmazáním. Panel zprava s okrajem 12 px: celá výš
 
 ### Patička a pás partnerů
 
-Pás partnerů stojí nad patičkou na každé veřejné stránce (jako u Daniela), homepage ho neopakuje. Bílá, horní linka sand-200, eyebrow „Partneři klubu" a vpravo světlé tlačítko sm „Všichni partneři", loga v polích 208 × 88 px (od 640 px 248 × 96 px) v plné barvě. Pás stojí (žádný nekonečný posun): na mobilu vodorovně posuvný s přechodem na okraji, od 1024 px zalomená vycentrovaná řada. Logo s webem partnera je odkaz ven.
+Pás partnerů stojí nad patičkou na každé veřejné stránce (jako u Daniela), homepage ho neopakuje. Bílá, horní linka sand-200, eyebrow „Partneři klubu" a vpravo světlé tlačítko sm „Všichni partneři", loga v polích 208 × 88 px (od 640 px 248 × 96 px) v plné barvě. Logo má pevnou velikost podle svého poměru stran a vyplní plochu 184 × 64 px (od 640 px 224 × 72 px) uvnitř pole, takže malý soubor se na displeji 2× nezmenší. Pás stojí (žádný nekonečný posun): na mobilu vodorovně posuvný, od 1024 px zalomená vycentrovaná řada. Přechod na okraji sleduje posun: vpravo, dokud další loga následují, vlevo, jakmile se řada posune, na konci jen vlevo (`FadeRow`). Logo s webem partnera je odkaz ven.
 
 Patička: brand-900 s přechodem a skvrnou (2.1), obsah max 1460 px, nahoře 56 / 64 / 80 px. Tři sloupce, od 1024 px oddělené svislou linkou bílá /14: Klub, Objevuj, Kontakt. Nadpisy sloupců eyebrow `on-dark-muted`, odkazy 16 px / 600 `on-dark-muted` s cílem 44 px (najetí bílá a posun o 2 px vpravo), text `on-dark-muted`. Sítě: kulatá tlačítka 44 px, okraj bílá /16, pozadí bílá /6, ikony 20 px. Pod tím slovní značka (display-wordmark) a spodní řádek meta `on-dark-subtle`: ©, odkazy na ochranu osobních údajů a cookies, autor webu.
 
@@ -458,6 +458,8 @@ Hero jako hero stránky s fakty. Sekce střídají bílou, sand-100 a tmavé pan
 
 Stránky jen na `next` (Partneři, Nábor, historie s časovou osou, archivní tabulky sezon) přebírají tytéž dlaždice, nadpis sekce a tabulku.
 
+Partneři (`/klub/partneri`): generální partner jako jedna široká karta, ostatní úrovně v mřížce karet log 2 / 3 (768 px) / 4 (1024 px) sloupce (bílá, okraj sand-200, radius xl, logo v ploše vysoké 64 px a nejvýš 256 px široké, pod ním název small ink-500). Pod 768 px zabírá logo ve tvaru pruhu (poměr od 2.5 : 1, `isWideLogo`) oba sloupce, stejně jako poslední karta lichého zbytku, aby v řadě nezůstala díra (`fullRowPartners`). Výzva ke spolupráci vede přímo na formulář na `/kontakt` se začátkem zprávy („Ozvěte se", `contactFormHref('spoluprace')`) a na e-mail s předmětem „Spolupráce s NFC Lichnov"; karta „Partnerství" na `/kontakt` vede na tentýž formulář, ne zpět na `/klub/partneri`.
+
 Klubové statistiky (`/klub/statistiky`, port Danielovy stránky): pod hero tři karty rekordů (StatCard s ikonou v dlaždici 48 px; první tmavá brand-900 jako první karta týmu): nejvíce zápasů, nejlepší střelec a počet ročníků v „Minutách pravdy"; číslo figure s jednotkou small 700, držitel subtitle. Stejné karty stojí na `/klub/historie` s odkazem na statistiky. Pořadí hráčů na bílé sekci (segmentová skupina by na sand-100 splynula): přepínač Nejvíce gólů a Nejvíce zápasů, filtr „Jen aktivní" (`aria-pressed`), pole hledání bez ohledu na diakritiku, štítek „Aktivní" u hráčů dnešních soupisek; hledání ukáže všechny shody a ponechá pořadí v celém žebříčku. „Zlomové sezóny": postupy a sestupy mužů jako vodorovně posuvná řada karet (card, okraj sand-200, radius xl, nahoře 4 px pruh brand-500 u postupu a sand-200 u sestupu, štítek s ArrowUp nebo ArrowDown, sezóna h3, soutěž před a po, místo, skóre a body) se šipkami 44 px, od nejstarší. Pak tabulka „Minuty pravdy" a tmavý panel zpět na historii.
 
 Sportovní areál (`/klub/areal`, port Danielovy stránky): hero s fakty (kapacita, krytá místa, rozměry hřiště, rok trávníku; hodnoty fakt zarovnané nahoru, i když se popisek zalomí), pod ním tmavý panel „Zázemí" s textem a čtyřmi dlaždicemi na tmavé, galerie moment s albem „Areál" (jedno album bez šipek, tlačítko „Otevřít album" vede na stránku alba místo Danielova překryvu) a sekce „Kde nás najdete" na sand-100 se třemi dlaždicemi: adresa s GPS a odkazem do map, program zápasů, telefon. Texty jsou v `src/content/areal.ts`.
@@ -527,7 +529,7 @@ Pohyb jen pro změnu stavu (NÚ-16).
 
 ## 10. Grafiky na sítě a OG obrázek
 
-Danielův design šablony pro sociální sítě a nástěnku nemá. Šablony z verze 1 neplatí; když budou potřeba, vzniknou z tokenů tohoto souboru. OG obrázky (1200 × 630; výchozí, článek, galerie, tým) přebírají tokeny: fotka se závojem brand-900 podle 5.3 (bez fotky plocha brand-900 s fotkou hřiště), znak v bílém kruhu, titulek Figtree 900 bílý z lokálních souborů fontu, kategorie mint.
+Danielův design šablony pro sociální sítě a nástěnku nemá. Šablony z verze 1 neplatí; když budou potřeba, vzniknou z tokenů tohoto souboru. OG obrázky (1200 × 630; výchozí, článek, galerie, tým, nábor) přebírají tokeny: fotka se závojem brand-900 podle 5.3 (bez fotky plocha brand-900 s fotkou hřiště), znak v bílém kruhu, titulek Figtree 900 bílý z lokálních souborů fontu, kategorie mint.
 
 ## 11. Jazyk
 

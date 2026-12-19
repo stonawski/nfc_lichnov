@@ -371,6 +371,21 @@
   mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
 
+/* Once the row has moved, the start fades too (FadeRow), and only the start at its end. */
+@utility scroll-fade-x-both {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent
+  );
+}
+
+@utility scroll-fade-x-start {
+  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+}
+
 /* Loading placeholder: white, sand-200 line, a sheen that stops under reduced motion. */
 @utility skeleton {
   border: 1px solid var(--color-sand-200);

@@ -14,6 +14,14 @@ export function galleryHref(gallery: { slug: string }): string {
   return `/galerie/${encodeURIComponent(gallery.slug)}`
 }
 
+/**
+ * Page and share title of an album: „Fotogalerie: Týmy", so an album named like a page of the
+ * site („Týmy", „Areál") is not mistaken for it in search results and shared links.
+ */
+export function galleryPageTitle(title: string): string {
+  return `Fotogalerie: ${title.trim()}`
+}
+
 const PHOTOS: PluralForms = ['fotka', 'fotky', 'fotek']
 
 /** "1 fotka", "3 fotky", "12 fotek" */

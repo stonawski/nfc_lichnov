@@ -57,8 +57,9 @@ function CardLink({
 }
 
 /**
- * Logo card: the logo centred, at most 64 px tall, the name under it (small, ink-500). Without a
- * logo the name stands in its place in the h3 style.
+ * Logo card: the logo centred in a box 64 px tall and at most 256 px wide (a banner fills the
+ * width of a card that spans two columns), the name under it (small, ink-500). Without a logo the
+ * name stands in its place in the h3 style.
  */
 export function PartnerCard({ partner }: { partner: Partner }) {
   return (
@@ -73,7 +74,7 @@ export function PartnerCard({ partner }: { partner: Partner }) {
             alt=""
             width={widthAt(partner.logo, 64)}
             height={64}
-            className="h-16 w-auto max-w-full object-contain"
+            className="h-16 w-auto max-w-[min(100%,16rem)] object-contain"
           />
           <span className="type-small text-ink-500">{partner.name}</span>
         </>

@@ -3,7 +3,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from '@/lib/og'
 
 /**
  * Default share image of every page without its own (DESIGN.md: OG 1200 × 630). Articles,
- * galleries and teams have their own opengraph-image.tsx with the same card.
+ * galleries, teams and /nabor have their own opengraph-image.tsx with the same card.
  */
 export const alt = `${club.shortName}: fotbal v Lichnově`
 export const size = OG_SIZE
