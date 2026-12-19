@@ -138,6 +138,49 @@ export function fullRowPartners(list: readonly Partner[]): Set<string> {
   return full
 }
 
+/** The tiers whose partners get the larger cards in the strip's top row. */
+const LEAD_TIER_LABELS: Partial<Record<PartnerTier, string>> = {
+  general: 'Generální partner',
+  main: 'Hlavní partner',
+}
+
+/** „Generální partner" or „Hlavní partner" for a partner of the strip's top row, else null. */
+export function leadPartnerLabel(partner: Partner): string | null {
+  return LEAD_TIER_LABELS[partner.tier] ?? null
+}
+
+/**
+ * The partner strip in two rows of cards (DESIGN.md 7, Patička a pás partnerů): `lead` are the
+ * generální and hlavní partners in the club's order (Obec Lichnov, Národní sportovní agentura,
+ * EPO Gearmot), `rest` everyone else in list order.
+ */
+export function stripPartners(list: readonly Partner[] = partners): {
+  lead: Partner[]
+  rest: Partner[]
+} {
+  return {
+    lead: list.filter((partner) => leadPartnerLabel(partner) !== null),
+    rest: list.filter((partner) => leadPartnerLabel(partner) === null),
+  }
+}
+
+/**
+ * Columns of a logo grid with `count` cards, between `min` and `max`: a count that fits one row
+ * stays in one row, otherwise the most columns that fill the last row, otherwise the most that
+ * leave at least two cards in it. So no logo stands alone in the last row when the range allows it
+ * (club decision, December 2026); a part row is centred.
+ */
+export function logoGridColumns(count: number, min: number, max: number): number {
+  if (count <= max) return Math.max(count, min)
+  for (let columns = max; columns >= min; columns--) {
+    if (count % columns === 0) return columns
+  }
+  for (let columns = max; columns >= min; columns--) {
+    if (count % columns !== 1) return columns
+  }
+  return max
+}
+
 export type PartnerGroup = { tier: PartnerTier; label: string; partners: Partner[] }
 
 /** Partners by tier, generální first, in list order within a tier. Empty tiers are left out. */
