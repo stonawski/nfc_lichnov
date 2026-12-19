@@ -8,6 +8,7 @@ import { StaffList } from '@/components/teams/roster'
 import { SeasonStats } from '@/components/teams/season-stats'
 import { type TeamFact, TeamHero } from '@/components/teams/team-hero'
 import {
+  ClubContactActions,
   type Loaded,
   MatchGroup,
   type SectionLink,
@@ -22,6 +23,7 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { recordsScores, teamCompetitionLabel } from '@/config/competitions'
 import { isAdultTeam } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
+import { staffEmptyText } from '@/content/recruitment'
 import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
 import { getCurrentSeason, getCurrentTeamSeason, getPastMatches, getUpcoming } from '@/lib/matches'
 import { getRoster, getStaff } from '@/lib/roster'
@@ -266,8 +268,8 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
           ) : staff.value.length > 0 ? (
             <StaffList staff={staff.value} />
           ) : (
-            <EmptyState title="Realizační tým zatím není doplněný">
-              Trenéry a vedoucí týmu tady brzy představíme.
+            <EmptyState title="Realizační tým zatím není doplněný" action={<ClubContactActions />}>
+              {staffEmptyText}
             </EmptyState>
           )}
         </div>

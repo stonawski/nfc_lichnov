@@ -1,4 +1,4 @@
-import { ArrowDown, Mail, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowDown, Info, Mail, Phone, ShieldCheck } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
@@ -11,9 +11,12 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubEmailHref, clubPhoneHref } from '@/config/club'
+import { youngestFirst } from '@/config/recruitment'
 import { isAdultTeam } from '@/config/teams'
+import { trainingsNotice } from '@/config/trainings'
 import { recruitmentFormTexts } from '@/content/forms'
 import {
+  RECRUITMENT_FORM_ID,
   recruitmentCall,
   recruitmentLead,
   recruitmentSteps,
@@ -32,13 +35,14 @@ export const metadata: Metadata = {
 
 const STEPS_ID = 'jak-zacit'
 const TRAININGS_ID = 'treninky'
-const FORM_ID = 'prihlaska'
+const FORM_ID = RECRUITMENT_FORM_ID
 const CALL_ID = 'ozvi-se'
 
 async function YouthTrainings() {
   let teams: HomeTeamTile[]
   try {
-    teams = (await getHomeTeams()).filter((team) => !isAdultTeam(team.slug))
+    // Youngest first: most parents come for a přípravka.
+    teams = youngestFirst((await getHomeTeams()).filter((team) => !isAdultTeam(team.slug)))
   } catch (error) {
     console.error(error)
     return <ErrorState />
@@ -124,7 +128,11 @@ export default function RecruitmentPage() {
               <YouthTrainings />
             </Suspense>
           </div>
-          <p className="mt-8 flex max-w-[70ch] items-start gap-3 type-small text-ink-500">
+          <p className="mt-8 flex max-w-[70ch] items-start gap-3 type-body text-pretty text-ink-900">
+            <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-600" />
+            {trainingsNotice}
+          </p>
+          <p className="mt-4 flex max-w-[70ch] items-start gap-3 type-small text-ink-500">
             <ShieldCheck size={20} aria-hidden="true" className="shrink-0 text-brand-600" />
             {youthPrivacyNote}
           </p>

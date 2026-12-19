@@ -21,8 +21,11 @@ export type FormTexts = {
   again: string
   /** First sentence of the error notice; the fallback contact follows it. */
   problems: Record<ProblemStatus, string>
-  /** Text before the club e-mail in the error notice and in the no-script note. */
-  fallback: string
+  /**
+   * The way out in the error notice and in the no-script note: `call` stands before the club
+   * phone, `write` between the phone and the club e-mail.
+   */
+  fallback: { call: string; write: string }
   /** Line under the form, followed by the link to the privacy page. */
   privacy: string
 }
@@ -46,7 +49,7 @@ export const contactFormTexts: FormTexts = {
       'Z vašeho připojení teď přišlo víc zpráv za sebou. Zkuste to prosím za pár minut.',
     ),
   },
-  fallback: 'Napsat nám můžete i přímo na',
+  fallback: { call: 'Zavolejte nám na', write: 'nebo napište na' },
   privacy: bindShortWords('Údaje z formuláře použijeme jen k odpovědi na vaši zprávu.'),
 }
 
@@ -75,7 +78,7 @@ export const recruitmentFormTexts: FormTexts = {
       'Z tvého připojení teď přišlo víc přihlášek za sebou. Zkus to prosím za pár minut.',
     ),
   },
-  fallback: 'Napsat nám můžeš i přímo na',
+  fallback: { call: 'Zavolej nám na', write: 'nebo napiš na' },
   privacy: bindShortWords('Údaje z přihlášky použijeme jen k domluvě tréninku.'),
 }
 

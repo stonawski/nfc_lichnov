@@ -1,4 +1,5 @@
 import { club, type SocialNetwork } from '@/config/club'
+import { isAdultTeam } from '@/config/teams'
 
 export type NavLink = {
   label: string
@@ -43,6 +44,8 @@ export function getMainNav(teams: NavTeam[]): NavItem[] {
         label: team.name,
         href: `/tymy/${team.slug}`,
         team: team.slug,
+        // Only adult team pages have players and season statistics; youth pages list trainings.
+        description: isAdultTeam(team.slug) ? 'Zápasy · hráči · statistiky' : 'Zápasy · tréninky',
       })),
       overview: { label: 'Všechny týmy', href: '/tymy' },
     },

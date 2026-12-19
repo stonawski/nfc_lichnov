@@ -71,7 +71,11 @@ describe('contact form validation', () => {
   it('accepts Czech phone formats and rejects letters', () => {
     expect(checkContact({ phone: '604 123 456' }).ok).toBe(true)
     expect(checkContact({ phone: '+420 604 123 456' }).ok).toBe(true)
-    expect(errorsOf(checkContact({ phone: '604 12' })).phone).toMatch(/^Telefon nemá správný tvar/)
+    // The example number keeps no-break spaces, so it never breaks across two lines.
+    const nbsp = String.fromCharCode(160)
+    expect(errorsOf(checkContact({ phone: '604 12' })).phone).toBe(
+      `Telefon nemá správný tvar, například 604${nbsp}123${nbsp}456.`,
+    )
     expect(errorsOf(checkContact({ phone: 'zavolejte mi' })).phone).toBeDefined()
   })
 
@@ -99,15 +103,15 @@ describe('recruitment form validation', () => {
 
   it('accepts „Nevím, poraďte" and rejects teams that are not offered', () => {
     expect(checkRecruitment({ team: '' }).ok).toBe(true)
-    expect(errorsOf(checkRecruitment({ team: 'muzi' })).team).toBe('Vyberte tým ze seznamu.')
+    // Neutral wording: the contact form says „vy", the recruitment form „ty".
+    expect(errorsOf(checkRecruitment({ team: 'muzi' })).team).toBe('Tým musí být jeden ze seznamu.')
   })
 
   it('checks the year of birth', () => {
     expect(errorsOf(checkRecruitment({ birthYear: '' })).birthYear).toBe('Chybí rok narození.')
-    expect(errorsOf(checkRecruitment({ birthYear: '18' })).birthYear).toMatch(/čtyřmi číslicemi/)
-    expect(errorsOf(checkRecruitment({ birthYear: '12.5.2018' })).birthYear).toMatch(
-      /čtyřmi číslicemi/,
-    )
+    const fourDigits = 'Rok narození má mít čtyři číslice, například 2018.'
+    expect(errorsOf(checkRecruitment({ birthYear: '18' })).birthYear).toBe(fourDigits)
+    expect(errorsOf(checkRecruitment({ birthYear: '12.5.2018' })).birthYear).toBe(fourDigits)
     expect(errorsOf(checkRecruitment({ birthYear: '2024' })).birthYear).toBe(
       'Rok narození má být mezi 2007 a 2023.',
     )

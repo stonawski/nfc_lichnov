@@ -40,6 +40,24 @@ export function birthYearRange(now: Date): { min: number; max: number } {
   return { min: year - OLDEST_AGE, max: year - YOUNGEST_AGE }
 }
 
+/** A year the form accepts (`birthYearRange`); only such a year gets a team suggestion. */
+export function isAcceptedBirthYear(birthYear: number, now: Date): boolean {
+  const { min, max } = birthYearRange(now)
+  return Number.isInteger(birthYear) && birthYear >= min && birthYear <= max
+}
+
+/**
+ * Teams in the order of `RECRUITMENT_TEAMS`, youngest first, for parents scanning for their
+ * child's team. Teams the form does not list keep their order at the end.
+ */
+export function youngestFirst<T extends { slug: string }>(teams: readonly T[]): T[] {
+  const rank = (slug: string) => {
+    const index = RECRUITMENT_TEAMS.findIndex((team) => team.slug === slug)
+    return index === -1 ? RECRUITMENT_TEAMS.length : index
+  }
+  return [...teams].sort((a, b) => rank(a.slug) - rank(b.slug))
+}
+
 /**
  * Team suggested for a child born in `birthYear`: the youngest category the child still fits in
  * this season. Too old for dorost gives null (the form then says „Nevím, poraďte").

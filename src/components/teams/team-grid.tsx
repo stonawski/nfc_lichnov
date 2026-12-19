@@ -9,10 +9,15 @@ import { cx } from '@/lib/cx'
 import { OUR_CREST } from '@/lib/match-view'
 import type { HomeTeamTile } from '@/lib/teams'
 
-/** The line under the name: when the team trains, the thing parents look for first. */
-function teamLine(slug: string): string {
+/**
+ * The line under the name: when the team trains, the thing parents look for first, and the slot's
+ * remark (start date of a new schedule, the team's note) when it has one.
+ */
+function teamLine(slug: string): { line: string; remark: string | null } {
   const training = trainingParts(slug)
-  return training ? `Trénink ${training.shortDays} ${training.time}` : 'Zápasy, tabulka a tréninky'
+  return training
+    ? { line: `Trénink ${training.shortDays} ${training.time}`, remark: training.remark }
+    : { line: 'Zápasy, tabulka a tréninky', remark: null }
 }
 
 /**
@@ -23,6 +28,7 @@ function teamLine(slug: string): string {
  * the team dot, the name in the H2 look and the training slot.
  */
 function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean }) {
+  const { line, remark } = teamLine(team.slug)
   return (
     <Link
       href={`/tymy/${encodeURIComponent(team.slug)}`}
@@ -90,8 +96,18 @@ function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean })
             featured ? 'text-on-dark-muted' : 'text-ink-500',
           )}
         >
-          {teamLine(team.slug)}
+          {line}
         </p>
+        {remark && (
+          <p
+            className={cx(
+              'mt-1 type-small text-pretty',
+              featured ? 'text-on-dark-muted' : 'text-ink-500',
+            )}
+          >
+            {remark}
+          </p>
+        )}
       </div>
     </Link>
   )
