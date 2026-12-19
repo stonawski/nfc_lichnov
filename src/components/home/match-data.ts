@@ -6,26 +6,10 @@
 import 'server-only'
 
 import type { HomeFixture, HomeResult, HomeTeam } from '@/components/home/types'
-import { formatScorers } from '@/components/matches/match-row'
-import { club, clubMapUrl, mapSearchUrl } from '@/config/club'
+import { audienceLabel, formatScorers, pitchMapUrl } from '@/components/matches/match-text'
 import { formatDate, formatShortDate, formatTime, formatWeekdayDate } from '@/lib/kickoff'
 import { type MatchView, roundLabel } from '@/lib/match-view'
 import { type HomeTeamMatches, getHomeMatchData } from '@/lib/matches'
-import { pluralForm } from '@/lib/plural'
-
-const audienceFormat = new Intl.NumberFormat('cs-CZ')
-
-/** "1 divák", "3 diváci", "1 200 diváků" */
-function audienceLabel(count: number): string {
-  return `${audienceFormat.format(count)} ${pluralForm(count, ['divák', 'diváci', 'diváků'])}`
-}
-
-/** Our own grounds get the exact pin; every other pitch is a Mapy.cz search by its FAČR name. */
-function pitchMapUrl(match: MatchView): string | null {
-  if (!match.pitch) return null
-  if (match.isHome && match.pitch === club.address.city) return clubMapUrl
-  return mapSearchUrl(match.pitch)
-}
 
 function toFixture(match: MatchView): HomeFixture {
   return {

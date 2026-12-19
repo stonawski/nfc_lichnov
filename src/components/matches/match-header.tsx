@@ -1,106 +1,155 @@
-import { Container } from '@/components/container'
-import { ClubMark } from '@/components/matches/club-mark'
-import { RESULT_LABEL, SCORE_COLOR, STATUS_LABEL, venueLabel } from '@/components/matches/match-row'
-import { cx } from '@/lib/cx'
+import { CalendarDays, MapPin } from 'lucide-react'
+import Image from 'next/image'
+
+import { RESULT_LABEL, STATUS_LABEL, pitchMapUrl } from '@/components/matches/match-text'
+import { buttonClass } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { CrestTile } from '@/components/ui/crest'
+import { TeamDot } from '@/components/ui/team-dot'
 import { formatDateTime, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, roundLabel } from '@/lib/match-view'
 
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1)
+}
+
+/** Crest tile 64 / 80 px over the club name (subtitle, h3 size from 768 px), white. */
 function Club({ club }: { club: MatchClub }) {
   return (
-    <span className="flex flex-col items-center gap-3 text-center md:gap-4">
-      <ClubMark name={club.name} logo={club.logo} size={64} />
-      <span className="text-[17px] leading-tight font-bold md:text-display-md">{club.name}</span>
+    <span className="flex min-w-0 flex-col items-center gap-4 text-center">
+      <CrestTile name={club.name} src={club.logo} size="lg" onDark eager />
+      <span className="line-clamp-3 type-subtitle text-balance break-words text-white md:type-h3">
+        {club.name}
+      </span>
     </span>
   )
 }
 
-/** Centre of the scoreboard: the score, or kickoff time and "doma/venku" before the match. */
+/**
+ * Between the clubs (DESIGN.md v2, 7, Stavy zápasu): the score (score-xl) with halftime and
+ * penalties under it, the kickoff box (white /7, radius lg) of a scheduled match, or a status
+ * chip. Never a kickoff time for a match awaiting its report, never a score for přípravky.
+ */
 function Centre({ match }: { match: MatchView }) {
   if (match.score) {
+    const extras = [
+      match.halftime && `poločas ${match.halftime.home}:${match.halftime.away}`,
+      match.penalties && `pen. ${match.penalties.home}:${match.penalties.away}`,
+    ].filter(Boolean)
     return (
-      <span
-        className={cx(
-          'text-[44px] leading-none font-black tracking-[-0.02em] tabular-nums',
-          match.result ? SCORE_COLOR[match.result] : 'text-paper',
+      <span className="flex flex-col items-center gap-2 pt-4 sm:pt-6">
+        <span className="type-score-xl whitespace-nowrap text-white tabular-nums">
+          {match.score.home}:{match.score.away}
+          {match.result && <span className="sr-only">, {RESULT_LABEL[match.result]},</span>}
+        </span>
+        {extras.length > 0 && (
+          <span className="type-meta whitespace-nowrap text-on-dark-muted tabular-nums">
+            {extras.join(' · ')}
+          </span>
         )}
-      >
-        {match.score.home}:{match.score.away}
-        {match.result && <span className="sr-only">, {RESULT_LABEL[match.result]}, </span>}
       </span>
     )
   }
 
-  // Time and venue are in the date line too; the heading itself reads "home vs away".
+  if (match.status === 'scheduled') {
+    return (
+      <span className="mt-2 flex min-w-24 flex-col items-center gap-2 rounded-lg border border-white/10 bg-white/7 px-4 py-4 sm:min-w-32 sm:px-6">
+        <span className="type-countdown text-white tabular-nums">
+          <span className="sr-only">, výkop </span>
+          {formatTime(match.kickoff)}
+        </span>
+        <span aria-hidden="true" className="type-eyebrow text-mint">
+          Výkop
+        </span>
+      </span>
+    )
+  }
+
   return (
-    <>
-      <span className="sr-only"> vs </span>
-      {match.status === 'scheduled' ? (
-        <span aria-hidden="true" className="flex flex-col items-center gap-2">
-          <span className="text-[44px] leading-none font-black tracking-[-0.02em] text-paper tabular-nums">
-            {formatTime(match.kickoff)}
-          </span>
-          <span className="text-small font-bold text-[#7FD6A3]">{venueLabel(match)}</span>
-        </span>
-      ) : (
-        // On forest, paper at 80 % stands in for the rows' ink at 70 %.
-        <span
-          aria-hidden="true"
-          className={cx(
-            'text-small text-paper/80',
-            match.status !== 'awaiting-report' && 'font-bold',
-          )}
-        >
-          {STATUS_LABEL[match.status]}
-        </span>
-      )}
-    </>
+    <span className="flex flex-col items-center pt-6 sm:pt-8">
+      <span className="sr-only">, </span>
+      <Chip variant="dark" className="max-w-32 justify-center text-center">
+        {STATUS_LABEL[match.status]}
+      </Chip>
+    </span>
   )
 }
 
-/** Forest panel: competition and round, kickoff, both clubs and the score. */
-export function MatchHeader({ match }: { match: MatchView }) {
-  const label = [match.team.name, match.competition, roundLabel(match.round)]
-    .filter(Boolean)
-    .join(' · ')
-  const dateTime = formatDateTime(match.kickoff)
-  const extras = [
-    match.halftime && `Poločas ${match.halftime.home}:${match.halftime.away}`,
-    match.penalties && `Penalty ${match.penalties.home}:${match.penalties.away}`,
-  ].filter(Boolean)
+/**
+ * Match detail hero (DESIGN.md v2, 7, Detail zápasu): a brand-900 card, radius 2xl, with the
+ * field photo at 12 % under a brand-900 → brand-700 /82 gradient. Team, competition and round as
+ * an eyebrow, both clubs as the H1 with the score, kickoff box or status chip between them, and
+ * the date, pitch and map link under a white /10 line.
+ */
+export function MatchHero({ match }: { match: MatchView }) {
+  const context = [match.competition, roundLabel(match.round)].filter(Boolean).join(' · ')
+  const mapUrl = pitchMapUrl(match)
 
   return (
-    <header className="border-b border-forest-2 bg-forest text-paper">
-      <Container className="flex flex-col items-center py-10 text-center md:py-16">
-        <p className="flex items-center gap-2 text-eyebrow leading-normal text-paper/80">
-          <span
-            aria-hidden="true"
-            className="size-2 shrink-0 rounded-[50%]"
-            style={{ backgroundColor: match.team.color }}
-          />
-          {label}
-        </p>
-        <p className="mt-3 text-small text-paper/80">
-          <time dateTime={match.kickoff.toISOString()}>
-            {dateTime.charAt(0).toLocaleUpperCase('cs') + dateTime.slice(1)}
-          </time>
-        </p>
+    <div className="relative isolate overflow-hidden rounded-xl bg-brand-900 p-6 text-white shadow-lg sm:rounded-2xl sm:p-8 lg:p-10">
+      <Image
+        src="/hero-lichnov-field.webp"
+        alt=""
+        aria-hidden="true"
+        fill
+        sizes="(min-width: 1024px) 860px, 100vw"
+        className="-z-10 object-cover object-[66%_center] opacity-12 brightness-108 contrast-92 saturate-82"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--color-brand-900)_0%,rgb(24_53_42/0.96)_48%,rgb(20_83_45/0.82)_100%)]"
+      />
 
-        <h1 className="mt-8 grid w-full max-w-[880px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-x-3 md:mt-10 md:gap-x-10">
-          <Club club={match.home} />
-          <span className="flex min-w-[96px] flex-col items-center pt-2">
-            <Centre match={match} />
-          </span>
-          <Club club={match.away} />
-        </h1>
-
-        {!match.score && match.status !== 'scheduled' && (
-          <p className="sr-only">{STATUS_LABEL[match.status]}</p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 type-eyebrow text-on-dark-muted">
+        <span className="flex items-center gap-2">
+          <TeamDot slug={match.team.slug} onDark />
+          {match.team.name}
+        </span>
+        {context && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{context}</span>
+          </>
         )}
+      </p>
 
-        {extras.length > 0 && (
-          <p className="mt-6 text-small text-paper/80 tabular-nums md:mt-8">{extras.join(' · ')}</p>
+      <h1 className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 sm:gap-6 md:mt-10">
+        <Club club={match.home} />
+        <span className="flex flex-col items-center">
+          {!match.score && <span className="sr-only"> vs </span>}
+          <Centre match={match} />
+        </span>
+        <Club club={match.away} />
+      </h1>
+
+      <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between md:mt-10">
+        <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          <li className="flex items-center gap-2 type-small text-on-dark-muted">
+            <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
+            <time dateTime={match.kickoff.toISOString()} className="tabular-nums">
+              {capitalize(formatDateTime(match.kickoff))}
+            </time>
+          </li>
+          {match.pitch && (
+            <li className="flex items-center gap-2 type-small text-on-dark-muted">
+              <MapPin size={16} aria-hidden="true" className="shrink-0" />
+              {match.pitch}
+            </li>
+          )}
+        </ul>
+        {mapUrl && (
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass('ghost', 'sm', 'self-start sm:self-auto')}
+          >
+            <MapPin size={16} aria-hidden="true" className="shrink-0" />
+            <span>Hřiště na mapě</span>
+            <span className="sr-only"> (otevře se v novém okně)</span>
+          </a>
         )}
-      </Container>
-    </header>
+      </div>
+    </div>
   )
 }
