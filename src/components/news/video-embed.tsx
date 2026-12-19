@@ -1,10 +1,9 @@
 'use client'
 
+import { Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { Button } from '@/components/button'
-import { PlayIcon } from '@/components/icons'
-import { PhotoFallback } from '@/components/photo-fallback'
+import { Button } from '@/components/ui/button'
 
 type VideoEmbedProps = {
   provider: 'YouTube' | 'Vimeo'
@@ -17,9 +16,9 @@ type VideoEmbedProps = {
 }
 
 /**
- * Click-to-load video, 16:9. Until the visitor clicks, the page makes no request to the
- * provider: the placeholder is our own fallback surface, not the provider's thumbnail. After
- * the click the player loads (with autoplay) and takes the focus.
+ * Click-to-load video, 16:9 on brand-900, radius md. Until the visitor clicks, the page makes no
+ * request to the provider: the placeholder is our own surface, not the provider's thumbnail.
+ * After the click the player loads (with autoplay) and takes the focus.
  */
 export function VideoEmbed({ provider, embedUrl, pageUrl, title }: VideoEmbedProps) {
   const [playing, setPlaying] = useState(false)
@@ -30,7 +29,7 @@ export function VideoEmbed({ provider, embedUrl, pageUrl, title }: VideoEmbedPro
   }, [playing])
 
   return (
-    <div className="relative aspect-video overflow-hidden bg-forest-2">
+    <div className="relative aspect-video overflow-hidden rounded-md bg-brand-900">
       {playing ? (
         <iframe
           ref={player}
@@ -42,27 +41,23 @@ export function VideoEmbed({ provider, embedUrl, pageUrl, title }: VideoEmbedPro
           className="absolute inset-0 h-full w-full border-0"
         />
       ) : (
-        <>
-          <PhotoFallback />
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-paper">
-            <Button variant="paper" onClick={() => setPlaying(true)}>
-              <PlayIcon size={18} />
-              Přehrát video
-            </Button>
-            <p className="max-w-[40ch] text-small text-paper/80">
-              Video se načte ze služby {provider} až po kliknutí.{' '}
-              <a
-                href={pageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-paper"
-              >
-                Otevřít na {provider}
-                <span className="sr-only"> (otevře se v novém okně)</span>
-              </a>
-            </p>
-          </div>
-        </>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <Button variant="on-dark" iconStart={Play} onClick={() => setPlaying(true)}>
+            Přehrát video
+          </Button>
+          <p className="max-w-[40ch] type-small text-on-dark-muted">
+            Video se načte ze služby {provider} až po kliknutí.{' '}
+            <a
+              href={pageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-mint underline decoration-mint decoration-2 underline-offset-4 hover:text-white focus-visible:outline-white"
+            >
+              Otevřít na {provider}
+              <span className="sr-only"> (otevře se v novém okně)</span>
+            </a>
+          </p>
+        </div>
       )}
     </div>
   )

@@ -17,6 +17,30 @@ export function articleHref(post: { slug: string }): string {
   return `/aktuality/${encodeURIComponent(post.slug)}`
 }
 
+/** A page link of the pagination, or a gap („…") between page numbers. */
+export type PageItem = number | 'gap'
+
+/**
+ * Page numbers of the pagination: every page up to seven, otherwise the first, the last and the
+ * current one with its neighbours, a gap where pages are left out. A gap never hides a single
+ * page: that page is shown instead.
+ */
+export function pageWindow(page: number, pageCount: number): PageItem[] {
+  if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1)
+
+  let from = Math.max(2, Math.min(page - 1, pageCount - 4))
+  let to = Math.min(pageCount - 1, Math.max(page + 1, 5))
+  if (from === 3) from = 2
+  if (to === pageCount - 2) to = pageCount - 1
+
+  const items: PageItem[] = [1]
+  if (from > 2) items.push('gap')
+  for (let number = from; number <= to; number++) items.push(number)
+  if (to < pageCount - 1) items.push('gap')
+  items.push(pageCount)
+  return items
+}
+
 /** First value of a search parameter. */
 export function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
