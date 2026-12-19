@@ -22,14 +22,20 @@ function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1)
 }
 
-/** Crest tile 64 / 80 px over the club name (subtitle, h3 size from 768 px), white. */
+/** Club name in the dark match cards (hero and „Nejbližší zápas"); see `Club`. */
+export const clubNameClass =
+  'text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-white xs:type-subtitle md:type-h3'
+
+/**
+ * Crest tile 64 / 80 px over the club name, white: 16 px / 800 below 480 px (a column there is
+ * about 78 px, „Lokomotiva" in 20 px is 106), subtitle from 480 px, h3 from 768 px. A long name
+ * wraps, it is never cut.
+ */
 function Club({ club }: { club: MatchClub }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-4 text-center">
       <CrestTile name={club.name} src={club.logo} size="lg" onDark eager />
-      <span className="line-clamp-3 type-subtitle text-balance break-words text-white md:type-h3">
-        {club.name}
-      </span>
+      <span className={clubNameClass}>{club.name}</span>
     </span>
   )
 }

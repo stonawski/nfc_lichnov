@@ -78,9 +78,9 @@ type LightboxProps = {
 }
 
 /**
- * Full-screen photo viewer in a modal dialog (DESIGN.md v2, 7, Galerie, Lightbox): brand-950 at
- * 95 %, the photo in its own proportions up to 82vh with radius lg and shadow-lg, „3 / 10" and
- * the caption below, round previous, next and close buttons. It fades in over 420 ms and out over
+ * Full-screen photo viewer in a modal dialog (DESIGN.md v2, 7, Galerie, Lightbox): solid
+ * brand-950 (even 95 % let the header show through), the photo in its own proportions up to 82vh with
+ * radius lg and shadow-lg, „3 / 10" (14 px / 700 white) and the caption below, round previous, next and close buttons. It fades in over 420 ms and out over
  * 200 ms. Arrow keys page, Escape closes; on touch a swipe left or right pages and a swipe down
  * closes. Focus stays in the dialog while it is open, and the page behind it is inert and does
  * not scroll. The neighbouring photos are mounted next to the current one, so they are loaded
@@ -298,7 +298,7 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
         if (open) onClose()
       }}
       className={cx(
-        'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-brand-950/95 p-0 text-white outline-none backdrop:bg-transparent open:flex open:flex-col',
+        'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-brand-950 p-0 text-white outline-none backdrop:bg-transparent open:flex open:flex-col',
         // Fades in over 420 ms and out over 200 ms; the dialog stays painted while it fades.
         'opacity-0 open:opacity-100 starting:open:opacity-0',
         'transition-[opacity,display,overlay] transition-discrete duration-200 ease-out open:duration-420',
@@ -386,7 +386,7 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
                   <ChevronLeft size={24} aria-hidden="true" />
                 </button>
               )}
-              <p aria-hidden="true" className="type-small text-on-dark-muted tabular-nums">
+              <p aria-hidden="true" className="type-small font-bold text-white tabular-nums">
                 {photoCounter(shown, count)}
               </p>
               {count > 1 && (

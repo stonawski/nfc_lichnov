@@ -4,7 +4,7 @@ import { ArrowUp, ChevronDown } from 'lucide-react'
 import Image from 'next/image'
 import { useId, useMemo, useState } from 'react'
 
-import { Abbr } from '@/components/abbr'
+import { Abbr, ColumnHead, TableLegend } from '@/components/abbr'
 import { Button } from '@/components/ui/button'
 import { tabPanelProps } from '@/components/ui/tab-ids'
 import { Tabs } from '@/components/ui/tabs'
@@ -23,8 +23,12 @@ import {
 /** Rows shown before „Zobrazit všechny". */
 const TOP = 10
 
+/** Key to the letter headings below 640 px (from 640 px the headings are words). */
+const LEGEND = SEASON_METRICS.map(({ short, label }) => ({ short, full: label }))
+
 const headCell = 'px-2 py-3 type-eyebrow text-ink-500 sm:px-3'
-const numberCell = 'w-16 px-2 py-3 text-center tabular-nums sm:px-3'
+// From 640 px the headings are words, so the columns get room for two lines of them.
+const numberCell = 'w-16 px-2 py-3 text-center tabular-nums sm:w-24 sm:px-3'
 // Below 640 px the table scrolls sideways under the rank and the name, which stay in place.
 const rankCell = 'sticky left-0 z-10 w-16 bg-white pr-2 pl-4 text-right sm:static sm:pr-3 sm:pl-6'
 const nameCell =
@@ -131,7 +135,8 @@ export function SeasonStats({ players, season }: { players: PlayerView[]; season
             role="region"
             aria-label="Tabulka statistik hráčů"
             tabIndex={0}
-            className="overflow-x-auto rounded-lg border border-sand-200 bg-white shadow-soft sm:rounded-xl"
+            // relative: keeps the sr-only heading words inside the scrolling frame.
+            className="relative overflow-x-auto rounded-lg border border-sand-200 bg-white shadow-soft sm:rounded-xl"
           >
             {/* Phones: as wide as its columns (so the sticky ones keep their widths), from 640 px at least 760 px. */}
             <table className="w-max min-w-full border-collapse text-left type-small text-ink-900 sm:w-full sm:min-w-[760px]">
@@ -154,13 +159,19 @@ export function SeasonStats({ players, season }: { players: PlayerView[]; season
                       className={cx(
                         headCell,
                         numberCell,
-                        'last:pr-4 last:sm:pr-6',
+                        // The last column has more right padding: 16 px wider keeps „Góly na
+                        // zápas" on two lines.
+                        'last:pr-4 last:sm:w-28 last:sm:pr-6',
                         item.id === metric && 'text-brand-600',
                       )}
                     >
-                      {item.id === 'yellow' && <CardMark tone="yellow" />}
-                      {item.id === 'red' && <CardMark tone="red" />}
-                      <Abbr short={item.short} title={item.title} />
+                      <span className="inline-flex items-center justify-center">
+                        {item.id === 'yellow' && <CardMark tone="yellow" />}
+                        {item.id === 'red' && <CardMark tone="red" />}
+                        <span className="text-balance">
+                          <ColumnHead short={item.short} full={item.label} />
+                        </span>
+                      </span>
                     </th>
                   ))}
                 </tr>
@@ -174,11 +185,10 @@ export function SeasonStats({ players, season }: { players: PlayerView[]; season
                     <th scope="row" className={cx(nameCell, 'px-2 py-3 font-normal sm:px-3')}>
                       <span className="flex min-w-0 items-center gap-3">
                         <Avatar photo={player.photo} />
-                        <span className="w-36 min-w-0 sm:w-auto">
-                          <span className="block truncate font-extrabold text-brand-900">
-                            {player.name}
-                          </span>
-                          <span className="block truncate type-meta text-ink-500">
+                        {/* Long names and positions wrap inside the 144 px phone column. */}
+                        <span className="w-36 min-w-0 break-words sm:w-auto">
+                          <span className="block font-extrabold text-brand-900">{player.name}</span>
+                          <span className="block type-small text-ink-500">
                             {playerMeta(player)}
                           </span>
                         </span>
@@ -203,6 +213,7 @@ export function SeasonStats({ players, season }: { players: PlayerView[]; season
               </tbody>
             </table>
           </div>
+          <TableLegend items={LEGEND} className="mt-3 type-small text-ink-500 sm:hidden" />
 
           {ranked.length > TOP && (
             <Button

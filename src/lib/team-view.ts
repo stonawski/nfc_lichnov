@@ -26,6 +26,23 @@ export function teamForm(
     .reverse()
 }
 
+/** The word of each form letter, in the order of the key under the circles. */
+export const FORM_LABEL: Readonly<Record<FormLetter, string>> = {
+  V: 'výhra',
+  R: 'remíza',
+  P: 'prohra',
+}
+
+/**
+ * The first line of the form key under the circles: „Poslední zápas", „Poslední 3 zápasy",
+ * „Posledních 5 zápasů", each followed by „, zleva nejstarší".
+ */
+export function formCaption(count: number): string {
+  if (count === 1) return 'Poslední zápas'
+  const span = count <= 4 ? `Poslední ${count} zápasy` : `Posledních ${count} zápasů`
+  return `${span}, zleva nejstarší`
+}
+
 type RecordRow = {
   wins: number | null
   draws: number | null
