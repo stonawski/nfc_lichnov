@@ -7,7 +7,7 @@ import { pluralForm } from '@/lib/plural'
  * map link of the pitch. Plain functions, safe on the server and in client components.
  */
 
-/** For screen readers after the score: „2:1, výhra". */
+/** The outcome chip after the score (`ResultChip`) and link labels: „2:1, výhra". */
 export const RESULT_LABEL: Record<MatchResult, string> = {
   win: 'výhra',
   draw: 'remíza',

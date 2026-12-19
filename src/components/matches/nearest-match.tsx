@@ -7,10 +7,6 @@ import { TeamDot } from '@/components/ui/team-dot'
 import { formatDateTime, formatShortDate, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, roundLabel } from '@/lib/match-view'
 
-function capitalize(text: string): string {
-  return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1)
-}
-
 /** Crest tile 64 / 80 px over the club name (subtitle, h3 size from 768 px), white. */
 function Club({ club }: { club: MatchClub }) {
   return (
@@ -85,7 +81,7 @@ export function NearestMatch({ match }: { match: MatchView }) {
             >
               <span className="sr-only">výkop </span>
               <span className="type-countdown whitespace-nowrap tabular-nums">
-                {capitalize(formatShortDate(match.kickoff))}
+                {formatShortDate(match.kickoff)}
               </span>
               <span className="text-[16px] leading-none font-bold text-mint tabular-nums">
                 {formatTime(match.kickoff)}

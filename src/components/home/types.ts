@@ -14,7 +14,7 @@ export type HomeFixture = {
   date: string
   /** "ne 21. 3." */
   shortDate: string
-  /** "sobota 21. 3." */
+  /** "sobota 21. 3.", with the year when the kickoff is in another year: "neděle 21. 3. 2027" */
   weekdayDate: string
   /** "15:00" */
   time: string

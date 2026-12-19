@@ -399,6 +399,49 @@ export function toEventViews(events: EventRecord[], showNames: boolean): MatchEv
     }))
 }
 
+/**
+ * The score after each goal of `events` (already in match order), keyed by event key. Only when
+ * every goal names its side and the goals add up to the final `score`: with one goal missing,
+ * every later score would be wrong, so then the map stays empty.
+ */
+export function runningScores(
+  events: readonly Pick<MatchEventView, 'key' | 'type' | 'side'>[],
+  score: Score | null,
+): Map<string, Score> {
+  const scores = new Map<string, Score>()
+  if (!score) return scores
+  const current = { home: 0, away: 0 }
+  for (const event of events) {
+    if (event.type !== 'goal') continue
+    if (!event.side) return new Map()
+    current[event.side]++
+    scores.set(event.key, { ...current })
+  }
+  return current.home === score.home && current.away === score.away ? scores : new Map()
+}
+
+/** One scorer of a side: the name (null when unknown) and the minutes of the goals. */
+export type GoalLine = { player: string | null; minutes: (string | null)[] }
+
+/**
+ * Goals of `side` grouped by scorer in order of the first goal, minutes in match order. Goals
+ * without a name stay one line each, so two unknown scorers never look like one.
+ */
+export function goalLines(
+  events: readonly Pick<MatchEventView, 'key' | 'type' | 'side' | 'minute' | 'player'>[],
+  side: Side,
+): GoalLine[] {
+  const lines = new Map<string, GoalLine>()
+  for (const event of events) {
+    if (event.type !== 'goal' || event.side !== side) continue
+    const key = event.player ?? `#${event.key}`
+    const line = lines.get(key) ?? { player: event.player, minutes: [] }
+    line.minutes.push(event.minute)
+    lines.set(key, line)
+  }
+  return [...lines.values()]
+}
+
 function playerName(record: LineupRecord): string | null {
   const name = [record.players?.first_name, record.players?.last_name].filter(Boolean).join(' ')
   return name || null

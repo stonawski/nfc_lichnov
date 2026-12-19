@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 
 import { FlipCountdown } from '@/components/home/flip-countdown'
 import type { HomeFixture, HomeResult, HomeTeam } from '@/components/home/types'
-import { RESULT_LABEL, matchLabel, venueLabel } from '@/components/matches/match-text'
+import { matchLabel, venueLabel } from '@/components/matches/match-text'
+import { ResultChip } from '@/components/matches/result-chip'
 import { buttonClass } from '@/components/ui/button'
 import { Crest } from '@/components/ui/crest'
 import { phaseAt, splitCountdown } from '@/lib/countdown'
@@ -216,7 +217,8 @@ const lightShell = 'border border-sand-200 bg-white shadow-soft'
 
 /**
  * „Poslední výsledek": white, sand-200 border, shadow-soft. Crests lg with the names under them,
- * „Konečný stav" and the score (score-xl brand-900) between them, the date under a line.
+ * „Konečný stav", the score (score-xl brand-900) and the outcome chip between them, our scorers
+ * under the clubs (only teams with public names), the date under a line.
  */
 function LastResultCard({
   team,
@@ -252,23 +254,26 @@ function LastResultCard({
         {result ? (
           <>
             {/* Centred in the height the dark card gives the row from 1024 px. */}
-            <div className="my-auto grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 py-6 sm:gap-6">
-              <Club club={result.home} />
-              <div className="flex flex-col items-center pt-3 text-center sm:pt-4">
-                <span className="type-eyebrow text-ink-500">Konečný stav</span>
-                <span className="mt-2 type-score-xl whitespace-nowrap text-brand-900">
-                  {result.score.home}:{result.score.away}
-                  {result.result && (
-                    <span className="sr-only">, {RESULT_LABEL[result.result]}</span>
-                  )}
-                </span>
-                {result.penalties && (
-                  <span className="mt-2 type-meta text-ink-500 tabular-nums">
-                    pen. {result.penalties.home}:{result.penalties.away}
+            <div className="my-auto py-6">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 sm:gap-6">
+                <Club club={result.home} />
+                <div className="flex flex-col items-center pt-3 text-center sm:pt-4">
+                  <span className="type-eyebrow text-ink-500">Konečný stav</span>
+                  <span className="mt-2 type-score-xl whitespace-nowrap text-brand-900">
+                    {result.score.home}:{result.score.away}
                   </span>
-                )}
+                  {result.penalties && (
+                    <span className="mt-2 type-meta text-ink-500 tabular-nums">
+                      pen. {result.penalties.home}:{result.penalties.away}
+                    </span>
+                  )}
+                  {result.result && <ResultChip result={result.result} className="mt-3" />}
+                </div>
+                <Club club={result.away} />
               </div>
-              <Club club={result.away} />
+              {result.scorers && (
+                <p className="mt-4 text-center type-small text-ink-500">{result.scorers}</p>
+              )}
             </div>
             <p className="border-t border-sand-200 pt-4 type-small text-ink-500 tabular-nums">
               {result.date} · {venueLabel(result)}

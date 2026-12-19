@@ -22,12 +22,12 @@ const variants: Record<ChipVariant, string> = {
   status: 'bg-sand-100 text-ink-500 ring-transparent',
 }
 
+/** Shape and type of every chip, without colours (for chips with their own colour sets). */
+export const chipBaseClass =
+  'inline-flex items-center gap-2 rounded-full px-3 py-1 ring-1 ring-inset type-eyebrow'
+
 export function chipClass(variant: ChipVariant = 'light', className?: string) {
-  return cx(
-    'inline-flex items-center gap-2 rounded-full px-3 py-1 ring-1 ring-inset type-eyebrow',
-    variants[variant],
-    className,
-  )
+  return cx(chipBaseClass, variants[variant], className)
 }
 
 type ChipProps = {

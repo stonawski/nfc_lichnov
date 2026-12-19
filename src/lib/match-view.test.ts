@@ -6,12 +6,14 @@ import {
   type LineupRecord,
   OUR_CREST,
   awaitingReportBefore,
+  goalLines,
   halftimeFromEvents,
   isUpcoming,
   matchResult,
   matchStatus,
   ourSide,
   pastMatches,
+  runningScores,
   selectScores,
   toEventViews,
   toLineups,
@@ -468,6 +470,77 @@ describe('toEventViews', () => {
       expect(view.player).toBeNull()
       expect(view.replacement).toBeNull()
     }
+  })
+})
+
+describe('runningScores', () => {
+  const goals = toEventViews(
+    [
+      event({ event_key: 'first_half|0|goal|18', team_side: 'away', match_minute: 18 }),
+      event({ event_key: 'first_half|1|yellow_card|30', event_type: 'yellow_card' }),
+      event({ event_key: 'first_half|2|goal|36', match_minute: 36 }),
+      event({ event_key: 'second_half|0|goal|74', match_minute: 74 }),
+    ],
+    true,
+  )
+
+  it('gives every goal the score after it, home first', () => {
+    const scores = runningScores(goals, { home: 2, away: 1 })
+    expect([...scores]).toEqual([
+      ['first_half|0|goal|18', { home: 0, away: 1 }],
+      ['first_half|2|goal|36', { home: 1, away: 1 }],
+      ['second_half|0|goal|74', { home: 2, away: 1 }],
+    ])
+  })
+
+  it('gives nothing when the goals do not add up to the final score', () => {
+    expect(runningScores(goals, { home: 3, away: 1 }).size).toBe(0)
+    expect(runningScores(goals, null).size).toBe(0)
+  })
+
+  it('gives nothing when a goal has no side', () => {
+    const sideless = toEventViews(
+      [event({ event_key: 'first_half|0|goal|5', team_side: null, match_minute: 5 })],
+      true,
+    )
+    expect(runningScores(sideless, { home: 1, away: 0 }).size).toBe(0)
+  })
+})
+
+describe('goalLines', () => {
+  const goals = toEventViews(
+    [
+      event({ event_key: 'first_half|0|goal|17', team_side: 'away', player_name: 'Jan Suda' }),
+      event({
+        event_key: 'first_half|1|goal|41',
+        player_name: 'Dominik Kremzer',
+        match_minute: 41,
+      }),
+      event({ event_key: 'second_half|0|goal|49', player_name: 'Tomáš Pastva', match_minute: 49 }),
+      event({
+        event_key: 'second_half|1|goal|80',
+        player_name: 'Dominik Kremzer',
+        match_minute: 80,
+      }),
+      event({ event_key: 'second_half|2|goal|85', player_name: null, match_minute: 85 }),
+      event({ event_key: 'second_half|3|goal|x', player_name: null, match_minute: null }),
+    ],
+    true,
+  )
+
+  it('groups the goals of one side by scorer in order of the first goal', () => {
+    expect(goalLines(goals, 'home')).toEqual([
+      { player: 'Dominik Kremzer', minutes: ['41', '80'] },
+      { player: 'Tomáš Pastva', minutes: ['49'] },
+      { player: null, minutes: ['85'] },
+      { player: null, minutes: [null] },
+    ])
+    expect(goalLines(goals, 'away')).toEqual([{ player: 'Jan Suda', minutes: ['10'] }])
+  })
+
+  it('keeps hidden names hidden', () => {
+    const hidden = toEventViews([event({ event_key: 'first_half|0|goal|12' })], false)
+    expect(goalLines(hidden, 'home')).toEqual([{ player: null, minutes: ['10'] }])
   })
 })
 

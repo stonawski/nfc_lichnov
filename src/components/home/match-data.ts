@@ -11,13 +11,14 @@ import { formatDate, formatShortDate, formatTime, formatWeekdayDate } from '@/li
 import { type MatchView, roundLabel } from '@/lib/match-view'
 import { type HomeTeamMatches, getHomeMatchData } from '@/lib/matches'
 
-function toFixture(match: MatchView): HomeFixture {
+/** `now` adds the year to the weekday date of a kickoff in another calendar year. */
+function toFixture(match: MatchView, now: Date): HomeFixture {
   return {
     id: match.id,
     kickoff: match.kickoff.toISOString(),
     date: formatDate(match.kickoff),
     shortDate: formatShortDate(match.kickoff),
-    weekdayDate: formatWeekdayDate(match.kickoff),
+    weekdayDate: formatWeekdayDate(match.kickoff, now),
     time: formatTime(match.kickoff),
     isHome: match.isHome,
     home: match.home,
@@ -49,10 +50,10 @@ function toResult(match: MatchView): HomeResult | null {
   }
 }
 
-function toHomeTeam({ team, fixtures, results }: HomeTeamMatches): HomeTeam {
+function toHomeTeam({ team, fixtures, results }: HomeTeamMatches, now: Date): HomeTeam {
   return {
     ...team,
-    fixtures: fixtures.map(toFixture),
+    fixtures: fixtures.map((fixture) => toFixture(fixture, now)),
     results: results.map(toResult).filter((result) => result !== null),
   }
 }
@@ -65,9 +66,11 @@ export type HomeMatchData = { teams: HomeTeam[]; renderedAt: number }
  */
 export async function loadHomeMatches(): Promise<HomeMatchData | null> {
   try {
-    const teams = (await getHomeMatchData()).map(toHomeTeam)
+    const data = await getHomeMatchData()
     // The countdown's first frame is rendered here; the client ticks from its own clock.
-    return { teams, renderedAt: Date.now() }
+    const renderedAt = Date.now()
+    const teams = data.map((matches) => toHomeTeam(matches, new Date(renderedAt)))
+    return { teams, renderedAt }
   } catch (error) {
     console.error(error)
     return null

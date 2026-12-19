@@ -1,12 +1,8 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
-import {
-  RESULT_LABEL,
-  STATUS_LABEL,
-  formatScorers,
-  venueLabel,
-} from '@/components/matches/match-text'
+import { STATUS_LABEL, formatScorers, venueLabel } from '@/components/matches/match-text'
+import { ResultChip } from '@/components/matches/result-chip'
 import { Chip } from '@/components/ui/chip'
 import { CrestTile } from '@/components/ui/crest'
 import { TeamDot } from '@/components/ui/team-dot'
@@ -27,8 +23,9 @@ function Club({ club }: { club: MatchClub }) {
 }
 
 /**
- * Between the clubs (DESIGN.md v2, 7, Stavy zápasu): the score of a played match, the kickoff box
- * of a scheduled one, or a status chip. Přípravky never get a score, only „odehráno".
+ * Between the clubs (DESIGN.md v2, 7, Stavy zápasu): the score of a played match with the outcome
+ * chip under it, the kickoff box of a scheduled one, or a status chip. Přípravky never get a
+ * score or an outcome, only „odehráno".
  */
 function Centre({ match }: { match: MatchView }) {
   if (match.score) {
@@ -36,13 +33,13 @@ function Centre({ match }: { match: MatchView }) {
       <span className="flex flex-col items-center gap-1">
         <span className="type-score whitespace-nowrap text-brand-900 tabular-nums">
           {match.score.home}:{match.score.away}
-          {match.result && <span className="sr-only">, {RESULT_LABEL[match.result]}</span>}
         </span>
         {match.penalties && (
           <span className="type-meta text-ink-500 tabular-nums">
             pen. {match.penalties.home}:{match.penalties.away}
           </span>
         )}
+        {match.result && <ResultChip result={match.result} className="mt-1" />}
       </span>
     )
   }
