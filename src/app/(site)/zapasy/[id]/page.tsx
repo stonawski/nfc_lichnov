@@ -18,7 +18,7 @@ import { PhotoBackdrop } from '@/components/ui/photo-backdrop'
 import { recordsScores } from '@/config/competitions'
 import { club, clubAddressLine, clubGpsLine, clubMapUrl, clubPhoneHref } from '@/config/club'
 import { breadcrumbJsonLd } from '@/lib/json-ld'
-import type { MatchDetail } from '@/lib/match-view'
+import { type MatchDetail, matchHref } from '@/lib/match-view'
 import { getMatchDetail } from '@/lib/matches'
 import { SITE_URL } from '@/lib/site-url'
 
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<'/zapasy/[id]'>): P
   return {
     title: matchTitle(match),
     description: matchDescription(match),
-    alternates: { canonical: `/zapasy/${match.id}` },
+    alternates: { canonical: matchHref(match) },
   }
 }
 
@@ -170,7 +170,7 @@ export default async function MatchPage({ params }: PageProps<'/zapasy/[id]'>) {
         data={breadcrumbJsonLd(
           [
             { name: 'Zápasy', path: '/zapasy' },
-            { name: matchTitle(match), path: `/zapasy/${match.id}` },
+            { name: matchTitle(match), path: matchHref(match) },
           ],
           SITE_URL,
         )}

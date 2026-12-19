@@ -196,6 +196,11 @@ export function awaitingReportBefore(now: number): string {
   return toPlayingAt(new Date(now - REPORT_GRACE_MS))
 }
 
+/** Path of the match detail page: „/zapasy/<id>". */
+export function matchHref(match: { id: string }): string {
+  return `/zapasy/${encodeURIComponent(match.id)}`
+}
+
 /** Scheduled and not kicked off yet at `now`: the only matches that count as upcoming. */
 export function isUpcoming(match: Pick<MatchView, 'status' | 'kickoff'>, now: number): boolean {
   return match.status === 'scheduled' && match.kickoff.getTime() >= now

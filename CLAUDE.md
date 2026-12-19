@@ -88,7 +88,11 @@ type scale, components, photography, language and the forbidden list.
   robots.txt answers per Host header (`robotsFor`): only nfclichnov.cz and www are open.
 - Share images: `renderOgCard` in `src/lib/og.tsx` (fonts from `src/app/fonts`, covers converted
   with sharp because next/og draws WebP blank). Sitemap: `src/app/sitemap.ts` with
-  `sitemapEntries` (drafts never get in); new static pages go into `STATIC_PATHS`.
+  `sitemapEntries` (drafts never get in, match pages of every state are in); new static pages go
+  into `STATIC_PATHS`.
+- Upcoming match pages offer „Přidat do kalendáře" (`/zapasy/<id>/kalendar`, an .ics built on the
+  site by `src/lib/ics.ts` and `match-calendar.ts`, kickoff from `kickoff.ts`) and „Sdílet"
+  (`ShareButton`: Web Share API or copy link). No calendar or share service from another host.
 - JSON-LD only through `JsonLd` (`src/components/json-ld.tsx`), which escapes "<". Never put
   player names into structured data.
 

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { getSitemapGalleries } from '@/lib/galleries'
+import { getSitemapMatches } from '@/lib/matches'
 import { getSitemapPosts } from '@/lib/news'
 import { sitemapEntries } from '@/lib/sitemap-entries'
 import { SITE_URL } from '@/lib/site-url'
@@ -19,12 +20,19 @@ async function orEmpty<T>(load: () => Promise<T[]>): Promise<T[]> {
   }
 }
 
-/** /sitemap.xml: static pages, active teams, published posts and galleries (`sitemapEntries`). */
+/**
+ * /sitemap.xml: static pages, active teams, published posts and galleries, match pages
+ * (`sitemapEntries`).
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [teams, posts, galleries] = await Promise.all([
+  const [teams, posts, galleries, matches] = await Promise.all([
     orEmpty(getHomeTeams),
     orEmpty(getSitemapPosts),
     orEmpty(getSitemapGalleries),
+    orEmpty(getSitemapMatches),
   ])
-  return sitemapEntries({ teams: teams.map((team) => team.slug), posts, galleries }, SITE_URL)
+  return sitemapEntries(
+    { teams: teams.map((team) => team.slug), posts, galleries, matches },
+    SITE_URL,
+  )
 }
