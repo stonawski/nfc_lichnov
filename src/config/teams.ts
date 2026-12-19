@@ -25,6 +25,16 @@ export function isAdultTeam(slug: string): boolean {
   return ADULT_TEAMS.has(slug)
 }
 
+/** The team's category as the site names it: the team hero chip and the team card eyebrow. */
+export function teamCategory(slug: string): 'Dospělí' | 'Mládež' {
+  return isAdultTeam(slug) ? 'Dospělí' : 'Mládež'
+}
+
+/** „Mládež · 2026/2027" above a team card's name, or the category alone without a season. */
+export function teamCardEyebrow(slug: string, season: string | null): string {
+  return season ? `${teamCategory(slug)} · ${season}` : teamCategory(slug)
+}
+
 /**
  * Teams whose player names may appear on the public site. Youth names stay hidden: FAČR data
  * carries no consent flag (CLAUDE.md). An allowlist, so a new team starts hidden.

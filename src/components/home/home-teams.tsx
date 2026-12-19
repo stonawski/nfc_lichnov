@@ -4,6 +4,8 @@ import { TeamGrid } from '@/components/teams/team-grid'
 import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
 import { SectionHeading } from '@/components/ui/section-heading'
+import { loadOrNull } from '@/lib/load-or-null'
+import { getCurrentSeason } from '@/lib/matches'
 import { type HomeTeamTile, getHomeTeams } from '@/lib/teams'
 
 const TITLE_ID = 'nase-tymy'
@@ -38,9 +40,13 @@ export function HomeTeamsSkeleton() {
   )
 }
 
-/** „Naše týmy" on the home page: the v2 heading and the team cards. */
+/**
+ * „Naše týmy" on the home page and /klub: the v2 heading and the team cards. Without the season
+ * the cards keep the category alone in their eyebrow.
+ */
 export async function HomeTeamsSection() {
   let teams: HomeTeamTile[]
+  const seasonLoad = loadOrNull(getCurrentSeason)
   try {
     teams = await getHomeTeams()
   } catch (error) {
@@ -52,10 +58,11 @@ export async function HomeTeamsSection() {
     )
   }
 
+  const season = await seasonLoad
   return (
     <Section>
       {teams.length > 0 ? (
-        <TeamGrid teams={teams} />
+        <TeamGrid teams={teams} season={season} />
       ) : (
         <EmptyState title="Týmy právě chystáme">Seznam týmů doplníme na začátku sezóny.</EmptyState>
       )}

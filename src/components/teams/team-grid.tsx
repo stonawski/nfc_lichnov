@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { TeamDot } from '@/components/ui/team-dot'
 import { teamCompetitionLabel } from '@/config/competitions'
+import { teamCardEyebrow } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
 import { cx } from '@/lib/cx'
 import { OUR_CREST } from '@/lib/match-view'
@@ -24,10 +25,18 @@ function teamLine(slug: string): { line: string; remark: string | null } {
  * Team card (DESIGN.md v2, 7, Týmy): the whole card links to the team. Radius xl, padding 24 /
  * 32 px, at least 232 px high, lifts 2 px with shadow-soft on hover. The first card (Muži) is dark
  * with the field photo at 12 % under a gradient and our crest on a white tile; the others are
- * card with a sand-200 border, white on hover. At the bottom the competition as an eyebrow with
- * the team dot, the name in the H2 look and the training slot.
+ * card with a sand-200 border, white on hover. At the bottom „kategorie · sezóna" as an eyebrow
+ * with the team dot, the name in the H2 look, the competition under it and the training slot.
  */
-function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean }) {
+function TeamCard({
+  team,
+  season,
+  featured,
+}: {
+  team: HomeTeamTile
+  season: string | null
+  featured: boolean
+}) {
   const { line, remark } = teamLine(team.slug)
   return (
     <Link
@@ -87,12 +96,20 @@ function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean })
           )}
         >
           <TeamDot slug={team.slug} onDark={featured} />
-          {teamCompetitionLabel(team.slug)}
+          {teamCardEyebrow(team.slug, season)}
         </p>
         <h3 className="mt-3 type-h2 text-balance break-words">{team.name}</h3>
         <p
           className={cx(
-            'mt-3 type-body tabular-nums',
+            'mt-3 type-body font-bold text-pretty',
+            featured ? 'text-white' : 'text-brand-900',
+          )}
+        >
+          {teamCompetitionLabel(team.slug)}
+        </p>
+        <p
+          className={cx(
+            'mt-1 type-body tabular-nums',
             featured ? 'text-on-dark-muted' : 'text-ink-500',
           )}
         >
@@ -116,13 +133,22 @@ function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean })
 /**
  * Team cards: 1 column, 2 from 768 px, 3 from 1024 px; 16 px gap, 24 px from 1024 px. Shown on
  * the home page, /tymy and /klub. The cards are h3s, so place them under an H2 (or the page H1).
+ * `season` is the current season („2026/2027"); null leaves only the category in the eyebrow.
  */
-export function TeamGrid({ teams, className }: { teams: HomeTeamTile[]; className?: string }) {
+export function TeamGrid({
+  teams,
+  season,
+  className,
+}: {
+  teams: HomeTeamTile[]
+  season: string | null
+  className?: string
+}) {
   return (
     <ul className={cx('grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6', className)}>
       {teams.map((team, index) => (
         <li key={team.slug}>
-          <TeamCard team={team} featured={index === 0} />
+          <TeamCard team={team} season={season} featured={index === 0} />
         </li>
       ))}
     </ul>

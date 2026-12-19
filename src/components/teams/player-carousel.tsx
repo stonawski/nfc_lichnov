@@ -67,7 +67,7 @@ type PlayerCarouselProps = {
   label: string
   /** The heading block on the dark band (eyebrow, H2, optional link); the arrows sit beside it. */
   heading: ReactNode
-  /** A link beside the arrows, such as „Tým Mužů". */
+  /** A link beside the arrows, such as „Celý tým Muži". */
   action?: ReactNode
 }
 

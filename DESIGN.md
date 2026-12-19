@@ -210,7 +210,7 @@ Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prve
 - Znak klubu se vždy zobrazuje v bílém kruhu: `rounded-full bg-white p-1 ring-1 ring-sand-200`, obrázek `object-contain`. Velikosti: sm 36 px, md 48 px, lg 64 px (80 px od 640 px), hero 96 / 160 / 208 / 224 px (padding 8 až 12 px, ring bílá /80, `shadow-lg`).
 - Znak NFC Lichnov bere `next` z `public/brand/`. Znaky soupeřů přicházejí z FAČR.
 - Bez znaku: kruh brand-700 s iniciálami klubu, bílé písmo 700. Nikdy šedý kruh, nikdy ikona štítu.
-- Header: znak md (48 px, pod 640 px 40 px) a slovo „NFC Lichnov" 16 px / 800 / -0.03em / brand-900 (od 640 px). Mobilní menu stejně.
+- Header: znak md (48 px, pod 640 px 40 px) a slovo „NFC Lichnov" 16 px / 800 / -0.03em / brand-900 na všech šířkách (rozhodnutí klubu, prosinec 2026: název patří i na telefon). Kde je lišta úzká (větší písmo na telefonu), zalomí se název do dvou řádků a tlačítko menu nevytlačí. Mobilní menu stejně.
 - Patička nemá znak, ale velkou slovní značku „NFC Lichnov" (display-wordmark, bílá, zarovnaná vpravo, mírně přetéká okraj).
 - Na stránce týmu sedí znak na bílé dlaždici 80 / 96 px (radius lg, `shadow-lg`). V pásu hráčů je znak v kruhu 64 px s 4 px lemem brand-900 na rozhraní sekcí.
 - Zakázáno: deformace, otočení, obrys, znak bez bílého kruhu na fotce nebo na zelené, znak jako vodoznak přes fotky hráčů.
@@ -270,7 +270,7 @@ Perex hero na fotce je proto ink-900, ne ink-500. Metadata v kartách s fotkou j
 - Sekce: 64 / 96 px nahoře i dole (`py-16 md:py-24`); kompaktní 56 / 80 px a 40 / 48 px. Odstup nadpisu sekce od obsahu 32 px.
 - Mřížky karet: 1 / 2 (768 px) / 3 (1024 px) sloupce, mezera 16 px (od 1024 px 24 px). Homepage zápasy od 1024 px 12 sloupců: poslední výsledek 7, další zápas 5.
 - Header je sticky a zabírá v toku 84 px (88 px od 640 px). Hero sekce se o tuto výšku posouvají nahoru (`-mt-[84px]`), aby fotka běžela pod plovoucí lištou. `scroll-padding-top: 112px`.
-- Vodorovně posuvné řádky (přepínač týmů, filtry, výpis aktualit na mobilu, pás hráčů, e-shop, související články) skrývají posuvník a mají na okraji jemný přechod do barvy plochy jako náznak dalšího obsahu. Kde není přechod ani šipky, posuvník se neskrývá.
+- Vodorovně posuvné řádky (dlouhé řady filtrů, výpis aktualit na mobilu, pás hráčů, e-shop, související články) skrývají posuvník a mají na okraji jemný přechod do barvy plochy jako náznak dalšího obsahu. Kde není přechod ani šipky, posuvník se neskrývá. Krátké řady filtrů a záložek (nejvýš šest položek: přepínač týmů, filtr týmů na `/zapasy`) se neposouvají, ale zalomí do dalšího řádku (7, Filtry a záložky).
 
 ### 6.2 Homepage
 
@@ -292,7 +292,7 @@ Sticky, `z-50`, vnější okraj 12 px (od 640 px 20 px vodorovně a 16 px nahoř
 - Uprostřed (od 1024 px) položky nav 14 px / 600 / ink-900, padding 12 × 8 px, výška cíle 44 px. Najetí, fokus a aktivní stránka: text brand-600 a 2 px linka brand-500 pod textem, která se roztáhne zleva (200 ms). Aktivní položka má `aria-current="page"`.
 - Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Otevírají se najetím a klikem (Enter, mezerník), zavírá Esc a odchod fokusu z položky. Fokus z klávesnice panel sám neotevírá, aby Tab neprocházel všechny podpoložky obou panelů. Panel: radius lg, card /95, okraj bílá /85, `shadow-soft`, rozmazání; vyjede o 8 px (420 ms). Týmy: dva sloupce, 432 px, položka s tečkou barvy týmu, názvem 14 px / 600 a nápovědou meta podle obsahu stránky týmu: „Zápasy · hráči · statistiky" u dospělých, „Zápasy · tréninky" u mládeže. Klub: 328 px, položka s názvem, popisem meta a šipkou ArrowUpRight.
 - Vpravo tlačítko „Kontakt" (tmavé, sm).
-- Pod 1024 px ikonové tlačítko menu 44 px, bílé, kulaté, ring sand-200. Přepíná se podle šířky lišty, ne okna: položky nav a „Kontakt" se ukážou od vnitřní šířky lišty 59.375rem (950 px, lišta při okně 1024 px bez paddingu a okraje), takže s větším písmem zůstane tlačítko menu, dokud se položky do lišty nevejdou.
+- Pod 1024 px tlačítko menu: bílá pilulka výšky 44 px, ring sand-200, ikona Menu 20 px a viditelné slovo „Menu" (14 px / 700 brand-900, padding 12 px vlevo a 16 px vpravo, najetí sand-100); samotná ikona se přehlížela (rozhodnutí klubu, prosinec 2026). Přepíná se podle šířky lišty, ne okna: položky nav a „Kontakt" se ukážou od vnitřní šířky lišty 59.375rem (950 px, lišta při okně 1024 px bez paddingu a okraje), takže s větším písmem zůstane tlačítko menu, dokud se položky do lišty nevejdou.
 
 Obsah navigace (položky, Nábor, E-shop, sítě) se řídí `src/config/navigation.ts` na `next`, ne Danielovým seznamem.
 
@@ -345,7 +345,7 @@ Jedna komponenta pro všechny výběry týmu, kategorie, metriky nebo stránky (
 - Filtr: plně kulatý, 14 px / 700, výška 44 px, padding 16 px vodorovně. Aktivní brand-900 a bílý text; neaktivní bílá, ring sand-200, text ink-500; najetí text brand-900 a ring field-line. Počet uvnitř jako meta. Tečka barvy týmu před názvem týmu.
 - Segmentová skupina: kontejner radius md, padding 4 px, na světlé sand-100, na fotce bílá /75 s rozmazáním a okrajem bílá /70; záložka radius sm, výška 44 px, stejné barvy jako filtr. Přepínač týmů na homepage, přepínač metrik, přepínač žebříčků.
 
-Na mobilu vodorovně posuvné (6.1). Sémantika podle funkce: odkazy na jiné URL `aria-current="page"`, přepínání obsahu na stránce `role="tablist"` a `aria-selected` se šipkami na klávesnici, přepínače `aria-pressed`. Navigace sekcí na stránce týmu je řada filtrů v liště radius lg, bílá /90 s rozmazáním, sticky od 768 px pod headerem.
+Řada s nejvýš šesti položkami se na všech šířkách zalamuje, takže na telefonu stojí ve dvou řádcích a všechny volby jsou vidět; v zalomené segmentové skupině se záložky roztáhnou na šířku řádku (rozhodnutí klubu, prosinec 2026: přepínač týmů na homepage, filtr týmů na `/zapasy`; hranice `WRAP_MAX_ITEMS` v `src/components/ui/filter.tsx`). Delší řada (navigace sekcí u Mužů) je na mobilu vodorovně posuvná a od 768 px se zalamuje; přechod na okraji sleduje posun (`FadeRow`, 6.1), u záložek (tablist) stojí pevně vpravo. Sémantika podle funkce: odkazy na jiné URL `aria-current="page"`, přepínání obsahu na stránce `role="tablist"` a `aria-selected` se šipkami na klávesnici, přepínače `aria-pressed`. Navigace sekcí na stránce týmu je řada filtrů v liště radius lg, bílá /90 s rozmazáním, sticky od 768 px pod headerem.
 
 ### Zápasy na homepage
 
@@ -432,7 +432,7 @@ Galerie moment na homepage: fotka v panelu brand-900 (radius 2xl, 84 % šířky 
 
 ### Týmy
 
-Výpis: karty radius xl, padding 24 / 32 px, min. výška 232 px, najetí posun o 2 px nahoru a `shadow-soft`. První karta (Muži) tmavá s fotkou hřiště v krytí 12 % a přechodem, znak v bílé dlaždici (radius lg); ostatní card, okraj sand-200, najetí bílá. Dole eyebrow s tečkou barvy týmu (kategorie · sezóna), název ve vzhledu H2, věta body.
+Výpis: karty radius xl, padding 24 / 32 px, min. výška 232 px, najetí posun o 2 px nahoru a `shadow-soft`. První karta (Muži) tmavá s fotkou hřiště v krytí 12 % a přechodem, znak v bílé dlaždici (radius lg); ostatní card, okraj sand-200, najetí bílá. Dole eyebrow s tečkou barvy týmu „kategorie · sezóna" („Mládež · 2026/2027"; bez známé sezóny jen kategorie), název ve vzhledu H2, pod ním soutěž (body 700, brand-900, na tmavé bílá) a řádek tréninku (body ink-500, na tmavé `on-dark-muted`).
 
 Stránka týmu:
 

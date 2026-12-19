@@ -43,8 +43,8 @@ function Panel({ aside, children }: { aside?: ReactNode; children: ReactNode }) 
               <TwoTone title="Tabulka" accent="bez hledání." onDark />
             </h2>
             <p className="mt-4 max-w-[40ch] type-body text-on-dark-muted">
-              Pozice Mužů v tabulce na první pohled. Řádek Lichnova je zvýrazněný, celou tabulku
-              najdete na stránce týmu.
+              Pozice týmu Muži v tabulce na první pohled. Řádek Lichnova je zvýrazněný, celou
+              tabulku najdete na stránce týmu.
             </p>
             {aside}
             <ButtonLink
@@ -107,7 +107,7 @@ export async function HomeStandings() {
       <StandingsTable
         standings={standings}
         rows={standingsWindow(standings.rows)}
-        caption={`Tabulka Mužů, ${teamCompetitionLabel(TEAM)}, výřez kolem NFC Lichnov`}
+        caption={`Tabulka týmu Muži, ${teamCompetitionLabel(TEAM)}, výřez kolem NFC Lichnov`}
         framed={false}
       />
     </Panel>
