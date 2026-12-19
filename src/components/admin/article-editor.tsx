@@ -11,11 +11,22 @@ import {
 } from '@/app/admin/(panel)/clanky/actions'
 import { CoverField } from '@/components/admin/cover-field'
 import { DeleteArticle } from '@/components/admin/delete-article'
-import { Field, PanelHeading, describedBy, inputClass } from '@/components/admin/form'
+import {
+  Field,
+  PanelHeading,
+  SelectControl,
+  describedBy,
+  inputClass,
+  linkClass,
+  saveBarClass,
+  statusToneClass,
+  titleInputClass,
+} from '@/components/admin/form'
 import { MediaField } from '@/components/admin/media-field'
 import { StatusChip } from '@/components/admin/news-table'
 import { useUnsavedChanges } from '@/components/admin/use-unsaved-changes'
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
+import { CheckboxField } from '@/components/ui/field'
 import { NEWS_CATEGORIES } from '@/config/news'
 import {
   type ArticleField,
@@ -283,9 +294,9 @@ export function ArticleEditor({
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <StatusChip published={saved.published && exists} />
-        {!exists && <span className="text-small text-ink/70">Zatím neuloženo</span>}
+        {!exists && <span className="type-small text-ink-500">Zatím neuloženo</span>}
       </div>
-      <h1 className="mt-3 text-display-lg text-balance text-forest">
+      <h1 className="mt-3 type-h2 text-balance text-brand-900">
         {exists ? saved.title || 'Bez názvu' : 'Nový článek'}
       </h1>
 
@@ -299,7 +310,7 @@ export function ArticleEditor({
       >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
           <div className="flex min-w-0 flex-col gap-6">
-            <Field id="nazev" label="Název" required error={errors.title}>
+            <Field id="nazev" label="Název" error={errors.title}>
               <input
                 id="nazev"
                 value={values.title}
@@ -310,14 +321,13 @@ export function ArticleEditor({
                 }}
                 aria-invalid={errors.title ? true : undefined}
                 aria-describedby={describedBy('nazev', { error: Boolean(errors.title) })}
-                className={`${inputClass} text-[20px] font-bold`}
+                className={titleInputClass}
               />
             </Field>
 
             <Field
               id="adresa"
               label="Adresa článku"
-              required
               hint={slugHint}
               error={errors.slug}
               aside={
@@ -327,7 +337,7 @@ export function ArticleEditor({
                     setSlugTouched(false)
                     update({ slug: slugify(values.title) })
                   }}
-                  className="text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+                  className={linkClass}
                 >
                   Podle názvu
                 </button>
@@ -355,12 +365,13 @@ export function ArticleEditor({
             <Field
               id="perex"
               label="Perex"
+              optional
               hint="Krátké shrnutí pod nadpisem a v přehledu článků."
               error={errors.excerpt}
               aside={
                 <span
-                  className={`text-small tabular-nums ${
-                    values.excerpt.trim().length > EXCERPT_MAX ? 'text-error' : 'text-ink/70'
+                  className={`type-meta tabular-nums ${
+                    values.excerpt.trim().length > EXCERPT_MAX ? 'text-error' : 'text-ink-500'
                   }`}
                 >
                   {values.excerpt.trim().length} / {EXCERPT_MAX}
@@ -385,6 +396,7 @@ export function ArticleEditor({
             <Field
               id="text"
               label="Text článku"
+              optional
               hint="Prázdný řádek = nový odstavec. Adresy začínající https:// se na webu zobrazí jako odkazy."
               error={errors.content}
             >
@@ -398,7 +410,7 @@ export function ArticleEditor({
                   hint: true,
                   error: Boolean(errors.content),
                 })}
-                className={`${inputClass} leading-relaxed`}
+                className={inputClass}
               />
             </Field>
 
@@ -422,30 +434,22 @@ export function ArticleEditor({
           <aside className="flex flex-col gap-10">
             <section aria-labelledby="publikace-nadpis" className="flex flex-col gap-5">
               <PanelHeading id="publikace-nadpis">Publikace</PanelHeading>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  id="publikovano"
-                  type="checkbox"
-                  checked={values.published}
-                  onChange={(event) => {
-                    const published = event.target.checked
-                    update({
-                      published,
-                      publishedAt:
-                        published && !values.publishedAt
-                          ? new Date().toISOString()
-                          : values.publishedAt,
-                    })
-                  }}
-                  className="mt-0.5 size-5 shrink-0 accent-green-deep"
-                />
-                <span>
-                  <span className="block font-bold">Publikováno</span>
-                  <span className="block text-small text-ink/70">
-                    Vypnuté = koncept, vidí ho jen správci.
-                  </span>
-                </span>
-              </label>
+              <CheckboxField
+                id="publikovano"
+                label={<span className="font-bold">Publikováno</span>}
+                hint="Vypnuté = koncept, vidí ho jen správci."
+                checked={values.published}
+                onChange={(event) => {
+                  const published = event.target.checked
+                  update({
+                    published,
+                    publishedAt:
+                      published && !values.publishedAt
+                        ? new Date().toISOString()
+                        : values.publishedAt,
+                  })
+                }}
+              />
               <Field
                 id="datum-publikace"
                 label="Datum publikace"
@@ -458,33 +462,19 @@ export function ArticleEditor({
                   onChange={(publishedAt) => update({ publishedAt })}
                 />
               </Field>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  id="zvyraznit"
-                  type="checkbox"
-                  checked={values.featured}
-                  onChange={(event) => update({ featured: event.target.checked })}
-                  className="mt-0.5 size-5 shrink-0 accent-green-deep"
-                />
-                <span>
-                  <span className="block font-bold">Zvýrazněný článek</span>
-                  <span className="block text-small text-ink/70">
-                    Nejnovější zvýrazněný článek je velký na úvodní stránce.
-                  </span>
-                </span>
-              </label>
+              <CheckboxField
+                id="zvyraznit"
+                label={<span className="font-bold">Zvýrazněný článek</span>}
+                hint="Nejnovější zvýrazněný článek je velký na úvodní stránce."
+                checked={values.featured}
+                onChange={(event) => update({ featured: event.target.checked })}
+              />
             </section>
 
             <section aria-labelledby="zarazeni-nadpis" className="flex flex-col gap-5">
               <PanelHeading id="zarazeni-nadpis">Zařazení</PanelHeading>
-              <Field
-                id="kategorie"
-                label="Kategorie"
-                required
-                hint={categoryNote}
-                error={errors.category}
-              >
-                <select
+              <Field id="kategorie" label="Kategorie" hint={categoryNote} error={errors.category}>
+                <SelectControl
                   id="kategorie"
                   value={values.category}
                   onChange={(event) => update({ category: event.target.value })}
@@ -493,7 +483,6 @@ export function ArticleEditor({
                     hint: Boolean(categoryNote),
                     error: Boolean(errors.category),
                   })}
-                  className={inputClass}
                 >
                   <option value="">Vyberte kategorii</option>
                   {NEWS_CATEGORIES.map((category) => (
@@ -501,10 +490,10 @@ export function ArticleEditor({
                       {category}
                     </option>
                   ))}
-                </select>
+                </SelectControl>
               </Field>
               <Field id="tym" label="Tým" error={errors.teamId}>
-                <select
+                <SelectControl
                   id="tym"
                   value={values.teamId}
                   onChange={(event) => {
@@ -513,7 +502,6 @@ export function ArticleEditor({
                     const match = options.matches.find((option) => option.id === values.matchId)
                     update({ teamId, matchId: match && match.teamSlug === slug ? match.id : '' })
                   }}
-                  className={inputClass}
                 >
                   <option value="">Celý klub</option>
                   {options.teams.map((option) => (
@@ -522,7 +510,7 @@ export function ArticleEditor({
                       {option.active ? '' : ' (neaktivní)'}
                     </option>
                   ))}
-                </select>
+                </SelectControl>
               </Field>
               <Field
                 id="zapas"
@@ -534,7 +522,7 @@ export function ArticleEditor({
                 }
                 error={errors.matchId}
               >
-                <select
+                <SelectControl
                   id="zapas"
                   value={values.matchId}
                   disabled={!team && !values.matchId}
@@ -543,7 +531,6 @@ export function ArticleEditor({
                     hint: true,
                     error: Boolean(errors.matchId),
                   })}
-                  className={inputClass}
                 >
                   <option value="">Bez zápasu</option>
                   {(['upcoming', 'past', 'other'] as const).map((group) => {
@@ -559,7 +546,7 @@ export function ArticleEditor({
                       </optgroup>
                     )
                   })}
-                </select>
+                </SelectControl>
               </Field>
             </section>
 
@@ -581,37 +568,27 @@ export function ArticleEditor({
           </aside>
         </div>
 
-        <div className="sticky bottom-0 z-10 -mx-5 mt-10 border-t border-line bg-paper px-5 py-3 md:-mx-8 md:px-8">
+        <div className={saveBarClass}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Button
               type="submit"
               disabled={saving || busyUploads > 0}
-              className="disabled:cursor-wait disabled:opacity-60"
+              className="disabled:cursor-wait"
             >
               {saving ? 'Ukládám…' : 'Uložit'}
             </Button>
-            <p role="status" aria-live="polite" className="min-w-0 flex-1 text-small">
+            <p role="status" aria-live="polite" className="min-w-0 flex-1 type-small">
               {statusText && (
-                <span
-                  className={
-                    statusText.tone === 'error'
-                      ? 'font-medium text-error'
-                      : statusText.tone === 'success'
-                        ? 'font-bold text-green-deep'
-                        : 'text-ink/70'
-                  }
-                >
-                  {statusText.text}
-                </span>
+                <span className={statusToneClass[statusText.tone]}>{statusText.text}</span>
               )}
             </p>
             {exists && (
-              <span className="flex flex-wrap gap-x-5 gap-y-1 text-small">
+              <span className="flex flex-wrap gap-x-5">
                 <a
                   href={articlePreviewPath(values.id)}
                   target="_blank"
                   rel="noopener"
-                  className="font-bold underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+                  className={linkClass}
                 >
                   Náhled
                   <span className="sr-only"> uložené verze (otevře se v novém okně)</span>
@@ -621,7 +598,7 @@ export function ArticleEditor({
                     href={articleHref({ slug: saved.slug })}
                     target="_blank"
                     rel="noopener"
-                    className="font-bold underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+                    className={linkClass}
                   >
                     Na webu
                     <span className="sr-only"> (otevře se v novém okně)</span>

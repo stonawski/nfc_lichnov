@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { NavLabel } from '@/components/nav-label'
+import { AdminBarText, adminBarLinkClass } from '@/components/admin/admin-header'
 import { ADMIN_HOME, GALLERY_LIST_PATH, NEWS_LIST_PATH } from '@/lib/admin/paths'
 
 type Item = { label: string; href: string; exact?: boolean } | { label: string; soon: true }
@@ -14,8 +14,6 @@ const items: Item[] = [
   { label: 'Galerie', href: GALLERY_LIST_PATH },
   { label: 'Zápasy', soon: true },
 ]
-
-const itemClass = 'flex min-h-11 items-center text-[15px] leading-none font-bold uppercase'
 
 /**
  * Main admin navigation. Sections that are not built yet show greyed out: „Zápasy“ needs a write
@@ -30,11 +28,12 @@ export function AdminNav() {
         {items.map((item) => {
           if ('soon' in item) {
             return (
-              <li key={item.label} className={`${itemClass} gap-2 text-paper/60`}>
+              <li
+                key={item.label}
+                className="flex min-h-11 items-center gap-2 type-nav text-on-dark-subtle"
+              >
                 <span>{item.label}</span>
-                <span className="text-[12px] font-bold tracking-[0.06em] normal-case">
-                  připravujeme
-                </span>
+                <span className="type-meta">připravujeme</span>
               </li>
             )
           }
@@ -46,9 +45,9 @@ export function AdminNav() {
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`group ${itemClass}`}
+                className={adminBarLinkClass}
               >
-                <NavLabel active={active}>{item.label}</NavLabel>
+                <AdminBarText active={active}>{item.label}</AdminBarText>
               </Link>
             </li>
           )

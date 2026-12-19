@@ -4,7 +4,7 @@ import { type ReactNode, useActionState, useRef, useState } from 'react'
 
 import type { DeleteState } from '@/app/admin/(panel)/clanky/actions'
 import { Notice, dangerButtonClass, inputClass } from '@/components/admin/form'
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 type DeleteSectionProps = {
   /** Title of the post or gallery, to be typed to confirm. */
@@ -45,11 +45,11 @@ export function DeleteSection({
   const confirmed = confirmation.trim() === title.trim()
 
   return (
-    <section aria-labelledby="smazat-nadpis" className="mt-16 border-t border-line pt-6">
-      <h2 id="smazat-nadpis" className="text-eyebrow text-error">
+    <section aria-labelledby="smazat-nadpis" className="mt-16 border-t border-sand-200 pt-6">
+      <h2 id="smazat-nadpis" className="type-eyebrow text-error">
         {heading}
       </h2>
-      <p className="mt-2 max-w-[60ch] text-small">{description}</p>
+      <p className="mt-2 max-w-[60ch] type-small">{description}</p>
       <button
         type="button"
         onClick={() => {
@@ -64,13 +64,13 @@ export function DeleteSection({
       <dialog
         ref={dialogRef}
         aria-labelledby="smazat-dialog-nadpis"
-        className="m-auto w-[min(520px,calc(100%-40px))] border border-line bg-paper p-6 text-ink backdrop:bg-ink/60"
+        className="m-auto w-[min(520px,calc(100%-40px))] rounded-lg bg-card p-6 text-ink-900 shadow-lg ring-1 ring-sand-200 backdrop:bg-brand-900/40 sm:rounded-xl sm:p-8"
       >
         <form action={action}>
-          <h2 id="smazat-dialog-nadpis" className="text-display-md text-forest">
+          <h2 id="smazat-dialog-nadpis" className="type-h3 text-brand-900">
             {question}
           </h2>
-          <p className="mt-3 text-small">Pro potvrzení opište název:</p>
+          <p className="mt-3 type-small">Pro potvrzení opište název:</p>
           <p className="mt-2 font-bold">{title}</p>
           <label htmlFor="potvrzeni" className="sr-only">
             {inputLabel}
@@ -92,7 +92,7 @@ export function DeleteSection({
             <button type="submit" disabled={!confirmed || pending} className={dangerButtonClass}>
               {pending ? 'Mažu…' : 'Smazat natrvalo'}
             </button>
-            <Button variant="outline" onClick={() => dialogRef.current?.close()}>
+            <Button variant="light" onClick={() => dialogRef.current?.close()}>
               Zrušit
             </Button>
           </div>

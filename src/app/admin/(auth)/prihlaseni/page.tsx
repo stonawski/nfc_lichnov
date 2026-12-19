@@ -28,8 +28,8 @@ export default async function LoginPage({ searchParams }: PageProps<'/admin/prih
 
   return (
     <>
-      <h1 className="text-display-lg text-forest">Přihlášení</h1>
-      <p className="mt-3 text-small text-ink/80">Správa obsahu webu NFC Lichnov.</p>
+      <h1 className="type-h3 text-brand-900">Přihlášení</h1>
+      <p className="mt-2 type-small text-ink-500">Správa obsahu webu NFC Lichnov.</p>
       {notice && (
         <Notice tone={notice.tone} className="mt-6">
           {notice.text}

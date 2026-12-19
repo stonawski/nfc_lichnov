@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { NewPasswordForm } from '@/components/admin/auth-forms'
-import { Notice } from '@/components/admin/form'
+import { Notice, linkClass } from '@/components/admin/form'
 import { getAccess } from '@/lib/admin/guard'
 import { FORGOT_PASSWORD_PATH } from '@/lib/admin/paths'
 
@@ -18,10 +18,10 @@ export default async function NewPasswordPage() {
 
   return (
     <>
-      <h1 className="text-display-lg text-forest">Nové heslo</h1>
+      <h1 className="type-h3 text-brand-900">Nové heslo</h1>
       {signedIn ? (
         <>
-          <p className="mt-3 text-small text-ink/80">Účet {email}</p>
+          <p className="mt-2 type-small text-ink-500">Účet {email}</p>
           <NewPasswordForm />
         </>
       ) : (
@@ -29,10 +29,7 @@ export default async function NewPasswordPage() {
           <Notice tone="error" className="mt-6">
             Odkaz pro změnu hesla je neplatný nebo vypršel.
           </Notice>
-          <Link
-            href={FORGOT_PASSWORD_PATH}
-            className="mt-6 inline-block text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
-          >
+          <Link href={FORGOT_PASSWORD_PATH} className={`${linkClass} mt-4`}>
             Požádat o nový odkaz
           </Link>
         </>

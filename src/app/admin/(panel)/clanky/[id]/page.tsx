@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { ArticleEditor } from '@/components/admin/article-editor'
+import { BackLink } from '@/components/admin/back-link'
 import { isUuid } from '@/lib/admin/article-form'
 import { requireEditor } from '@/lib/admin/guard'
 import { getArticleForEdit, getEditorOptions } from '@/lib/admin/news'
@@ -29,10 +29,8 @@ export default async function EditArticlePage({
 
   return (
     <>
-      <Link href={NEWS_LIST_PATH} className="text-small font-medium hover:underline">
-        ‹ Články
-      </Link>
-      <div className="mt-4">
+      <BackLink href={NEWS_LIST_PATH}>Články</BackLink>
+      <div className="mt-2">
         <ArticleEditor
           // A different post (or a fresh load) starts a fresh form.
           key={input.id}

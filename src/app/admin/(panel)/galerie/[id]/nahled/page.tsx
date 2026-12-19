@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { Notice } from '@/components/admin/form'
+import { Notice, noticeLinkClass } from '@/components/admin/form'
 import { GalleryPhotos } from '@/components/galleries/gallery-photos'
+import { EmptyState } from '@/components/ui/data-state'
 import { isUuid } from '@/lib/admin/article-form'
 import { getGalleryPreview } from '@/lib/admin/galleries'
 import { requireEditor } from '@/lib/admin/guard'
@@ -33,7 +34,7 @@ export default async function GalleryPreviewPage({
         {gallery.published ? (
           <>
             Náhled uložené verze. Galerie je zveřejněná na{' '}
-            <a href={galleryHref(gallery)} className="font-bold underline underline-offset-4">
+            <a href={galleryHref(gallery)} className={noticeLinkClass}>
               {galleryHref(gallery)}
             </a>
             .
@@ -41,26 +42,28 @@ export default async function GalleryPreviewPage({
         ) : (
           'Náhled skryté galerie. Na webu není, vidí ji jen správci.'
         )}{' '}
-        <Link href={galleryEditPath(id)} className="font-bold underline underline-offset-4">
+        <Link href={galleryEditPath(id)} className={noticeLinkClass}>
           Upravit
         </Link>
       </Notice>
 
       <header className="mt-8 mb-8 md:mb-10">
-        <p className="mb-4 text-eyebrow text-green-deep">Fotogalerie</p>
-        <h1 className="text-display-lg text-forest">{gallery.title}</h1>
-        <p className="mt-3 text-small text-ink/70">
+        <p className="mb-3 type-eyebrow text-brand-600">Fotogalerie</p>
+        <h1 className="type-h2 text-brand-900">{gallery.title}</h1>
+        <p className="mt-3 type-small text-ink-500">
           {[gallery.team?.name, date, photoCount(gallery.photoCount)].filter(Boolean).join(' · ')}
         </p>
         {gallery.description && (
-          <p className="mt-4 max-w-[60ch] text-body-lg">{gallery.description}</p>
+          <p className="mt-4 max-w-[60ch] type-lead">{gallery.description}</p>
         )}
       </header>
 
       {gallery.photos.length > 0 ? (
         <GalleryPhotos title={gallery.title} photos={gallery.photos} />
       ) : (
-        <p className="text-body-lg">V galerii zatím nejsou žádné fotky.</p>
+        <EmptyState title="Galerie je zatím prázdná.">
+          Fotky přidáte v úpravě galerie. Náhled ukazuje uloženou verzi.
+        </EmptyState>
       )}
     </>
   )

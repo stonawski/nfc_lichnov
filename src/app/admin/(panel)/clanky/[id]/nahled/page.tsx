@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { Notice } from '@/components/admin/form'
+import { Notice, noticeLinkClass } from '@/components/admin/form'
 import { ArticleView } from '@/components/news/article-view'
 import { isUuid } from '@/lib/admin/article-form'
 import { requireEditor } from '@/lib/admin/guard'
@@ -34,7 +34,7 @@ export default async function ArticlePreviewPage({
         {post.published ? (
           <>
             Náhled uložené verze. Článek je zveřejněný na{' '}
-            <a href={articleHref(post)} className="font-bold underline underline-offset-4">
+            <a href={articleHref(post)} className={noticeLinkClass}>
               {articleHref(post)}
             </a>
             .
@@ -42,7 +42,7 @@ export default async function ArticlePreviewPage({
         ) : (
           'Náhled konceptu. Článek není zveřejněný, vidí ho jen správci.'
         )}{' '}
-        <Link href={articleEditPath(id)} className="font-bold underline underline-offset-4">
+        <Link href={articleEditPath(id)} className={noticeLinkClass}>
           Upravit
         </Link>
       </Notice>

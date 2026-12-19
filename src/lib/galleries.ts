@@ -27,7 +27,7 @@ export type GallerySummary = {
   /** `galleries.event_date`, the day of the match or event. Null when the admin left it empty. */
   eventDate: string | null
   publishedAt: string | null
-  /** `cover_image`, else the first photo, else null for the forest fallback. */
+  /** `cover_image`, else the first photo, else null for the field photo fallback. */
   coverImage: string | null
   photoCount: number
   team: GalleryTeam | null

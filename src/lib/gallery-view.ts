@@ -55,7 +55,7 @@ export function isClubGalleryMedia(url: string): boolean {
   return url.startsWith(CLUB_GALLERY_MEDIA)
 }
 
-/** Cover of a gallery tile: `cover_image`, else its first photo, else null (forest fallback). */
+/** Cover of a gallery tile: `cover_image`, else its first photo, else null (field photo). */
 export function galleryCover(coverImage: string | null, firstPhoto: string | null): string | null {
   return coverImage?.trim() || firstPhoto?.trim() || null
 }

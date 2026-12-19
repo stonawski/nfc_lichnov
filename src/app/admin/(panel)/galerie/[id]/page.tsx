@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { BackLink } from '@/components/admin/back-link'
 import { GalleryEditor } from '@/components/admin/gallery-editor'
 import { isUuid } from '@/lib/admin/article-form'
 import { getGalleryForEdit } from '@/lib/admin/galleries'
@@ -27,10 +27,8 @@ export default async function EditGalleryPage({
 
   return (
     <>
-      <Link href={GALLERY_LIST_PATH} className="text-small font-medium hover:underline">
-        ‹ Galerie
-      </Link>
-      <div className="mt-4">
+      <BackLink href={GALLERY_LIST_PATH}>Galerie</BackLink>
+      <div className="mt-2">
         <GalleryEditor
           // A different gallery (or a fresh load) starts a fresh form.
           key={input.id}

@@ -8,7 +8,7 @@ Co se designem nemění: datová vrstva, routy, logika adminu a pravidla v CLAUD
 
 **Jak číst.** Všechny hodnoty v tomto souboru platí tak, jak jsou napsané. Kde se liší od Danielova kódu, jde o rozhodnutí z prosince 2026 (dříve „Návrh úpravy NÚ-n"); odkaz NÚ-n v textu vede na řádek tabulky v sekci 13. Kde komponenta uvádí hodnotu mimo škály ze sekcí 2, 3 a 8, platí škála.
 
-**Přechod.** Tokeny verze 1 (`club-green`, `forest`, `paper`, `ink` a další) zůstávají v `src/app/globals.css`, dokud se nepřestyluje celý web; posledním krokem je admin, který je pak odstraní. Nový a přestylovaný kód používá jen tokeny z tohoto souboru. Základní komponenty verze 2 jsou v `src/components/ui/` (tlačítka, štítky, filtry a záložky, pole formulářů, kontejner, hero stránky, nadpis sekce, stavy dat, ikony sítí); komponenty verze 1 v `src/components/*.tsx` zůstávají, dokud je něco používá. Typová škála (sekce 3) je v utilitách `type-*` (`type-h1`, `type-eyebrow`, `type-meta` a další), protože názvy `text-*` ještě patří verzi 1.
+**Tokeny v kódu.** Tokeny verze 1 (`club-green`, `forest`, `paper`, `ink` a další), její utility `text-*` a komponenty jsou od prosince 2026 odstraněné; celý web včetně adminu používá jen tokeny z tohoto souboru (`src/app/globals.css`). Základní komponenty jsou v `src/components/ui/` (tlačítka, štítky, filtry a záložky, pole formulářů, kontejner, hero stránky, nadpis sekce, stavy dat, znak, ikony sítí). Typová škála (sekce 3) je v utilitách `type-*` (`type-h1`, `type-eyebrow`, `type-meta` a další), aby se nepletla s utilitami Tailwindu `text-*` pro velikost a barvu.
 
 Kontrast je počítaný podle WCAG 2.2 (relativní jas sRGB). Průhledné plochy jsou smíchané s podkladem. Text na fotkách je měřený přímo na pixelech fotky `hero-lichnov-field.webp` s filtrem a závoji ze sekce 5.
 
@@ -464,6 +464,17 @@ Každý datový blok (zápasy, tabulka, aktuality, galerie, týmy, statistiky, p
 Sociální sítě: jen odkazy, které jsou v `src/config/club.ts` nebo na `main`. Bílá sekce, nadpis „Navštivte nás na / sociálních sítích.", karta pro každou síť (card, radius lg, min. výška 208 px), ikona v bílé dlaždici 56 px (radius md) v barvě sítě. Najetí: posun o 2 px nahoru a `shadow-soft`; karta se nevyplňuje barvou sítě (bílý text na barvách sítí nemá 4.5:1). Barva sítě jen na ikoně.
 
 E-shop: jen pokud existuje skutečná adresa obchodu. Bílá sekce, obří nápis „FANSHOP" brand-500 /14 (clamp(9rem, 20vw, 20rem)) jako dekorace s `aria-hidden`, vlevo nadpis a tlačítko, vpravo vodorovně posuvné karty produktů 280 až 328 × 480 až 512 px (radius lg, cena ve štítku, název h3, kulatá šipka 44 px).
+
+### Admin
+
+Admin (`/admin`) používá tokeny, pole, tlačítka, štítky a stavy dat z tohoto souboru. Liší se jen tam, kde je pracovním nástrojem, ne prezentací klubu:
+
+- Lišta: brand-900 přes celou šířku s 4 px pruhem brand-500 nahoře, aby se admin nikdy nepletl s veřejným webem. Znak v bílém kruhu 40 px a „Administrace" (subtitle, bílá). Položky 14 px / 600 `on-dark-muted`, najetí a aktivní sekce bílá s 2 px linkou mint pod textem; sekce, která ještě není („Zápasy"), `on-dark-subtle` s doplňkem „připravujeme" (meta). Fokus bílý.
+- Nadpis stránky (H1) má vzhled H2: ve vzhledu H1 by na pracovní obrazovce zabral půlku výšky. Přihlášení a obnova hesla jsou karta card (radius xl, `shadow-soft`, max 460 px) s titulkem h3.
+- Seznamy článků a galerií: bílý rám (radius xl, okraj sand-200), záhlaví eyebrow ink-500, název 16 px / 700 brand-900, stav jako štítek (Publikováno světlý, Koncept a Skrytá stavový). Pole hledání podle Formulářů. Prázdný seznam je prázdný stav.
+- Editor: pole podle Formulářů, povinná pole bez značky, nepovinná „(nepovinné)", název článku nebo galerie 20 px / 700. Nadpisy panelů eyebrow brand-600 nad linkou sand-200. Výběry bez nativní šipky, s ChevronDown ink-500. Ukládací lišta přilepená dole: card s horní linkou sand-200, tmavé tlačítko „Uložit" a stav uložení (úspěch brand-600, chyba `error`, jinak ink-500). Textové akce (Náhled, Podle názvu, Vrátit) ve vzhledu odkazu s výškou 44 px, vedlejší akce světlá tlačítka sm, posun položek ikonová tlačítka 44 px se šipkami. Bez titulní fotky ukazuje náhled fotku hřiště (5.2).
+- Mazání: tlačítko bílé s okrajem a textem `error`, při najetí plné `error`; potvrzovací dialog card (radius xl, `shadow-lg`), překryv brand-900 /40.
+- Zprávy (uloženo, chyba, informace): pole radius lg; úspěch brand-50 a brand-700 s ikonou Check, chyba `error-bg` a `error` s ikonou CircleAlert, informace card s okrajem sand-200.
 
 ### Ikony
 
