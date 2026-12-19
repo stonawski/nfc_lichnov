@@ -16,6 +16,7 @@ import {
   toMatchDetail,
   toMatchView,
 } from '@/lib/match-view'
+import type { SitemapMatch } from '@/lib/sitemap-entries'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -285,6 +286,24 @@ export async function getHomeMatchData(): Promise<HomeTeamMatches[]> {
           .slice(0, HOME_RESULTS),
       }
     })
+}
+
+/** PostgREST returns at most 1000 rows; a season has about 70 matches, so this lasts years. */
+const SITEMAP_MATCH_LIMIT = 1000
+
+/**
+ * Match pages for /sitemap.xml, newest kickoff first: id and the last sync change only. The
+ * inner join keeps out matches the detail page could not show either.
+ */
+export async function getSitemapMatches(): Promise<SitemapMatch[]> {
+  const { data, error } = await createClient()
+    .from('matches')
+    .select('id, updated_at, teams!inner(slug)')
+    .order('playing_at', { ascending: false })
+    .limit(SITEMAP_MATCH_LIMIT)
+
+  if (error) throw new Error(`Loading matches for the sitemap failed: ${error.message}`)
+  return data.map((row) => ({ id: row.id, updatedAt: row.updated_at }))
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

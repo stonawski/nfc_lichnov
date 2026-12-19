@@ -17,7 +17,12 @@ function post(slug: string, overrides: Partial<SitemapPost> = {}): SitemapPost {
 describe('sitemapEntries', () => {
   it('lists the static pages, teams, posts and galleries as absolute URLs', () => {
     const urls = sitemapEntries(
-      { teams: ['muzi', 'starsi-zaci'], posts: [post('vyhra')], galleries: [post('ples')] },
+      {
+        teams: ['muzi', 'starsi-zaci'],
+        posts: [post('vyhra')],
+        galleries: [post('ples')],
+        matches: [],
+      },
       SITE,
     ).map((entry) => entry.url)
 
@@ -38,6 +43,7 @@ describe('sitemapEntries', () => {
         teams: [],
         posts: [post('hotovo'), post('koncept', { published: false })],
         galleries: [post('skryta', { published: false })],
+        matches: [],
       },
       SITE,
     ).map((entry) => entry.url)
@@ -55,6 +61,7 @@ describe('sitemapEntries', () => {
           post('a', { publishedAt: '2026-12-05T08:00:00Z', updatedAt: '2026-12-01T08:00:00Z' }),
         ],
         galleries: [],
+        matches: [],
       },
       SITE,
     ).slice(STATIC_PATHS.length)
@@ -63,16 +70,46 @@ describe('sitemapEntries', () => {
 
   it('omits lastModified without a valid date', () => {
     const [entry] = sitemapEntries(
-      { teams: [], posts: [post('a', { publishedAt: null, updatedAt: 'nesmysl' })], galleries: [] },
+      {
+        teams: [],
+        posts: [post('a', { publishedAt: null, updatedAt: 'nesmysl' })],
+        galleries: [],
+        matches: [],
+      },
       SITE,
     ).slice(STATIC_PATHS.length)
     expect(entry).toEqual({ url: 'https://nfclichnov.cz/aktuality/a' })
   })
 
+  it('lists match pages with the last sync change as lastModified', () => {
+    const entries = sitemapEntries(
+      {
+        teams: [],
+        posts: [],
+        galleries: [],
+        matches: [
+          { id: '490d5253-f8ff-4768-b2ed-cbe7e10ba631', updatedAt: '2026-12-10T19:00:14Z' },
+          { id: 'b5decfe7-8a02-4a67-ac2c-a3f54fb2b4de', updatedAt: null },
+          { id: '', updatedAt: null },
+        ],
+      },
+      SITE,
+    ).slice(STATIC_PATHS.length)
+
+    expect(entries).toEqual([
+      {
+        url: 'https://nfclichnov.cz/zapasy/490d5253-f8ff-4768-b2ed-cbe7e10ba631',
+        lastModified: new Date('2026-12-10T19:00:14Z'),
+      },
+      { url: 'https://nfclichnov.cz/zapasy/b5decfe7-8a02-4a67-ac2c-a3f54fb2b4de' },
+    ])
+  })
+
   it('encodes slugs', () => {
-    const urls = sitemapEntries({ teams: ['a b'], posts: [], galleries: [] }, SITE).map(
-      (entry) => entry.url,
-    )
+    const urls = sitemapEntries(
+      { teams: ['a b'], posts: [], galleries: [], matches: [] },
+      SITE,
+    ).map((entry) => entry.url)
     expect(urls).toContain('https://nfclichnov.cz/tymy/a%20b')
   })
 })

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { galleryHref } from '@/lib/gallery-view'
+import { matchHref } from '@/lib/match-view'
 import { articleHref } from '@/lib/news-view'
 
 /**
@@ -32,19 +33,44 @@ export type SitemapPost = {
   updatedAt: string | null
 }
 
+export type SitemapMatch = {
+  id: string
+  /** `matches.updated_at`: the last time the daily FAČR sync changed the row. */
+  updatedAt: string | null
+}
+
 export type SitemapSources = {
   /** Active teams (`teams.slug`); inactive teams have no page. */
   teams: readonly string[]
   posts: readonly SitemapPost[]
   galleries: readonly SitemapPost[]
+  /** Match detail pages of every state: a fixture page is useful before the match too. */
+  matches: readonly SitemapMatch[]
 }
 
-/** The newer of the two dates, or undefined when neither is a valid date. */
-function lastModified(post: SitemapPost): Date | undefined {
-  const times = [post.updatedAt, post.publishedAt]
+/** The newest valid date of `values`, or undefined when none is a valid date. */
+function newest(...values: (string | null)[]): Date | undefined {
+  const times = values
     .map((value) => (value ? Date.parse(value) : Number.NaN))
     .filter((time) => Number.isFinite(time))
   return times.length ? new Date(Math.max(...times)) : undefined
+}
+
+/** The newer of update and publication. */
+function lastModified(post: SitemapPost): Date | undefined {
+  return newest(post.updatedAt, post.publishedAt)
+}
+
+function matchEntries(matches: readonly SitemapMatch[], siteUrl: URL): MetadataRoute.Sitemap {
+  return matches
+    .filter((match) => match.id)
+    .map((match) => {
+      const modified = newest(match.updatedAt)
+      return {
+        url: new URL(matchHref(match), siteUrl).toString(),
+        ...(modified && { lastModified: modified }),
+      }
+    })
 }
 
 function postEntries(
@@ -70,5 +96,6 @@ export function sitemapEntries(sources: SitemapSources, siteUrl: URL): MetadataR
     ...sources.teams.map((slug) => ({ url: url(`/tymy/${encodeURIComponent(slug)}`) })),
     ...postEntries(sources.posts, articleHref, siteUrl),
     ...postEntries(sources.galleries, galleryHref, siteUrl),
+    ...matchEntries(sources.matches, siteUrl),
   ]
 }
