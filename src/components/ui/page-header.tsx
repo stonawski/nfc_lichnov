@@ -55,7 +55,7 @@ export function HeroFacts({ facts }: { facts: readonly HeroFact[] }) {
           className="flex flex-col-reverse justify-end gap-1 border-b border-brand-900/10 py-4 pr-4"
         >
           <dt className="type-eyebrow text-ink-500">{fact.label}</dt>
-          <dd className="text-[24px] leading-none font-black tracking-[-0.03em] text-brand-900 tabular-nums">
+          <dd className="text-[1.5rem] leading-none font-black tracking-[-0.03em] text-brand-900 tabular-nums">
             {fact.value}
           </dd>
         </div>

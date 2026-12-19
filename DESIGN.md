@@ -175,9 +175,13 @@ Figtree variable (OFL), self-hosted z `src/app/fonts/` přes `next/font/local`, 
 
 Typová škála (NÚ-6, NÚ-15). Velikosti textu jsou jen 12, 14, 16, 18, 20, 24, 30, 36, 48 a 60 px plus display clampy.
 
+Hodnoty v px platí pro výchozí velikost písma prohlížeče (16 px). V kódu jsou všechny velikosti písma v rem (16 px = 1rem: utility `type-*`, jinde `text-[0.875rem]`, nikdy `text-[14px]`), takže větší písmo nastavené v prohlížeči zvětší text spolu s mezerami. Prvky, které musí s větším písmem přestat stát vedle sebe, se přepínají podle rem (dotaz na šířku lišty v headeru, `basis-*`), ne podle px.
+
+\* Spodní mez H1 je v kódu `min(3rem, 16vw − 0.4rem)`: 48 px od šířky 338 px, na užším telefonu (nebo s větším písmem) menší, aby se slovo jako „předpřípravky" vešlo do sloupce celé.
+
 | Styl             | Velikost                         | Váha | Tracking | Řádkování | Použití                                                        |
 | ---------------- | -------------------------------- | ---- | -------- | --------- | -------------------------------------------------------------- |
-| h1               | clamp(3rem, 7vw, 6.5rem)         | 900  | -0.06em  | 0.94      | jediný styl H1: stránky, tým, článek, album                    |
+| h1               | clamp(3rem\*, 7vw, 6.5rem)       | 900  | -0.06em  | 0.94      | jediný styl H1: stránky, tým, článek, album                    |
 | h2               | 30 / 36 / 48 px (base, 640, 768) | 900  | -0.045em | 1.0       | jediný styl H2: sekce, scéna aktualit, velké karty             |
 | h3               | 24 px                            | 800  | -0.03em  | 1.15      | titulky karet a panelů                                         |
 | subtitle         | 20 px                            | 800  | -0.02em  | 1.4       | názvy klubů v kartách, titulky prázdných stavů, položky menu   |
@@ -288,7 +292,7 @@ Sticky, `z-50`, vnější okraj 12 px (od 640 px 20 px vodorovně a 16 px nahoř
 - Uprostřed (od 1024 px) položky nav 14 px / 600 / ink-900, padding 12 × 8 px, výška cíle 44 px. Najetí, fokus a aktivní stránka: text brand-600 a 2 px linka brand-500 pod textem, která se roztáhne zleva (200 ms). Aktivní položka má `aria-current="page"`.
 - Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Otevírají se najetím a klikem (Enter, mezerník), zavírá Esc a odchod fokusu z položky. Fokus z klávesnice panel sám neotevírá, aby Tab neprocházel všechny podpoložky obou panelů. Panel: radius lg, card /95, okraj bílá /85, `shadow-soft`, rozmazání; vyjede o 8 px (420 ms). Týmy: dva sloupce, 432 px, položka s tečkou barvy týmu, názvem 14 px / 600 a nápovědou meta podle obsahu stránky týmu: „Zápasy · hráči · statistiky" u dospělých, „Zápasy · tréninky" u mládeže. Klub: 328 px, položka s názvem, popisem meta a šipkou ArrowUpRight.
 - Vpravo tlačítko „Kontakt" (tmavé, sm).
-- Pod 1024 px ikonové tlačítko menu 44 px, bílé, kulaté, ring sand-200.
+- Pod 1024 px ikonové tlačítko menu 44 px, bílé, kulaté, ring sand-200. Přepíná se podle šířky lišty, ne okna: položky nav a „Kontakt" se ukážou od vnitřní šířky lišty 59.375rem (950 px, lišta při okně 1024 px bez paddingu a okraje), takže s větším písmem zůstane tlačítko menu, dokud se položky do lišty nevejdou.
 
 Obsah navigace (položky, Nábor, E-shop, sítě) se řídí `src/config/navigation.ts` na `next`, ne Danielovým seznamem.
 
@@ -525,6 +529,7 @@ Pohyb jen pro změnu stavu (NÚ-16).
 - Barva nikdy nenese informaci sama: forma má písmena V / R / P, barva týmu stojí vedle názvu, aktivní záložka má i jinou plochu.
 - Obrázky: obsahové s `alt`, dekorativní (kulisa, závoje, náhledy v seznamu) s `alt=""` a `aria-hidden`.
 - Pohyb podle sekce 8. Písmo polí 16 px.
+- Větší písmo v prohlížeči: velikosti v rem (sekce 3). Stránky se ověřují s písmem 150 % (390 px) a 200 % (1440 px): nic se neusekne a stránka se nerozšíří; tabulky se při nedostatku místa posouvají do stran ve svém rámu. Mřížky mají i na mobilu sloupec `grid-cols-1` (`minmax(0, 1fr)`), aby je široký obsah nerozšířil.
 - `lang="cs"`, světlý režim, bez tmavého režimu.
 
 ## 10. Grafiky na sítě a OG obrázek

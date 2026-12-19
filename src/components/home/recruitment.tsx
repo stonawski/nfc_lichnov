@@ -15,7 +15,7 @@ export function HomeRecruitment() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-sand-100 py-16 md:py-24">
       <Container>
-        <div className="grid overflow-hidden rounded-xl bg-brand-900 text-white sm:rounded-2xl lg:grid-cols-2">
+        <div className="grid grid-cols-1 overflow-hidden rounded-xl bg-brand-900 text-white sm:rounded-2xl lg:grid-cols-2">
           <div className="px-6 py-10 sm:px-10 md:py-14 lg:px-14 lg:py-20">
             <p className="mb-3 type-eyebrow text-mint">Nábor dětí</p>
             <h2 id={TITLE_ID} className="type-h2 text-balance">

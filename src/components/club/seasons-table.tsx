@@ -10,8 +10,10 @@ import { plural, type PluralForms } from '@/lib/plural'
  * Frame of the club's record tables (DESIGN.md v2, 7, Klubové stránky, Záznamy a statistiky):
  * white, sand-200 border, radius xl (lg below 640 px), shadow-soft.
  */
+// Scrolls sideways only when an enlarged text makes the table wider than the page; relative keeps
+// the sr-only heading words inside the scrolling frame.
 export const tableFrameClass =
-  'rounded-lg border border-sand-200 bg-white px-4 py-2 shadow-soft sm:rounded-xl sm:px-6 md:px-8'
+  'relative overflow-x-auto rounded-lg border border-sand-200 bg-white px-4 py-2 shadow-soft sm:rounded-xl sm:px-6 md:px-8'
 
 /** Hidden below 768px: phones show sezóna, soutěž, body and umístění, the rest on a second row. */
 const WIDE_ONLY = 'hidden md:table-cell'

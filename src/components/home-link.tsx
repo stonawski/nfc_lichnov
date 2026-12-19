@@ -11,7 +11,7 @@ export function HomeLink() {
   return (
     <Link href="/" className="flex min-h-11 shrink-0 items-center gap-3 rounded-full pr-2">
       <Crest name={club.shortName} src="/brand/logo.svg" className="size-10 sm:size-12" eager />
-      <span className="text-[16px] leading-none font-extrabold tracking-[-0.03em] text-brand-900 max-sm:sr-only">
+      <span className="text-[1rem] leading-none font-extrabold tracking-[-0.03em] text-brand-900 max-sm:sr-only">
         {club.shortName}
       </span>
     </Link>

@@ -17,7 +17,7 @@ const NEW_WINDOW = ' (otevře se v novém okně)'
 
 /** 16 px / 600 on-dark-muted, 44 × 44 px target at least („Areál"); hover white, 2 px right. */
 const linkClass = cx(
-  'inline-flex min-h-11 min-w-11 items-center text-[16px] font-semibold text-on-dark-muted focus-visible:outline-white',
+  'inline-flex min-h-11 min-w-11 items-center text-[1rem] font-semibold text-on-dark-muted focus-visible:outline-white',
   'motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:text-white motion-safe:hover:translate-x-0.5',
 )
 
@@ -105,7 +105,7 @@ export function SiteFooter() {
             label="Kontakt"
             className="sm:col-span-2 lg:col-span-1 lg:border-l lg:border-white/14 lg:pl-12"
           >
-            <p className="text-[16px] font-bold">{club.legalName}</p>
+            <p className="text-[1rem] font-bold">{club.legalName}</p>
             <address className="mt-2 type-small text-on-dark-muted not-italic">
               {club.address.street}, {club.address.zip} {club.address.city}
               <br />

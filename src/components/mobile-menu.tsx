@@ -20,16 +20,16 @@ import {
 } from '@/config/navigation'
 import { cx } from '@/lib/cx'
 
-const DESKTOP = '(min-width: 1024px)'
 const NEW_WINDOW = ' (otevře se v novém okně)'
 
 const rowClass = cx(
-  'flex min-h-12 w-full items-center gap-2 rounded-md px-4 text-left text-[20px] leading-tight font-semibold tracking-[-0.02em]',
+  'flex min-h-12 w-full items-center gap-2 rounded-md px-4 text-left text-[1.25rem] leading-tight font-semibold tracking-[-0.02em]',
   'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out hover:bg-white',
 )
 
 /**
- * Menu below 1024 px (DESIGN.md v2, 7, Mobilní menu): a modal dialog with a panel from the right
+ * Menu below 1024 px, or wherever the nav does not fit the bar (DESIGN.md v2, 7, Mobilní menu;
+ * the bar's container query is in site-header.tsx): a modal dialog with a panel from the right
  * over a blurred brand-900 /25 overlay. The native dialog keeps focus inside and the page inert.
  * Escape, a click outside, the close button and every link close it; focus then returns to the
  * menu button.
@@ -65,15 +65,17 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
     const previousOverflow = root.style.overflow
     root.style.overflow = 'hidden'
 
-    // The dialog is hidden from 1024 px up; close it instead of leaving the page locked.
-    const desktop = window.matchMedia(DESKTOP)
-    function handleDesktop(event: MediaQueryListEvent) {
-      if (event.matches) setOpen(false)
-    }
-    desktop.addEventListener('change', handleDesktop)
+    // Where the nav fits the bar (its container query, site-header.tsx) the menu button and the
+    // dialog are hidden: close it then instead of leaving the page locked. A hidden button has
+    // no boxes, and the observer sees its size drop to zero.
+    const button = buttonRef.current
+    const observer = new ResizeObserver(() => {
+      if (button && button.getClientRects().length === 0) setOpen(false)
+    })
+    if (button) observer.observe(button)
 
     return () => {
-      desktop.removeEventListener('change', handleDesktop)
+      observer.disconnect()
       root.style.overflow = previousOverflow
     }
   }, [open])
@@ -89,7 +91,8 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
       <button
         ref={buttonRef}
         type="button"
-        className={iconButtonClass(false, 'ml-auto lg:hidden')}
+        // The bar's container query (site-header.tsx), not the window width.
+        className={iconButtonClass(false, 'ml-auto @min-[59.375rem]/bar:hidden')}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -107,10 +110,10 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
           buttonRef.current?.focus()
         }}
         onClick={handleDialogClick}
-        className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-3 text-ink-900 backdrop:bg-brand-900/25 backdrop:backdrop-blur-md motion-safe:backdrop:animate-fade-in lg:hidden"
+        className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-3 text-ink-900 backdrop:bg-brand-900/25 backdrop:backdrop-blur-md motion-safe:backdrop:animate-fade-in @min-[59.375rem]/bar:hidden"
       >
         {open && (
-          <div className="ml-auto flex h-full w-full max-w-[448px] flex-col overflow-y-auto overscroll-contain rounded-lg border border-white/70 bg-card p-5 shadow-soft motion-safe:animate-panel-enter sm:rounded-xl">
+          <div className="ml-auto flex h-full w-full max-w-[28rem] flex-col overflow-y-auto overscroll-contain rounded-lg border border-white/70 bg-card p-5 shadow-soft motion-safe:animate-panel-enter sm:rounded-xl">
             <div className="flex items-center justify-between gap-4">
               <HomeLink />
               <button
@@ -279,7 +282,7 @@ function SubLink({
       href={link.href}
       aria-current={ariaCurrent(pathname, link.href, active)}
       className={cx(
-        'flex min-h-11 items-center gap-2 rounded-md px-3 text-[16px] font-medium',
+        'flex min-h-11 items-center gap-2 rounded-md px-3 text-[1rem] font-medium',
         'hover:bg-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
         active ? 'bg-white text-brand-600' : 'text-ink-900',
       )}

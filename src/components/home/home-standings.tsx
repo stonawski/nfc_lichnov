@@ -36,7 +36,7 @@ function Panel({ aside, children }: { aside?: ReactNode; children: ReactNode }) 
   return (
     <section aria-labelledby={TITLE_ID} className="bg-sand-100 py-16 md:py-24">
       <Container>
-        <div className="grid gap-8 rounded-xl bg-brand-900 px-6 py-8 text-white sm:rounded-2xl sm:px-8 md:px-10 md:py-12 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-10">
+        <div className="grid grid-cols-1 gap-8 rounded-xl bg-brand-900 px-6 py-8 text-white sm:rounded-2xl sm:px-8 md:px-10 md:py-12 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-10">
           <div className="lg:sticky lg:top-28">
             <p className="mb-3 type-eyebrow text-mint">Muži · {competition}</p>
             <h2 id={TITLE_ID} className="type-h2 text-balance">

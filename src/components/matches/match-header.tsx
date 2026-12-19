@@ -24,7 +24,7 @@ function capitalize(text: string): string {
 
 /** Club name in the dark match cards (hero and „Nejbližší zápas"); see `Club`. */
 export const clubNameClass =
-  'text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-white xs:type-subtitle md:type-h3'
+  'text-[1rem] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-white xs:type-subtitle md:type-h3'
 
 /**
  * Crest tile 64 / 80 px over the club name, white: 16 px / 800 below 480 px (a column there is

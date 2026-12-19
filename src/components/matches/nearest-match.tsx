@@ -63,7 +63,7 @@ export function NearestMatch({ match }: { match: MatchView }) {
           </h2>
           <span
             aria-hidden="true"
-            className="hidden items-center gap-2 text-[14px] leading-none font-bold text-on-dark-muted group-hover:text-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out sm:inline-flex"
+            className="hidden items-center gap-2 text-[0.875rem] leading-none font-bold text-on-dark-muted group-hover:text-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out sm:inline-flex"
           >
             Detail zápasu
             <ArrowRight
@@ -85,7 +85,7 @@ export function NearestMatch({ match }: { match: MatchView }) {
               <span className="type-countdown whitespace-nowrap tabular-nums">
                 {formatShortDate(match.kickoff)}
               </span>
-              <span className="text-[16px] leading-none font-bold text-mint tabular-nums">
+              <span className="text-[1rem] leading-none font-bold text-mint tabular-nums">
                 {formatTime(match.kickoff)}
               </span>
             </time>

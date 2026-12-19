@@ -39,7 +39,7 @@ export function DarkPanel({
   return (
     <div
       className={cx(
-        'relative isolate grid gap-10 overflow-hidden rounded-xl bg-brand-900 px-6 py-10 text-white shadow-lg sm:rounded-2xl sm:px-10 md:py-14 lg:px-14',
+        'relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-xl bg-brand-900 px-6 py-10 text-white shadow-lg sm:rounded-2xl sm:px-10 md:py-14 lg:px-14',
         aside != null && 'lg:grid-cols-2 lg:items-center lg:gap-14',
         className,
       )}

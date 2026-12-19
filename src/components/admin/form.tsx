@@ -39,7 +39,7 @@ export function SelectControl({
 }
 
 /** The title field of an editor: the same field with 20 px / 700 text. */
-export const titleInputClass = cx(fieldClass, 'text-[20px]! font-bold!')
+export const titleInputClass = cx(fieldClass, 'text-[1.25rem]! font-bold!')
 
 /** The save bar that sticks to the bottom of an editor: card with a sand-200 line on top. */
 export const saveBarClass =

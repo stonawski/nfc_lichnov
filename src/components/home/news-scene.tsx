@@ -178,7 +178,7 @@ export function NewsScene({ posts }: { posts: NewsTeaser[] }) {
                     <span className="type-eyebrow text-mint">
                       {newsCategoryLabel(post.category)}
                     </span>
-                    <span className="line-clamp-2 text-[14px] leading-snug font-extrabold text-white">
+                    <span className="line-clamp-2 text-[0.875rem] leading-snug font-extrabold text-white">
                       {post.title}
                     </span>
                     <PublishedDate

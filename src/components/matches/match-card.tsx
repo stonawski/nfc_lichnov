@@ -15,7 +15,7 @@ function Club({ club }: { club: MatchClub }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-3 text-center">
       <CrestTile name={club.name} src={club.logo} />
-      <span className="text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-brand-900">
+      <span className="text-[1rem] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-brand-900">
         {club.name}
       </span>
     </span>
@@ -49,7 +49,7 @@ function Centre({ match }: { match: MatchView }) {
       <span className="flex min-w-19 flex-col items-center gap-1 rounded-lg bg-brand-50 px-3 py-2 ring-1 ring-brand-900/10 ring-inset">
         <time
           dateTime={match.kickoff.toISOString()}
-          className="text-[16px] leading-none font-black text-brand-900 tabular-nums"
+          className="text-[1rem] leading-none font-black text-brand-900 tabular-nums"
         >
           <span className="sr-only">výkop </span>
           {formatTime(match.kickoff)}
@@ -101,7 +101,7 @@ export function MatchCard({ match, showDate = true, className }: MatchCardProps)
     >
       <span className="flex items-start justify-between gap-4">
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="flex items-center gap-2 text-[14px] leading-[1.4] font-bold text-brand-900">
+          <span className="flex items-center gap-2 text-[0.875rem] leading-[1.4] font-bold text-brand-900">
             <TeamDot slug={match.team.slug} />
             {match.team.name}
           </span>

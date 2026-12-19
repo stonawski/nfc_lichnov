@@ -52,7 +52,7 @@ export default function ContactPage() {
       {/* No surface of its own: below 1024 px the hero photo runs on behind the tiles. */}
       <Container className="pb-16 md:pb-24">
         <h2 className="sr-only">Spojení na klub</h2>
-        <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
           <InfoTile icon={Mail} label="E-mail" value={emailValue} href={clubEmailHref} />
           <InfoTile icon={Phone} label="Telefon" value={club.phone} href={clubPhoneHref} />
           <InfoTile icon={MapPin} label="Adresa hřiště" value={address}>
@@ -69,7 +69,7 @@ export default function ContactPage() {
         className="bg-white py-16 md:py-24"
       >
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
             <SectionHeading
               id={`${FORM_ID}-nadpis`}
               eyebrow={contactFormTexts.eyebrow}

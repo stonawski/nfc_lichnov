@@ -40,7 +40,7 @@ export function ExploreCard({ href, eyebrow, title, text, surface = 'sand' }: Ex
         />
       </div>
       <div className="mt-auto pt-10">
-        <h3 className="type-h2 text-balance text-brand-900">{title}</h3>
+        <h3 className="type-h2 text-balance break-words text-brand-900">{title}</h3>
         <p className="mt-3 type-body text-ink-500">{text}</p>
       </div>
     </Link>
@@ -60,7 +60,7 @@ export function ExploreGrid({
   return (
     <ul
       className={cx(
-        'grid gap-4 md:grid-cols-2 lg:gap-6',
+        'grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6',
         // Four cards stay 2 × 2: four H2 titles in a row would break mid-word at 1024 px.
         links.length === 3 && 'lg:grid-cols-3',
         className,

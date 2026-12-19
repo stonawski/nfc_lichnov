@@ -42,7 +42,7 @@ export function PersonRows({
           </dt>
           <dd
             className={cx(
-              'text-[16px] leading-snug font-extrabold break-words tabular-nums',
+              'text-[1rem] leading-snug font-extrabold break-words tabular-nums',
               onDark ? 'text-white' : 'text-brand-900',
             )}
           >

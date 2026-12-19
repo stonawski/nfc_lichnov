@@ -74,7 +74,7 @@ export function MatchFacts({ match }: { match: MatchView }) {
         {factsOf(match).map(({ term, value }) => (
           <div key={term} className="flex items-baseline justify-between gap-4 py-3">
             <dt className="type-eyebrow text-ink-500">{term}</dt>
-            <dd className="text-right text-[16px] leading-snug font-bold text-brand-900 tabular-nums">
+            <dd className="text-right text-[1rem] leading-snug font-bold text-brand-900 tabular-nums">
               {value}
             </dd>
           </div>
