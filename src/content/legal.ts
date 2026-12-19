@@ -270,6 +270,9 @@ const sections: LegalSection[] = [
         'Cookies vznikají jen po přihlášení do administrace. Udržují přihlášení správců webu (služba Supabase) a po odhlášení nebo vypršení přihlášení zmizí.',
       ),
       text(
+        'Editor článků a galerií v administraci si navíc průběžně odkládá rozepsané a ještě neuložené změny do úložiště prohlížeče (sessionStorage), aby o ně správce nepřišel, když se stránka nečekaně zavře. Zůstávají jen v prohlížeči správce, v tom panelu, kde píše, a smažou se po uložení, po zahození nebo se zavřením panelu. Na veřejných stránkách web nic do prohlížeče neukládá.',
+      ),
+      text(
         'Nepoužíváme analytické, reklamní ani jiné sledovací cookies a nevkládáme cizí měřicí skripty. Proto web nemá lištu se souhlasem s cookies.',
       ),
       text(

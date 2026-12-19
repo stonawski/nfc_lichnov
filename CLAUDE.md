@@ -63,6 +63,11 @@ CI runs install, lint, typecheck, test and build on every PR into `next`.
   iPhone hint; MOV videos are refused with a YouTube hint.
 - Article saves call `updateTag('news')` and `revalidatePath` for /, /aktuality and the post;
   gallery saves `updateTag('galleries')` and /, /galerie and the gallery.
+- Drafts: both editors keep their unsaved values in sessionStorage of the tab (`useDraft` in
+  `src/components/admin/use-draft.ts`, pure helpers in `src/lib/admin/draft.ts`), keyed per id
+  (one key for a new post or gallery, whose draft keeps its id), removed once the form matches
+  the saved version. On return `DraftNotice` offers „Obnovit neuložený text" or „Zahodit".
+  Restored files of the lost session never join `sessionUploads`, so they are never deleted.
 - Matches: editors have no write path in Supabase (no policy the old admin used, no RPC, no
   Edge Function), so there is no match editor and "Zápasy" stays greyed out in the admin nav.
   Never work around it (service role key, new policy) from this repo.
@@ -138,7 +143,8 @@ type scale, components, photography, language and the forbidden list.
   both sides, and names are stripped in the data layer, not only in the UI.
 - Gallery photos are published by the club; the site never adds names to photos of youth players.
 - Public pages set no cookies and use no browser storage; the only cookies are the Supabase
-  session of signed-in editors under /admin. No analytics, tracking or third-party scripts, and
+  session of signed-in editors under /admin. The only browser storage is the admin editors'
+  unsaved draft in sessionStorage (`useDraft`, see Admin), which the cookies section states. No analytics, tracking or third-party scripts, and
   images go through next/image, so a public page contacts no other host until a visitor clicks
   „Přehrát video" (youtube-nocookie, Vimeo dnt). That is why there is no cookie banner.
 - /ochrana-osobnich-udaju (texts in `src/content/legal.ts`, cookies section `#cookies`) states

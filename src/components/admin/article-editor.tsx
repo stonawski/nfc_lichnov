@@ -11,6 +11,7 @@ import {
 } from '@/app/admin/(panel)/clanky/actions'
 import { CoverField } from '@/components/admin/cover-field'
 import { DeleteArticle } from '@/components/admin/delete-article'
+import { DraftNotice } from '@/components/admin/draft-notice'
 import {
   Field,
   PanelHeading,
@@ -25,6 +26,7 @@ import {
 } from '@/components/admin/form'
 import { MediaField } from '@/components/admin/media-field'
 import { StatusChip } from '@/components/admin/news-table'
+import { useDraft } from '@/components/admin/use-draft'
 import { useUnsavedChanges } from '@/components/admin/use-unsaved-changes'
 import { Button } from '@/components/ui/button'
 import { CheckboxField } from '@/components/ui/field'
@@ -38,9 +40,11 @@ import {
   SLUG_MAX,
   SLUG_PATTERN,
   TITLE_MAX,
+  parseArticleInput,
   slugify,
   validateArticle,
 } from '@/lib/admin/article-form'
+import { draftKey } from '@/lib/admin/draft'
 import type { EditorOptions, MatchOption } from '@/lib/admin/news'
 import { articleEditPath, articlePreviewPath } from '@/lib/admin/paths'
 import { fromPragueDateTimeInput, toPragueDateTimeInput } from '@/lib/kickoff'
@@ -159,6 +163,35 @@ export function ArticleEditor({
 
   const dirty = !sameArticle(values, baseline)
   useUnsavedChanges(dirty || busyUploads > 0)
+  const draft = useDraft({
+    storageKey: draftKey('clanek', isNew ? null : initial.id),
+    isNew,
+    initial,
+    values,
+    baseline,
+    dirty,
+    parse: parseArticleInput,
+  })
+
+  /**
+   * Brings back what the tab held before it was closed or discarded. A new post takes the
+   * draft's id, so its uploads stay under news/<id>/. Files of the lost session are not added
+   * to `sessionUploads`: dropping them again leaves them in R2 rather than risk a delete.
+   */
+  function restoreDraft() {
+    const restored = draft.restore()
+    if (!restored) return
+    setValues(restored)
+    setSlugTouched(!isNew || restored.slug !== slugify(restored.title))
+    setErrors({})
+    setStatus(null)
+    document.getElementById('nazev')?.focus()
+  }
+
+  function discardDraft() {
+    draft.discard()
+    document.getElementById('nazev')?.focus()
+  }
 
   // "?ulozeno=1" only carries the message over from /novy; drop it from the address.
   useEffect(() => {
@@ -300,6 +333,14 @@ export function ArticleEditor({
       <h1 className="mt-3 type-h2 text-balance text-brand-900">
         {exists ? saved.title || 'Bez názvu' : 'Nový článek'}
       </h1>
+      {draft.pending && (
+        <DraftNotice
+          kind="clanek"
+          draft={draft.pending}
+          onRestore={restoreDraft}
+          onDiscard={discardDraft}
+        />
+      )}
 
       <form
         noValidate

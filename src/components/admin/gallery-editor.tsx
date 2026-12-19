@@ -11,6 +11,7 @@ import {
   saveGallery,
 } from '@/app/admin/(panel)/galerie/actions'
 import { DeleteSection } from '@/components/admin/delete-section'
+import { DraftNotice } from '@/components/admin/draft-notice'
 import {
   Field,
   Notice,
@@ -26,10 +27,12 @@ import {
 } from '@/components/admin/form'
 import { GalleryPhotosField, type RemovedPhoto } from '@/components/admin/gallery-photos-field'
 import { GalleryStatusChip } from '@/components/admin/gallery-table'
+import { useDraft } from '@/components/admin/use-draft'
 import { useUnsavedChanges } from '@/components/admin/use-unsaved-changes'
 import { Button } from '@/components/ui/button'
 import { CheckboxField } from '@/components/ui/field'
 import { SLUG_MAX, SLUG_PATTERN, slugify } from '@/lib/admin/article-form'
+import { draftKey } from '@/lib/admin/draft'
 import {
   GALLERY_DESCRIPTION_MAX,
   GALLERY_TITLE_MAX,
@@ -37,6 +40,7 @@ import {
   type GalleryFieldErrors,
   type GalleryInput,
   type GalleryPhotoInput,
+  parseGalleryInput,
   validateGallery,
 } from '@/lib/admin/gallery-form'
 import { galleryEditPath, galleryPreviewPath } from '@/lib/admin/paths'
@@ -118,6 +122,37 @@ export function GalleryEditor({
 
   const dirty = useMemo(() => !sameGallery(values, baseline), [values, baseline])
   useUnsavedChanges(dirty || uploading)
+  const draft = useDraft({
+    storageKey: draftKey('galerie', isNew ? null : initial.id),
+    isNew,
+    initial,
+    values,
+    baseline,
+    dirty,
+    parse: parseGalleryInput,
+  })
+
+  /**
+   * Brings back what the tab held before it was closed or discarded, photos and captions
+   * included. A new gallery takes the draft's id, so its photos stay under galleries/<id>/.
+   * Files of the lost session are not added to `sessionUploads`: removing them again leaves
+   * them in R2 rather than risk a delete.
+   */
+  function restoreDraft() {
+    const restored = draft.restore()
+    if (!restored) return
+    setValues(restored)
+    setSlugTouched(!isNew || restored.slug !== slugify(restored.title))
+    setErrors({})
+    setStatus(null)
+    setLastRemoved(null)
+    document.getElementById('nazev')?.focus()
+  }
+
+  function discardDraft() {
+    draft.discard()
+    document.getElementById('nazev')?.focus()
+  }
 
   // "?ulozeno=1" only carries the message over from /nova; drop it from the address.
   useEffect(() => {
@@ -292,6 +327,14 @@ export function GalleryEditor({
       <h1 className="mt-3 type-h2 text-balance text-brand-900">
         {exists ? saved.title || 'Bez názvu' : 'Nová galerie'}
       </h1>
+      {draft.pending && (
+        <DraftNotice
+          kind="galerie"
+          draft={draft.pending}
+          onRestore={restoreDraft}
+          onDiscard={discardDraft}
+        />
+      )}
       {coverDropped && (
         <Notice tone="info" className="mt-6">
           Uložená titulní fotka není mezi fotkami galerie. Dokud nevyberete jinou, je titulní první
