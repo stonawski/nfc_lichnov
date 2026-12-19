@@ -37,7 +37,9 @@ const email = z
   .pipe(z.email('E-mail nemá správný tvar, například jana.novakova@seznam.cz.'))
 
 const PHONE = /^\+?\d{9,15}$/
-const BAD_PHONE = 'Telefon nemá správný tvar, například 604 123 456.'
+/** The example number never breaks across lines (no-break spaces). */
+const EXAMPLE_PHONE = ['604', '123', '456'].join(String.fromCharCode(160))
+const BAD_PHONE = `Telefon nemá správný tvar, například ${EXAMPLE_PHONE}.`
 
 /** Digits with optional spaces and a leading +; kept as typed, checked without the spaces. */
 function phone(required: boolean) {
@@ -68,7 +70,7 @@ function birthYear(now: Date) {
     .string()
     .trim()
     .min(1, 'Chybí rok narození.')
-    .regex(/^\d{4}$/, 'Rok narození napište čtyřmi číslicemi, například 2018.')
+    .regex(/^\d{4}$/, 'Rok narození má mít čtyři číslice, například 2018.')
     .transform(Number)
     .pipe(
       z
@@ -85,7 +87,7 @@ const TEAM_SLUGS = RECRUITMENT_TEAMS.map((team) => team.slug)
 const team = z
   .string()
   .trim()
-  .refine((value) => value === '' || TEAM_SLUGS.includes(value), 'Vyberte tým ze seznamu.')
+  .refine((value) => value === '' || TEAM_SLUGS.includes(value), 'Tým musí být jeden ze seznamu.')
 
 export function recruitmentSchema(now: Date) {
   return z.object({

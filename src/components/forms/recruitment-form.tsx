@@ -12,7 +12,7 @@ import {
   useFormSubmit,
 } from '@/components/forms/form-kit'
 import { SelectField, TextAreaField, TextField } from '@/components/ui/field'
-import { RECRUITMENT_TEAMS, suggestTeam } from '@/config/recruitment'
+import { isAcceptedBirthYear, RECRUITMENT_TEAMS, suggestTeam } from '@/config/recruitment'
 import { recruitmentFormTexts as texts } from '@/content/forms'
 import { sendRecruitmentForm } from '@/lib/forms/actions'
 import { LIMITS, RECRUITMENT_FIELDS, type RecruitmentField } from '@/lib/forms/fields'
@@ -44,7 +44,7 @@ export function RecruitmentForm() {
 }
 
 function RecruitmentFormBody({ onAgain }: { onAgain: () => void }) {
-  const { state, pending, onSubmit } = useFormSubmit(
+  const { state, pending, onSubmit, noticeRef } = useFormSubmit(
     sendRecruitmentForm,
     RECRUITMENT_FIELDS,
     fieldId,
@@ -57,9 +57,17 @@ function RecruitmentFormBody({ onAgain }: { onAgain: () => void }) {
 
   function onYearChange(event: ChangeEvent<HTMLInputElement>) {
     if (teamChosen) return
-    const year = event.target.value.trim()
-    if (!/^\d{4}$/.test(year)) return
-    setTeam(suggestTeam(Number(year), new Date())?.slug ?? '')
+    const value = event.target.value.trim()
+    if (!/^\d{4}$/.test(value)) return
+    const year = Number(value)
+    const now = new Date()
+    // A year the form refuses (2030, 1990) gets no suggestion and clears an earlier one.
+    if (!isAcceptedBirthYear(year, now)) {
+      setTeam('')
+      setSuggested(false)
+      return
+    }
+    setTeam(suggestTeam(year, now)?.slug ?? '')
     setSuggested(true)
   }
 
@@ -173,7 +181,7 @@ function RecruitmentFormBody({ onAgain }: { onAgain: () => void }) {
           maxLength={LIMITS.note}
           error={errors.note}
         />
-        <ProblemNotice status={state.status} texts={texts} />
+        <ProblemNotice status={state.status} texts={texts} ref={noticeRef} />
         <SubmitRow pending={pending} texts={texts} />
       </form>
     </div>

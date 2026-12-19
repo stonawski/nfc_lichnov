@@ -222,7 +222,7 @@ function DropdownItem({ item, pathname, isOpen, onOpenChange }: DropdownItemProp
                       <span
                         className={cx('mt-1 block type-meta text-ink-500', child.team && 'pl-4')}
                       >
-                        {child.team ? 'Zápasy · hráči · statistiky' : child.description}
+                        {child.description}
                       </span>
                     </span>
                     {!child.team && (

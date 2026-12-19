@@ -2,11 +2,19 @@
 
 import { ArrowRight, Check } from 'lucide-react'
 import Link from 'next/link'
-import { type FormEvent, startTransition, useActionState, useEffect, useRef } from 'react'
+import {
+  type FormEvent,
+  type RefObject,
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+} from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Notice, noticeLinkClass } from '@/components/ui/notice'
-import { club, clubEmailHref } from '@/config/club'
+import { club, clubEmailHref, clubPhoneHref } from '@/config/club'
+import { cx } from '@/lib/cx'
 import { type FormTexts, PRIVACY_PATH, privacyLinkText } from '@/content/forms'
 import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/forms/spam'
 import { type FormState, initialFormState } from '@/lib/forms/state'
@@ -16,10 +24,19 @@ type FormAction<F extends string> = (
   formData: FormData,
 ) => Promise<FormState<F>>
 
+type Status = FormState<string>['status']
+
+/** A valid form that still did not reach the club: no config, a failed send, spam check, limit. */
+function isProblem(status: Status): status is Exclude<Status, 'idle' | 'invalid' | 'sent'> {
+  return status !== 'idle' && status !== 'invalid' && status !== 'sent'
+}
+
 /**
  * Runs a form's server action from `onSubmit`: React does not reset the fields (they keep what
  * was typed after an error), and the fill time is measured with the browser's own clock from the
- * first render. After an error the first invalid field gets the focus (DESIGN.md v2, 7, Formuláře).
+ * first render. After an error the first invalid field gets the focus (DESIGN.md v2, 7, Formuláře);
+ * after a problem with sending, the notice with the phone and e-mail does (pass `noticeRef` to
+ * `ProblemNotice`), so the focus never falls back to the page.
  */
 export function useFormSubmit<F extends string>(
   action: FormAction<F>,
@@ -28,12 +45,17 @@ export function useFormSubmit<F extends string>(
 ) {
   const [state, formAction, pending] = useActionState(action, initialFormState<F>())
   const shownAt = useRef<number | null>(null)
+  const noticeRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     shownAt.current = performance.now()
   }, [])
 
   useEffect(() => {
+    if (isProblem(state.status)) {
+      noticeRef.current?.focus()
+      return
+    }
     if (state.status !== 'invalid') return
     const first = fields.find((field) => state.errors[field])
     if (first) document.getElementById(fieldId(first))?.focus()
@@ -48,7 +70,7 @@ export function useFormSubmit<F extends string>(
     startTransition(() => formAction(formData))
   }
 
-  return { state, pending, onSubmit }
+  return { state, pending, onSubmit, noticeRef }
 }
 
 /** The honeypot: hidden from people and screen readers, skipped by the keyboard. */
@@ -62,34 +84,50 @@ export function Honeypot({ idPrefix }: { idPrefix: string }) {
   )
 }
 
-/** Keeps the last word of the sentence on the line of the e-mail. */
+/** Keeps the word before the phone and before the e-mail on their line. */
 const NBSP = '\u00a0'
 
-function ClubEmail() {
+/** „Zavolej nám na 604 277 488 nebo napiš na nfclichnov@seznam.cz." with both as links. */
+function ClubContact({ fallback }: { fallback: FormTexts['fallback'] }) {
   return (
-    <a href={clubEmailHref} className={noticeLinkClass}>
-      {club.email}
-    </a>
+    <>
+      {fallback.call}
+      {NBSP}
+      <a href={clubPhoneHref} className={cx(noticeLinkClass, 'whitespace-nowrap')}>
+        {club.phone}
+      </a>{' '}
+      {fallback.write}
+      {NBSP}
+      <a href={clubEmailHref} className={noticeLinkClass}>
+        {club.email}
+      </a>
+      .
+    </>
   )
 }
 
-/** Error notice for a form that could not be sent, always with the club e-mail as a way out. */
+/**
+ * Error notice for a form that could not be sent, always with the club phone and e-mail as a way
+ * out. It takes the focus (`noticeRef` from `useFormSubmit`).
+ */
 export function ProblemNotice({
   status,
   texts,
+  ref,
 }: {
-  status: FormState<string>['status']
+  status: Status
   texts: FormTexts
+  ref: RefObject<HTMLDivElement | null>
 }) {
-  if (status === 'idle' || status === 'invalid' || status === 'sent') return null
+  if (!isProblem(status)) return null
   return (
-    <Notice tone="error">
-      <p>
-        {texts.problems[status]} {texts.fallback}
-        {NBSP}
-        <ClubEmail />.
-      </p>
-    </Notice>
+    <div ref={ref} tabIndex={-1} className="rounded-lg">
+      <Notice tone="error">
+        <p>
+          {texts.problems[status]} <ClubContact fallback={texts.fallback} />
+        </p>
+      </Notice>
+    </div>
   )
 }
 
@@ -99,9 +137,7 @@ export function NoScriptNotice({ texts }: { texts: FormTexts }) {
     <noscript>
       <Notice tone="info" className="mb-6">
         <p>
-          Formulář potřebuje zapnutý JavaScript. {texts.fallback}
-          {NBSP}
-          <ClubEmail />.
+          Formulář potřebuje zapnutý JavaScript. <ClubContact fallback={texts.fallback} />
         </p>
       </Notice>
     </noscript>

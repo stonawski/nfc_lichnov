@@ -3,7 +3,15 @@
  * `src/config/club.ts`. DESIGN.md v2, 11: calls to parents use „ty".
  */
 
+import { club } from '@/config/club'
 import { bindShortWords } from '@/lib/typography'
+
+/** The club phone with no-break spaces: „604 277 488" never breaks inside the number. */
+const phone = club.phone.replace(/ /g, String.fromCharCode(160))
+
+/** Anchor of the recruitment form on /nabor; team pages link straight to it. */
+export const RECRUITMENT_FORM_ID = 'prihlaska'
+export const recruitmentFormHref = `/nabor#${RECRUITMENT_FORM_ID}`
 
 // ověřit s klubem: the same sentences as the recruitment panel on the home page.
 export const recruitmentLead = bindShortWords(
@@ -24,12 +32,23 @@ export const recruitmentSteps: readonly { title: string; text: string }[] = [
     text: bindShortWords('První trénink je zdarma na zkoušku. Stačí se ozvat a přijít na hřiště.'),
   },
   {
+    // Coaches' own contacts are not on the web (Čeká na ostatní): the club connects parents.
     title: 'Domluv se s trenérem',
     text: bindShortWords(
-      'Trenér poradí, jestli tým sedí, a řekne, jak to v týmu chodí. Kontakt je na stránce týmu.',
+      `Zavolej na ${phone}, spojíme tě s trenérem. Poradí, jestli tým sedí, a řekne, jak to v týmu chodí.`,
     ),
   },
 ].map((step) => ({ ...step, title: bindShortWords(step.title) }))
+
+/** Text of the contact panel in the „Tréninky" section of a youth team page. */
+export const coachContactText = bindShortWords(
+  'Zavolej nebo napiš klubu a domluvíme první trénink. Jména hráčů mládeže na webu neuvádíme, kdo za tým hraje, ví trenér.',
+)
+
+/** Empty staff list of a team page: the club stands in until the coaches are on the page. */
+export const staffEmptyText = bindShortWords(
+  'Trenéry tady brzy představíme. Do té doby tě s trenérem spojí klub.',
+)
 
 /** Dark panel at the end of /nabor. */
 export const recruitmentCall = {

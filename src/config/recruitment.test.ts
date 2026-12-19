@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   birthYearRange,
+  isAcceptedBirthYear,
   RECRUITMENT_TEAMS,
   recruitmentTeam,
   seasonStartYear,
   suggestTeam,
+  youngestFirst,
 } from '@/config/recruitment'
 
 const AUTUMN = new Date(2026, 11, 19) // season 2026/27
@@ -59,6 +61,36 @@ describe('birthYearRange', () => {
   it('accepts children from 3 to 19 in the current year', () => {
     expect(birthYearRange(AUTUMN)).toEqual({ min: 2007, max: 2023 })
     expect(birthYearRange(SPRING)).toEqual({ min: 2008, max: 2024 })
+  })
+})
+
+describe('isAcceptedBirthYear', () => {
+  it('takes only the years of birthYearRange', () => {
+    expect(isAcceptedBirthYear(2023, AUTUMN)).toBe(true)
+    expect(isAcceptedBirthYear(2007, AUTUMN)).toBe(true)
+    // Before the audit fix these got „Předpřípravka" or „Nevím, poraďte" as a suggestion.
+    expect(isAcceptedBirthYear(2024, AUTUMN)).toBe(false)
+    expect(isAcceptedBirthYear(2030, AUTUMN)).toBe(false)
+    expect(isAcceptedBirthYear(1990, AUTUMN)).toBe(false)
+    expect(isAcceptedBirthYear(2018.5, AUTUMN)).toBe(false)
+  })
+})
+
+describe('youngestFirst', () => {
+  it('orders the youth teams from předpřípravka to dorost', () => {
+    const home = ['dorost', 'starsi-zaci', 'starsi-pripravka', 'mladsi-pripravka', 'predpripravka']
+    expect(youngestFirst(home.map((slug) => ({ slug }))).map((team) => team.slug)).toEqual([
+      'predpripravka',
+      'mladsi-pripravka',
+      'starsi-pripravka',
+      'starsi-zaci',
+      'dorost',
+    ])
+  })
+
+  it('keeps unknown teams at the end in their order', () => {
+    const teams = [{ slug: 'veterani' }, { slug: 'dorost' }, { slug: 'zeny' }]
+    expect(youngestFirst(teams).map((team) => team.slug)).toEqual(['dorost', 'veterani', 'zeny'])
   })
 })
 

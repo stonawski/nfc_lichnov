@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Clock3, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock3, Info, Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -12,7 +12,9 @@ import { TwoTone } from '@/components/ui/heading'
 import { InfoTile } from '@/components/ui/info-tile'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { StandingsTable } from '@/components/ui/standings-table'
-import type { TrainingParts } from '@/config/trainings'
+import { club, clubEmailHref, clubPhoneHref } from '@/config/club'
+import { type TrainingParts, trainingsNotice } from '@/config/trainings'
+import { coachContactText, recruitmentFormHref } from '@/content/recruitment'
 import { cx } from '@/lib/cx'
 import type { MatchView } from '@/lib/match-view'
 import type { Standings } from '@/lib/standings'
@@ -175,7 +177,38 @@ export function MatchGroup({
   )
 }
 
-/** Trainings: days, time and place as three tiles; youth teams add the Nábor invitation. */
+/** At 320 px the address wraps after the „@" rather than inside a word. */
+const [emailUser, emailDomain] = club.email.split('@')
+const emailValue = (
+  <>
+    {emailUser}@<wbr />
+    {emailDomain}
+  </>
+)
+
+/**
+ * Club phone and e-mail as two light buttons, for an empty staff list: until the coaches are on
+ * the page, the club puts parents in touch with them.
+ */
+export function ClubContactActions() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      <ButtonLink href={clubPhoneHref} variant="light" size="sm" iconStart={Phone}>
+        <span className="sr-only">Zavolat </span>
+        {club.phone}
+      </ButtonLink>
+      <ButtonLink href={clubEmailHref} variant="light" size="sm" iconStart={Mail}>
+        Napsat e-mail
+      </ButtonLink>
+    </div>
+  )
+}
+
+/**
+ * Trainings: days, time and place (with its map) as three tiles and the remark line. Youth teams
+ * add a dark panel with the club phone and e-mail (the club puts parents in touch with the coach)
+ * and the link to the recruitment form.
+ */
 export function TeamTrainings({
   id,
   training,
@@ -185,6 +218,7 @@ export function TeamTrainings({
   training: TrainingParts | null
   youth: boolean
 }) {
+  const remark = training && [training.remark, trainingsNotice].filter(Boolean).join(' ')
   return (
     <>
       <SectionHeading
@@ -196,32 +230,51 @@ export function TeamTrainings({
       />
       <div className="mt-8 flex flex-col gap-4 lg:gap-6">
         {training ? (
-          <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-            <InfoTile icon={CalendarDays} label="Dny" value={training.days} />
-            <InfoTile icon={Clock3} label="Čas" value={training.time} />
-            <InfoTile icon={MapPin} label="Místo" value={training.place} />
-          </div>
+          <>
+            <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+              <InfoTile icon={CalendarDays} label="Dny" value={training.days} />
+              <InfoTile icon={Clock3} label="Čas" value={training.time} />
+              <InfoTile icon={MapPin} label="Místo" value={training.place}>
+                {training.mapUrl && (
+                  <ButtonLink href={training.mapUrl} external variant="link" size="sm">
+                    Otevřít mapu
+                  </ButtonLink>
+                )}
+              </InfoTile>
+            </div>
+            {remark && (
+              <p className="flex max-w-[70ch] items-start gap-3 type-body text-pretty text-ink-900">
+                <Info size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-brand-600" />
+                {remark}
+              </p>
+            )}
+          </>
         ) : (
           <EmptyState title="Rozpis tréninků chystáme">
             Časy tréninků doplníme na začátku sezóny.
           </EmptyState>
         )}
         {youth && (
-          <div className="flex flex-col gap-5 rounded-lg bg-brand-900 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:rounded-xl md:p-8">
+          <div className="grid gap-6 rounded-lg bg-brand-900 p-6 text-white sm:rounded-xl md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-10">
             <div>
-              <p className="type-subtitle">Soupisku mládeže nezveřejňujeme.</p>
-              <p className="mt-2 max-w-[60ch] type-body text-on-dark-muted">
-                Jména hráčů mládeže na webu neuvádíme. Kdo za tým hraje, ví trenér.
-              </p>
+              <h3 className="type-subtitle">Spojíme tě s trenérem.</h3>
+              <p className="mt-2 max-w-[60ch] type-body text-on-dark-muted">{coachContactText}</p>
+              <div className="mt-6">
+                <ButtonLink href={recruitmentFormHref} variant="on-dark" iconEnd={ArrowRight}>
+                  Přihláška na trénink
+                </ButtonLink>
+              </div>
             </div>
-            <ButtonLink
-              href="/nabor"
-              variant="on-dark"
-              iconEnd={ArrowRight}
-              className="shrink-0 self-start sm:self-auto"
-            >
-              Přijď na trénink
-            </ButtonLink>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+              <InfoTile
+                onDark
+                icon={Phone}
+                label="Telefon"
+                value={club.phone}
+                href={clubPhoneHref}
+              />
+              <InfoTile onDark icon={Mail} label="E-mail" value={emailValue} href={clubEmailHref} />
+            </div>
           </div>
         )}
       </div>

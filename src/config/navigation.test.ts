@@ -27,8 +27,14 @@ describe('getMainNav', () => {
 
   it('gives every team its slug for the colour dot and keeps /tymy as the overview', () => {
     expect(item('Týmy').children).toEqual([
-      { label: 'Muži', href: '/tymy/muzi', team: 'muzi' },
-      { label: 'Dorost', href: '/tymy/dorost', team: 'dorost' },
+      {
+        label: 'Muži',
+        href: '/tymy/muzi',
+        team: 'muzi',
+        description: 'Zápasy · hráči · statistiky',
+      },
+      // Youth pages have no players or statistics (audit round 1).
+      { label: 'Dorost', href: '/tymy/dorost', team: 'dorost', description: 'Zápasy · tréninky' },
     ])
     expect(item('Týmy').overview?.href).toBe('/tymy')
   })

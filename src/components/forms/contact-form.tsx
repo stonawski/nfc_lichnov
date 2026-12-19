@@ -37,7 +37,11 @@ export function ContactForm() {
 }
 
 function ContactFormBody({ onAgain }: { onAgain: () => void }) {
-  const { state, pending, onSubmit } = useFormSubmit(sendContactForm, CONTACT_FIELDS, fieldId)
+  const { state, pending, onSubmit, noticeRef } = useFormSubmit(
+    sendContactForm,
+    CONTACT_FIELDS,
+    fieldId,
+  )
   const { errors } = state
 
   if (state.status === 'sent') {
@@ -95,7 +99,7 @@ function ContactFormBody({ onAgain }: { onAgain: () => void }) {
           maxLength={LIMITS.message}
           error={errors.message}
         />
-        <ProblemNotice status={state.status} texts={texts} />
+        <ProblemNotice status={state.status} texts={texts} ref={noticeRef} />
         <SubmitRow pending={pending} texts={texts} />
       </form>
     </div>
