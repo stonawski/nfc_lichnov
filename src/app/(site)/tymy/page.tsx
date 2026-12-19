@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 
-import { Container } from '@/components/container'
-import { PageHeader } from '@/components/page-header'
 import { TeamGrid } from '@/components/teams/team-grid'
+import { Container } from '@/components/ui/container'
+import { EmptyState, ErrorState } from '@/components/ui/data-state'
+import { PageHeader } from '@/components/ui/page-header'
 import { type HomeTeamTile, getHomeTeams } from '@/lib/teams'
 
 export const metadata: Metadata = {
@@ -19,14 +20,35 @@ async function loadTeams(): Promise<HomeTeamTile[] | null> {
   }
 }
 
+/** The hero of /tymy; loading.tsx repeats it. */
+function TeamsHeader() {
+  return (
+    <PageHeader
+      eyebrow="Týmy"
+      title="Od předpřípravky"
+      accent="po muže."
+      lead="Vyber tým a podívej se na jeho zápasy, tabulku, tréninky a trenéry."
+    />
+  )
+}
+
 export default async function TeamsPage() {
   const teams = await loadTeams()
 
   return (
     <>
-      <PageHeader title="Týmy" lead="Od předpřípravky po muže. Šest týmů, jedno hřiště." />
+      <TeamsHeader />
       <Container className="pb-16 md:pb-24">
-        {teams === null ? <p>Týmy se teď nepodařilo načíst.</p> : <TeamGrid teams={teams} />}
+        <h2 className="sr-only">Seznam týmů</h2>
+        {teams === null ? (
+          <ErrorState />
+        ) : teams.length > 0 ? (
+          <TeamGrid teams={teams} />
+        ) : (
+          <EmptyState title="Týmy právě chystáme">
+            Seznam týmů doplníme na začátku sezóny.
+          </EmptyState>
+        )}
       </Container>
     </>
   )

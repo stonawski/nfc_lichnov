@@ -1,42 +1,112 @@
-import { PhotoTile } from '@/components/photo-tile'
+import { ArrowUpRight } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { TeamDot } from '@/components/ui/team-dot'
 import { teamCompetitionLabel } from '@/config/competitions'
-import { teamColor } from '@/config/teams'
+import { trainingParts } from '@/config/trainings'
 import { cx } from '@/lib/cx'
+import { OUR_CREST } from '@/lib/match-view'
 import type { HomeTeamTile } from '@/lib/teams'
 
+/** The line under the name: when the team trains, the thing parents look for first. */
+function teamLine(slug: string): string {
+  const training = trainingParts(slug)
+  return training ? `Trénink ${training.shortDays} ${training.time}` : 'Zápasy, tabulka a tréninky'
+}
+
 /**
- * Team tile (DESIGN.md section 6, Dlaždice týmu): 3:2 photo or the forest fallback, ink under
- * the text, team name in display-md paper and the competition in small paper 80 %. A 4px bar in
- * the team colour on the left edge. The whole tile links to the team.
+ * Team card (DESIGN.md v2, 7, Týmy): the whole card links to the team. Radius xl, padding 24 /
+ * 32 px, at least 232 px high, lifts 2 px with shadow-soft on hover. The first card (Muži) is dark
+ * with the field photo at 12 % under a gradient and our crest on a white tile; the others are
+ * card with a sand-200 border, white on hover. At the bottom the competition as an eyebrow with
+ * the team dot, the name in the H2 look and the training slot.
  */
-function TeamTile({ team }: { team: HomeTeamTile }) {
+function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean }) {
   return (
-    <PhotoTile
+    <Link
       href={`/tymy/${encodeURIComponent(team.slug)}`}
-      image={team.heroImage}
-      sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-      className="aspect-[3/2]"
+      className={cx(
+        'group relative isolate flex h-full min-h-58 flex-col overflow-hidden rounded-lg p-6 sm:rounded-xl md:p-8',
+        'motion-safe:transition-[translate,box-shadow,background-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5',
+        featured
+          ? 'bg-brand-900 text-white shadow-lg'
+          : 'border border-sand-200 bg-card text-brand-900 hover:bg-white hover:shadow-soft',
+      )}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-1"
-        style={{ backgroundColor: teamColor(team.slug) }}
-      />
-      <span className="tile-scrim flex flex-col gap-1 p-5 [--scrim-fade:64px] md:p-6">
-        <span className="text-display-md">{team.name}</span>
-        <span className="text-small text-paper/80">{teamCompetitionLabel(team.slug)}</span>
-      </span>
-    </PhotoTile>
+      {featured && (
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <Image
+            src="/hero-lichnov-field.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+            className="object-cover opacity-12 brightness-108 contrast-92 saturate-82"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(140deg,rgb(24_53_42/0.98)_0%,rgb(24_53_42/0.88)_65%,rgb(20_83_45/0.82)_100%)]" />
+        </div>
+      )}
+
+      <div className="flex items-start justify-between gap-4">
+        {featured ? (
+          <span className="inline-flex size-16 items-center justify-center rounded-lg bg-white p-2 shadow-lg">
+            <Image
+              src={OUR_CREST}
+              alt=""
+              width={64}
+              height={64}
+              className="size-full object-contain"
+            />
+          </span>
+        ) : (
+          <span />
+        )}
+        <ArrowUpRight
+          size={20}
+          aria-hidden="true"
+          className={cx(
+            'shrink-0 motion-safe:transition-[translate,color] motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5',
+            featured
+              ? 'text-on-dark-muted group-hover:text-white'
+              : 'text-ink-500 group-hover:text-brand-600',
+          )}
+        />
+      </div>
+
+      <div className="mt-auto pt-10">
+        <p
+          className={cx(
+            'flex items-center gap-2 type-eyebrow',
+            featured ? 'text-mint' : 'text-brand-600',
+          )}
+        >
+          <TeamDot slug={team.slug} onDark={featured} />
+          {teamCompetitionLabel(team.slug)}
+        </p>
+        <h3 className="mt-3 type-h2 text-balance">{team.name}</h3>
+        <p
+          className={cx(
+            'mt-3 type-body tabular-nums',
+            featured ? 'text-on-dark-muted' : 'text-ink-500',
+          )}
+        >
+          {teamLine(team.slug)}
+        </p>
+      </div>
+    </Link>
   )
 }
 
-/** Team tiles, 3 columns desktop, 2 tablet, 1 mobile, 16px gap (home page and /tymy). */
+/**
+ * Team cards: 1 column, 2 from 768 px, 3 from 1024 px; 16 px gap, 24 px from 1024 px. Shown on
+ * the home page, /tymy and /klub. The cards are h3s, so place them under an H2 (or the page H1).
+ */
 export function TeamGrid({ teams, className }: { teams: HomeTeamTile[]; className?: string }) {
   return (
-    <ul className={cx('grid gap-4 md:grid-cols-2 lg:grid-cols-3', className)}>
-      {teams.map((team) => (
+    <ul className={cx('grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6', className)}>
+      {teams.map((team, index) => (
         <li key={team.slug}>
-          <TeamTile team={team} />
+          <TeamCard team={team} featured={index === 0} />
         </li>
       ))}
     </ul>

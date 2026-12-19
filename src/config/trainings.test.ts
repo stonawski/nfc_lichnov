@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { trainingLabel, trainings } from '@/config/trainings'
+import { trainingLabel, trainingParts, trainings } from '@/config/trainings'
 
 describe('trainingLabel', () => {
   it('writes the days, times and place', () => {
@@ -22,5 +22,20 @@ describe('trainingLabel', () => {
 
   it('returns null for a team without trainings', () => {
     expect(trainingLabel('veterani')).toBeNull()
+  })
+})
+
+describe('trainingParts', () => {
+  it('splits the slot into days, short days, time and place', () => {
+    expect(trainingParts('muzi')).toEqual({
+      days: 'Úterý a čtvrtek',
+      shortDays: 'út a čt',
+      time: '16:30–18:30',
+      place: 'Hřiště Lichnov',
+    })
+  })
+
+  it('returns null for a team without trainings', () => {
+    expect(trainingParts('veterani')).toBeNull()
   })
 })

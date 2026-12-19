@@ -1,0 +1,287 @@
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { RESULT_LABEL, STATUS_LABEL, matchLabel } from '@/components/matches/match-text'
+import { ButtonLink } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { Container } from '@/components/ui/container'
+import { CrestTile } from '@/components/ui/crest'
+import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdrop'
+import { cx } from '@/lib/cx'
+import { formatShortDate, formatTime } from '@/lib/kickoff'
+import { type MatchClub, type MatchView, OUR_CREST } from '@/lib/match-view'
+import type { FormLetter } from '@/lib/team-view'
+
+export type TeamFact = { label: string; value: string; detail?: string | null }
+
+const FORM_LABEL: Record<FormLetter, string> = { V: 'výhra', R: 'remíza', P: 'prohra' }
+
+/** Form circles (DESIGN.md v2, 7, Týmy): V brand-600 / white, R white / brand-900, P sand-100. */
+const FORM_CLASS: Record<FormLetter, string> = {
+  V: 'bg-brand-600 text-white',
+  R: 'bg-white text-brand-900 ring-1 ring-sand-200 ring-inset',
+  P: 'bg-sand-100 text-ink-500',
+}
+
+/**
+ * Facts under the H1, under a brand-900 /12 line: eyebrow label, value 20 px / 900, detail as
+ * meta. The form comes last as 32 px circles with letters (never for přípravky: the page passes
+ * an empty form).
+ */
+function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
+  if (facts.length === 0 && form.length === 0) return null
+  return (
+    <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-6 border-t border-brand-900/12 pt-6">
+      {facts.map((fact) => (
+        <div key={fact.label} className="flex min-w-28 flex-col">
+          <dt className="type-eyebrow text-ink-500">{fact.label}</dt>
+          <dd className="mt-2 text-[20px] leading-tight font-black tracking-[-0.03em] text-brand-900 tabular-nums">
+            {fact.value}
+          </dd>
+          {fact.detail && (
+            <dd className="mt-1 type-meta text-ink-500 tabular-nums">{fact.detail}</dd>
+          )}
+        </div>
+      ))}
+      {form.length > 0 && (
+        <div className="flex flex-col">
+          <dt className="type-eyebrow text-ink-500">
+            Forma<span className="sr-only">, od nejstaršího zápasu</span>
+          </dt>
+          <dd className="mt-2">
+            <ol className="flex gap-1.5">
+              {form.map((letter, index) => (
+                <li
+                  key={index}
+                  className={cx(
+                    'inline-flex size-8 items-center justify-center rounded-full text-[14px] leading-none font-extrabold',
+                    FORM_CLASS[letter],
+                  )}
+                >
+                  <span aria-hidden="true">{letter}</span>
+                  <span className="sr-only">{FORM_LABEL[letter]}</span>
+                </li>
+              ))}
+            </ol>
+          </dd>
+        </div>
+      )}
+    </dl>
+  )
+}
+
+/**
+ * Crest tile 32 px and the club name (14 px / 700, two lines): the name under the crest below
+ * 640 px, beside it from 640 px, where the home side mirrors it.
+ */
+function StripClub({ club, side }: { club: MatchClub; side: 'home' | 'away' }) {
+  return (
+    <span
+      className={cx(
+        'flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:text-left',
+        side === 'home' && 'sm:flex-row-reverse sm:text-right',
+      )}
+    >
+      <CrestTile name={club.name} src={club.logo} size="sm" />
+      <span className="line-clamp-2 text-[14px] leading-tight font-bold break-words text-brand-900">
+        {club.name}
+      </span>
+    </span>
+  )
+}
+
+/** Score, kickoff day and time, or a status chip (DESIGN.md v2, 7, Stavy zápasu). */
+function StripCentre({ match }: { match: MatchView }) {
+  if (match.score) {
+    return (
+      <span className="text-[24px] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
+        {match.score.home}:{match.score.away}
+        {match.result && <span className="sr-only">, {RESULT_LABEL[match.result]}</span>}
+      </span>
+    )
+  }
+  if (match.status === 'scheduled') {
+    return (
+      <time
+        dateTime={match.kickoff.toISOString()}
+        className="flex flex-col items-center gap-1 text-center whitespace-nowrap tabular-nums"
+      >
+        <span className="type-small font-bold text-brand-900">
+          <span className="sr-only">výkop </span>
+          {formatShortDate(match.kickoff)}
+        </span>
+        <span className="text-[20px] leading-none font-black text-brand-900">
+          {formatTime(match.kickoff)}
+        </span>
+      </time>
+    )
+  }
+  return (
+    <Chip variant={match.status === 'played' ? 'light' : 'status'}>
+      {STATUS_LABEL[match.status]}
+    </Chip>
+  )
+}
+
+/** What the centre shows, as words for the link's accessible name. */
+function centreText(match: MatchView): string {
+  if (match.score) {
+    const score = `${match.score.home}:${match.score.away}`
+    return match.result ? `${score}, ${RESULT_LABEL[match.result]}` : score
+  }
+  if (match.status === 'scheduled') {
+    return `výkop ${formatShortDate(match.kickoff)} ${formatTime(match.kickoff)}`
+  }
+  return STATUS_LABEL[match.status]
+}
+
+type StripItemProps = {
+  label: string
+  match: MatchView | null
+  /** Sentence when there is no match. */
+  empty: string
+  className?: string
+}
+
+/** One half of the strip: the eyebrow, both clubs with the centre, the whole row a link. */
+function StripItem({ label, match, empty, className }: StripItemProps) {
+  if (!match) {
+    return (
+      <div className={cx('flex min-h-11 flex-col justify-center', className)}>
+        <p className="type-eyebrow text-brand-600">{label}</p>
+        <p className="mt-2 type-small text-ink-900">{empty}</p>
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      href={`/zapasy/${match.id}`}
+      aria-label={`${label}: ${matchLabel(match)}, ${centreText(match)}`}
+      className={cx(
+        'group -m-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md p-2 hover:bg-sand-100 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+        className,
+      )}
+    >
+      <span className="flex min-w-0 flex-col">
+        <span className="type-eyebrow text-brand-600">{label}</span>
+        <span className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+          <StripClub club={match.home} side="home" />
+          <StripCentre match={match} />
+          <StripClub club={match.away} side="away" />
+        </span>
+      </span>
+      <ChevronRight
+        size={20}
+        aria-hidden="true"
+        className="shrink-0 text-ink-500 group-hover:text-brand-900 motion-safe:transition-[translate,color] motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover:translate-x-0.5"
+      />
+    </Link>
+  )
+}
+
+type TeamHeroProps = {
+  slug: string
+  name: string
+  /** `teams.hero_image_url`, or null for the field photo. */
+  photo: string | null
+  /** „Okresní přebor Nový Jičín", „Turnaje". */
+  competition: string
+  /** „Dospělí" or „Mládež". */
+  category: string
+  season: string | null
+  facts: TeamFact[]
+  form: FormLetter[]
+  /** Newest played match, or null. */
+  last: MatchView | null
+  /** Next scheduled match that has not kicked off, or null. */
+  next: MatchView | null
+  /** False for přípravky: their last match shows „odehráno", never a score. */
+  recordsScores: boolean
+  /** The team's full programme on /zapasy. */
+  programme: string
+}
+
+/**
+ * Team page hero (DESIGN.md v2, 7, Týmy, and 5.1): the team photo in the backdrop frame (82 %
+ * wide from 1024 px, stronger sand veil), our crest on a white tile, „NFC Lichnov" with the
+ * category and season chips on glass, the competition as an eyebrow, the H1 and the facts. Below
+ * 1024 px the photo starts under the text block. Then the strip with the last result and the
+ * next match on white /90 with blur, and the link to all matches.
+ */
+export function TeamHero({
+  slug,
+  name,
+  photo,
+  competition,
+  category,
+  season,
+  facts,
+  form,
+  last,
+  next,
+  recordsScores,
+  programme,
+}: TeamHeroProps) {
+  return (
+    <header className="relative -mt-21 sm:-mt-22">
+      <PhotoBackdrop team src={photo} />
+      <Container className="pt-33 sm:pt-34 md:pt-42">
+        <div className="lg:max-w-[52%]">
+          <div className="flex items-center gap-4">
+            <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-lg bg-white p-3 shadow-lg sm:size-24">
+              <Image
+                src={OUR_CREST}
+                alt=""
+                width={96}
+                height={96}
+                loading="eager"
+                className="size-full object-contain"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="type-eyebrow text-ink-500">NFC Lichnov</p>
+              <p className="mt-2 flex flex-wrap gap-2">
+                <Chip variant="glass" team={slug}>
+                  {category}
+                </Chip>
+                {season && <Chip variant="glass">Sezóna {season}</Chip>}
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-10 mb-3 type-eyebrow text-brand-600 md:mt-14">{competition}</p>
+          <h1 className="type-h1 text-balance text-brand-900">{name}</h1>
+          <Facts facts={facts} form={form} />
+        </div>
+      </Container>
+
+      <PhotoBackdropBelow team src={photo} />
+
+      <Container className="pb-8 md:pb-10">
+        {/* Below 1024 px the team photo shows here, between the text and the strip. */}
+        <div aria-hidden="true" className="h-36 sm:h-48 lg:hidden" />
+        <div className="mt-8 grid gap-5 rounded-lg bg-white/90 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur-xl ring-inset sm:p-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-8 lg:px-6">
+          <StripItem
+            label="Další zápas"
+            match={next}
+            empty="Zatím nemáme naplánovaný zápas."
+            className="lg:order-3"
+          />
+          <StripItem
+            label={recordsScores ? 'Poslední výsledek' : 'Poslední zápas'}
+            match={last}
+            empty="Zatím nemáme odehraný zápas."
+            className="lg:order-1"
+          />
+          <div className="border-t border-sand-200 pt-4 lg:order-2 lg:border-t-0 lg:pt-0">
+            <ButtonLink href={programme} variant="link" size="sm" iconEnd={ArrowRight}>
+              Všechna utkání
+            </ButtonLink>
+          </div>
+        </div>
+      </Container>
+    </header>
+  )
+}
