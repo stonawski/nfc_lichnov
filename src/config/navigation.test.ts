@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ariaCurrent, findActiveHref, getMainNav, isItemActive } from './navigation'
+import { ariaCurrent, findActiveHref, footerClubNav, getMainNav, isItemActive } from './navigation'
 
 const nav = getMainNav([
   { name: 'Muži', slug: 'muzi' },
@@ -35,6 +35,18 @@ describe('getMainNav', () => {
 
   it('describes every Klub link for the dropdown', () => {
     for (const child of item('Klub').children ?? []) expect(child.description).toBeTruthy()
+  })
+
+  it('lists the club pages in the Klub dropdown and the footer', () => {
+    const clubPages = ['/klub', '/klub/historie', '/klub/statistiky', '/klub/areal']
+    expect(item('Klub').children?.map((child) => child.href)).toEqual(
+      expect.arrayContaining(clubPages),
+    )
+    expect(footerClubNav.map((link) => link.href)).toEqual(expect.arrayContaining(clubPages))
+  })
+
+  it('selects Areál, not O klubu, on the grounds page', () => {
+    expect(findActiveHref('/klub/areal', item('Klub').children ?? [])).toBe('/klub/areal')
   })
 })
 

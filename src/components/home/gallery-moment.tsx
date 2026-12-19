@@ -18,14 +18,32 @@ export type MomentAlbum = {
   meta: string
 }
 
-type GalleryMomentProps = { albums: MomentAlbum[]; titleId: string }
+type GalleryMomentProps = {
+  albums: MomentAlbum[]
+  titleId: string
+  /** Two-tone H2; the home page's „Život klubu / v obrazech." by default. */
+  title?: string
+  accent?: string
+  /** Sentence under the heading. */
+  text?: string
+  /** The button at the bottom; /galerie by default. */
+  link?: { href: string; label: string }
+}
 
 /**
  * Gallery moment (DESIGN.md v2, 7, Galerie): an album cover in a brand-900 panel (radius 2xl, 84 %
  * wide from 1024 px) under a dark card with the heading, the selected album and „Otevřít
- * fotogalerii". The photo never changes by itself; the 44 px arrows switch the album.
+ * fotogalerii". The photo never changes by itself; the 44 px arrows switch the album. With one
+ * album (the club grounds page) the arrows and the counter stay away.
  */
-export function GalleryMoment({ albums, titleId }: GalleryMomentProps) {
+export function GalleryMoment({
+  albums,
+  titleId,
+  title = 'Život klubu',
+  accent = 'v obrazech.',
+  text = 'Zápasy, turnaje, tréninky i chvíle mimo hřiště. Fotky z alb klubu na jednom místě.',
+  link = { href: '/galerie', label: 'Otevřít fotogalerii' },
+}: GalleryMomentProps) {
   const [index, setIndex] = useState(0)
   const album = albums[index]
   const many = albums.length > 1
@@ -50,15 +68,13 @@ export function GalleryMoment({ albums, titleId }: GalleryMomentProps) {
         </span>
         <p className="mt-6 type-eyebrow text-mint">Fotogalerie</p>
         <h2 id={titleId} className="mt-3 type-h2 text-balance">
-          <TwoTone title="Život klubu" accent="v obrazech." onDark />
+          <TwoTone title={title} accent={accent} onDark />
         </h2>
-        <p className="mt-4 type-body text-on-dark-muted">
-          Zápasy, turnaje, tréninky i chvíle mimo hřiště. Fotky z alb klubu na jednom místě.
-        </p>
+        <p className="mt-4 type-body text-on-dark-muted">{text}</p>
 
         <div className="mt-6 border-t border-white/10 pt-5">
           <p className="type-eyebrow text-on-dark-muted tabular-nums">
-            Vybrané album
+            {many ? 'Vybrané album' : 'Album'}
             {many && (
               <>
                 {' '}
@@ -95,8 +111,8 @@ export function GalleryMoment({ albums, titleId }: GalleryMomentProps) {
           )}
         </div>
 
-        <ButtonLink href="/galerie" variant="on-dark" iconEnd={ArrowRight} className="mt-8">
-          Otevřít fotogalerii
+        <ButtonLink href={link.href} variant="on-dark" iconEnd={ArrowRight} className="mt-8">
+          {link.label}
         </ButtonLink>
       </div>
     </div>

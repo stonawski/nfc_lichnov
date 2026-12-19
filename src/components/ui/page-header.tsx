@@ -46,13 +46,13 @@ export function PageHeader({ title, accent, eyebrow, lead, children }: PageHeade
 export type HeroFact = { value: ReactNode; label: string }
 
 /** Facts in a hero: cells split by a brand-900 /10 line, value 24 px / 900, eyebrow label. */
-export function HeroFacts({ facts }: { facts: HeroFact[] }) {
+export function HeroFacts({ facts }: { facts: readonly HeroFact[] }) {
   return (
     <dl className="grid grid-cols-2 border-t border-brand-900/10 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]">
       {facts.map((fact) => (
         <div
           key={fact.label}
-          className="flex flex-col-reverse gap-1 border-b border-brand-900/10 py-4 pr-4"
+          className="flex flex-col-reverse justify-end gap-1 border-b border-brand-900/10 py-4 pr-4"
         >
           <dt className="type-eyebrow text-ink-500">{fact.label}</dt>
           <dd className="text-[24px] leading-none font-black tracking-[-0.03em] text-brand-900 tabular-nums">
