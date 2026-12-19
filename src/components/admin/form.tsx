@@ -75,6 +75,15 @@ export const linkClass = cx(
 /** Notices moved to ui/notice (the public forms use them too). */
 export { Notice, noticeLinkClass } from '@/components/ui/notice'
 
+/**
+ * The youth privacy rule (CLAUDE.md Privacy) inside the hint of every field whose text goes
+ * public: article text, gallery description, photo captions. Bold ink-900, so it stands out
+ * from the rest of the ink-500 hint.
+ */
+export function YouthNamesNote() {
+  return <span className="font-bold text-ink-900">U mládeže nepište jména dětí.</span>
+}
+
 /** Section heading inside the editor's columns: an eyebrow over a sand-200 line. */
 export function PanelHeading({ id, children }: { id: string; children: ReactNode }) {
   return (

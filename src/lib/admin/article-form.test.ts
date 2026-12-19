@@ -4,7 +4,13 @@ import { R2_PUBLIC_ORIGIN } from '@/config/media'
 import {
   type ArticleInput,
   EXCERPT_MAX,
+  FUTURE_PUBLISH_PROBLEM,
+  HEIC_PROBLEM,
+  IPHONE_PHOTO_HINT,
+  MOV_PROBLEM,
+  PUBLISH_AHEAD_TOLERANCE_MS,
   SLUG_MAX,
+  isHeicFile,
   isSupportedVideoUrl,
   normaliseContent,
   ownedObjectKey,
@@ -111,6 +117,24 @@ describe('validateArticle', () => {
 
     const draft = validateArticle(article({ published: false }), NOW)
     expect(draft.ok && draft.row.published_at).toBeNull()
+  })
+
+  it('refuses a published post dated in the future, with a little clock drift allowed', () => {
+    const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000).toISOString()
+
+    const future = validateArticle(article({ published: true, publishedAt: at(60) }), NOW)
+    expect(future.ok).toBe(false)
+    if (!future.ok) expect(future.errors.publishedAt).toBe(FUTURE_PUBLISH_PROBLEM)
+
+    const drift = validateArticle(
+      article({ published: true, publishedAt: at(PUBLISH_AHEAD_TOLERANCE_MS / 60_000) }),
+      NOW,
+    )
+    expect(drift.ok).toBe(true)
+
+    // A draft may keep a future date; it is checked again when it is published.
+    const draft = validateArticle(article({ published: false, publishedAt: at(60 * 24) }), NOW)
+    expect(draft.ok && draft.row.published_at).toBe(at(60 * 24))
   })
 
   it('requires a title, a valid slug and a category from the list', () => {
@@ -234,7 +258,30 @@ describe('uploadProblem', () => {
     expect(uploadProblem({ type: 'image/gif', size: 1000 }, 'media')).toMatch(/Nahrát jde/)
     expect(uploadProblem({ type: 'image/jpeg', size: 13 * 1024 * 1024 }, 'media')).toMatch(/12 MB/)
     expect(uploadProblem({ type: 'video/webm', size: 101 * 1024 * 1024 }, 'media')).toMatch(
-      /100 MB/,
+      /100 MB.*YouTube/,
     )
+  })
+
+  it('explains iPhone files instead of a bare format list', () => {
+    expect(uploadProblem({ type: 'image/heic', size: 1000 }, 'media')).toBe(HEIC_PROBLEM)
+    expect(uploadProblem({ type: '', size: 1000, name: 'IMG_0001.HEIC' }, 'cover')).toBe(
+      HEIC_PROBLEM,
+    )
+    expect(uploadProblem({ type: 'video/quicktime', size: 1000 }, 'media')).toBe(MOV_PROBLEM)
+    expect(uploadProblem({ type: '', size: 1000, name: 'IMG_0002.MOV' }, 'media')).toBe(MOV_PROBLEM)
+    expect(HEIC_PROBLEM).toContain(IPHONE_PHOTO_HINT)
+  })
+})
+
+describe('isHeicFile', () => {
+  it('knows HEIC and HEIF by type or, without a type, by name', () => {
+    for (const type of ['image/heic', 'image/heif', 'image/heic-sequence', 'image/HEIF']) {
+      expect(isHeicFile({ type })).toBe(true)
+    }
+    expect(isHeicFile({ type: '', name: 'IMG_0001.heic' })).toBe(true)
+    expect(isHeicFile({ type: '', name: 'fotka.HEIF' })).toBe(true)
+    expect(isHeicFile({ type: 'image/jpeg', name: 'IMG_0001.jpg' })).toBe(false)
+    expect(isHeicFile({ type: '', name: 'heic.jpg' })).toBe(false)
+    expect(isHeicFile({ type: '' })).toBe(false)
   })
 })

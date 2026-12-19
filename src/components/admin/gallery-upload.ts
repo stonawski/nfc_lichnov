@@ -1,6 +1,6 @@
 import { createGalleryUploadUrl } from '@/app/admin/(panel)/galerie/actions'
 import { UploadError, compressForWeb } from '@/components/admin/upload'
-import { photoUploadProblem } from '@/lib/admin/gallery-form'
+import { isPhotoCandidate, photoUploadProblem } from '@/lib/admin/gallery-form'
 import type { JobFailure } from '@/lib/admin/upload-queue'
 
 /**
@@ -69,7 +69,7 @@ export async function uploadGalleryPhoto(
   original: File,
   onProgress: (fraction: number) => void,
 ): Promise<string> {
-  if (!original.type.startsWith('image/')) {
+  if (!isPhotoCandidate(original)) {
     throw new UploadError(photoUploadProblem(original) ?? 'Tento soubor nejde nahrát.', {
       retryable: false,
     })

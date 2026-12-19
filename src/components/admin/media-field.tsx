@@ -14,7 +14,9 @@ import {
 import { UploadError, acceptFor, uploadArticleFile } from '@/components/admin/upload'
 import {
   type ArticleMedia,
+  IPHONE_PHOTO_HINT,
   MEDIA_MAX,
+  VIDEO_UPLOAD_HINT,
   VIDEO_URL_HINT,
   isSupportedVideoUrl,
 } from '@/lib/admin/article-form'
@@ -130,8 +132,9 @@ export function MediaField({
   return (
     <section aria-labelledby="media-nadpis">
       <PanelHeading id="media-nadpis">Fotky a videa</PanelHeading>
-      <p className="mt-3 type-small text-ink-500">
-        Zobrazí se pod textem článku v tomto pořadí: fotky v mřížce, videa pod nimi.
+      <p className="mt-3 max-w-[70ch] type-small text-ink-500">
+        Zobrazí se pod textem článku v tomto pořadí: fotky v mřížce, videa pod nimi. Víc fotek ze
+        zápasu? Založte galerii a odkaz na ni vložte do textu.
       </p>
 
       {items.length > 0 ? (
@@ -204,11 +207,19 @@ export function MediaField({
           type="button"
           disabled={uploading !== null}
           onClick={() => inputRef.current?.click()}
-          aria-describedby={error ? 'media-chyba' : undefined}
+          aria-describedby={error ? 'media-napoveda media-chyba' : 'media-napoveda'}
           className={smallButtonClass}
         >
           {uploading ? 'Nahrávám…' : 'Nahrát fotky nebo video'}
         </button>
+        <div
+          id="media-napoveda"
+          className="mt-2 flex max-w-[70ch] flex-col gap-1 type-small text-ink-500"
+        >
+          <p>Fotky JPG, PNG, WebP nebo AVIF, video MP4 nebo WebM do 100 MB.</p>
+          <p>{IPHONE_PHOTO_HINT}</p>
+          <p>{VIDEO_UPLOAD_HINT}</p>
+        </div>
         <input
           ref={inputRef}
           type="file"

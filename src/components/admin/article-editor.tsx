@@ -21,6 +21,7 @@ import {
   saveBarClass,
   statusToneClass,
   titleInputClass,
+  YouthNamesNote,
 } from '@/components/admin/form'
 import { MediaField } from '@/components/admin/media-field'
 import { StatusChip } from '@/components/admin/news-table'
@@ -63,13 +64,13 @@ const FIELD_IDS: [ArticleField, string][] = [
   ['title', 'nazev'],
   ['slug', 'adresa'],
   ['excerpt', 'perex'],
-  ['content', 'text'],
-  ['media', 'media'],
   ['publishedAt', 'datum-publikace'],
   ['category', 'kategorie'],
   ['teamId', 'tym'],
   ['matchId', 'zapas'],
   ['coverImage', 'titulni-fotka'],
+  ['content', 'text'],
+  ['media', 'media'],
 ]
 
 function focusFirstError(errors: FieldErrors) {
@@ -308,8 +309,14 @@ export function ArticleEditor({
         }}
         className="mt-8"
       >
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
-          <div className="flex min-w-0 flex-col gap-6">
+        {/*
+          DOM order is the phone order: title, address and perex, then the side panels
+          (publication, category, cover), then the long text and media, so a volunteer on a
+          phone fills in the short fields before the 18-row text. From 1024 px the side panels
+          span both rows of the right column, as before.
+        */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-6">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
             <Field id="nazev" label="Název" error={errors.title}>
               <input
                 id="nazev"
@@ -392,46 +399,9 @@ export function ArticleEditor({
                 className={inputClass}
               />
             </Field>
-
-            <Field
-              id="text"
-              label="Text článku"
-              optional
-              hint="Prázdný řádek = nový odstavec. Adresy začínající https:// se na webu zobrazí jako odkazy."
-              error={errors.content}
-            >
-              <textarea
-                id="text"
-                rows={18}
-                value={values.content}
-                onChange={(event) => update({ content: event.target.value })}
-                aria-invalid={errors.content ? true : undefined}
-                aria-describedby={describedBy('text', {
-                  hint: true,
-                  error: Boolean(errors.content),
-                })}
-                className={inputClass}
-              />
-            </Field>
-
-            <MediaField
-              articleId={values.id}
-              items={values.media}
-              error={errors.media}
-              onChange={(media) => update({ media })}
-              onUploaded={(item: ArticleMedia) => {
-                sessionUploads.current.add(item.url)
-                setValues((current) => ({ ...current, media: [...current.media, item] }))
-              }}
-              onRemove={(item) => {
-                discard(item.url)
-                update({ media: values.media.filter((other) => other.id !== item.id) })
-              }}
-              onBusyChange={onBusyChange}
-            />
           </div>
 
-          <aside className="flex flex-col gap-10">
+          <aside className="flex flex-col gap-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <section aria-labelledby="publikace-nadpis" className="flex flex-col gap-5">
               <PanelHeading id="publikace-nadpis">Publikace</PanelHeading>
               <CheckboxField
@@ -453,7 +423,7 @@ export function ArticleEditor({
               <Field
                 id="datum-publikace"
                 label="Datum publikace"
-                hint="Při prvním zveřejnění se nastaví na teď. Podle něj se řadí články."
+                hint="Při prvním zveřejnění se nastaví na teď. Podle něj se řadí články. Budoucí datum web zatím neumí."
                 error={errors.publishedAt}
               >
                 <PublishedAtInput
@@ -566,6 +536,50 @@ export function ArticleEditor({
               onBusyChange={onBusyChange}
             />
           </aside>
+
+          <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
+            <Field
+              id="text"
+              label="Text článku"
+              optional
+              hint={
+                <>
+                  Prázdný řádek = nový odstavec. Adresy začínající https:// se na webu zobrazí jako
+                  odkazy. <YouthNamesNote />
+                </>
+              }
+              error={errors.content}
+            >
+              <textarea
+                id="text"
+                rows={18}
+                value={values.content}
+                onChange={(event) => update({ content: event.target.value })}
+                aria-invalid={errors.content ? true : undefined}
+                aria-describedby={describedBy('text', {
+                  hint: true,
+                  error: Boolean(errors.content),
+                })}
+                className={inputClass}
+              />
+            </Field>
+
+            <MediaField
+              articleId={values.id}
+              items={values.media}
+              error={errors.media}
+              onChange={(media) => update({ media })}
+              onUploaded={(item: ArticleMedia) => {
+                sessionUploads.current.add(item.url)
+                setValues((current) => ({ ...current, media: [...current.media, item] }))
+              }}
+              onRemove={(item) => {
+                discard(item.url)
+                update({ media: values.media.filter((other) => other.id !== item.id) })
+              }}
+              onBusyChange={onBusyChange}
+            />
+          </div>
         </div>
 
         <div className={saveBarClass}>
@@ -582,6 +596,11 @@ export function ArticleEditor({
                 <span className={statusToneClass[statusText.tone]}>{statusText.text}</span>
               )}
             </p>
+            {!exists && (
+              <span className="type-small text-ink-500">
+                Náhled půjde otevřít po prvním uložení.
+              </span>
+            )}
             {exists && (
               <span className="flex flex-wrap gap-x-5">
                 <a

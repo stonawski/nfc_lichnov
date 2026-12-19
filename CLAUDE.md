@@ -57,6 +57,10 @@ CI runs install, lint, typecheck, test and build on every PR into `next`.
   R2. Gallery photos upload three at a time (`src/lib/admin/upload-queue.ts`). R2 files are
   deleted (`media-delete`) only after the save that stops using them succeeded completely, and
   only keys under `news/<article id>/` or `galleries/<gallery id>/`.
+- Public news queries do not filter by `published_at`, so a published article dated in the
+  future is refused (`FUTURE_PUBLISH_PROBLEM` in `src/lib/admin/article-form.ts`); there is no
+  scheduled publishing. HEIC photos are tried (Safari converts them) and otherwise get an
+  iPhone hint; MOV videos are refused with a YouTube hint.
 - Article saves call `updateTag('news')` and `revalidatePath` for /, /aktuality and the post;
   gallery saves `updateTag('galleries')` and /, /galerie and the gallery.
 - Matches: editors have no write path in Supabase (no policy the old admin used, no RPC, no
