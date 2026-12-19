@@ -1,9 +1,7 @@
-import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 
+import { NotFoundContent } from '@/components/not-found-content'
 import { SiteChrome } from '@/components/site-chrome'
-import { ButtonLink } from '@/components/ui/button'
-import { PageHeader } from '@/components/ui/page-header'
 
 export const metadata: Metadata = {
   title: 'Stránka nenalezena',
@@ -11,24 +9,14 @@ export const metadata: Metadata = {
 }
 
 /**
- * Unknown URLs and `notFound()` from public pages land here, inside the root layout but outside
- * the (site) layout, so the page brings the public header and footer itself.
+ * Unknown URLs land here, inside the root layout but outside the (site) layout, so the page
+ * brings the public header and footer itself. `notFound()` from a public page renders
+ * `(site)/not-found.tsx` instead, which must not add the chrome a second time.
  */
 export default function NotFound() {
   return (
     <SiteChrome>
-      <PageHeader
-        eyebrow="Chyba 404"
-        title="Stránka"
-        accent="nenalezena."
-        lead="Odkaz je neplatný, nebo stránka už neexistuje."
-      >
-        <ButtonLink href="/" iconStart={ArrowLeft}>
-          Zpět na úvod
-        </ButtonLink>
-      </PageHeader>
-      {/* Room for the photo below 1024 px, which runs on under the hero. */}
-      <div className="h-60 lg:h-0" />
+      <NotFoundContent />
     </SiteChrome>
   )
 }

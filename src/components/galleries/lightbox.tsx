@@ -284,7 +284,8 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby={titleId}
+      // The title only exists while a photo is shown; the closed dialog points at nothing.
+      aria-labelledby={photo ? titleId : undefined}
       // Clicks on the photo or around it keep focus in the dialog.
       tabIndex={-1}
       onCancel={(event) => {

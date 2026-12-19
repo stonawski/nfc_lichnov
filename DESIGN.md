@@ -286,7 +286,7 @@ Sticky, `z-50`, vnější okraj 12 px (od 640 px 20 px vodorovně a 16 px nahoř
 
 - Vlevo znak a slovo „NFC Lichnov" (sekce 4).
 - Uprostřed (od 1024 px) položky nav 14 px / 600 / ink-900, padding 12 × 8 px, výška cíle 44 px. Najetí, fokus a aktivní stránka: text brand-600 a 2 px linka brand-500 pod textem, která se roztáhne zleva (200 ms). Aktivní položka má `aria-current="page"`.
-- Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Otevírají se najetím, fokusem i klikem (Enter, mezerník), zavírá Esc. Panel: radius lg, card /95, okraj bílá /85, `shadow-soft`, rozmazání; vyjede o 8 px (420 ms). Týmy: dva sloupce, 432 px, položka s tečkou barvy týmu, názvem 14 px / 600 a nápovědou meta „Zápasy · hráči · statistiky". Klub: 328 px, položka s názvem, popisem meta a šipkou ArrowUpRight.
+- Rozbalovací položky (Týmy, Klub) mají šipku ChevronDown, která se při otevření otočí. Otevírají se najetím a klikem (Enter, mezerník), zavírá Esc a odchod fokusu z položky. Fokus z klávesnice panel sám neotevírá, aby Tab neprocházel všechny podpoložky obou panelů. Panel: radius lg, card /95, okraj bílá /85, `shadow-soft`, rozmazání; vyjede o 8 px (420 ms). Týmy: dva sloupce, 432 px, položka s tečkou barvy týmu, názvem 14 px / 600 a nápovědou meta „Zápasy · hráči · statistiky". Klub: 328 px, položka s názvem, popisem meta a šipkou ArrowUpRight.
 - Vpravo tlačítko „Kontakt" (tmavé, sm).
 - Pod 1024 px ikonové tlačítko menu 44 px, bílé, kulaté, ring sand-200.
 
@@ -446,7 +446,7 @@ Hero jako hero stránky s fakty. Sekce střídají bílou, sand-100 a tmavé pan
 
 - Rozcestník (ExploreCard): sand-100 na bílé sekci, card na sand-100, radius xl, min. výška 248 px, eyebrow, ArrowUpRight v rohu, název ve vzhledu H2, text body; najetí bílá, `shadow-soft`, posun o 2 px nahoru.
 - Číslo (StatCard): card, okraj sand-200, radius xl, číslo figure, popisek eyebrow.
-- Kontakt (ContactCard): card, radius xl, ikona v dlaždici 48 px brand-50 / brand-700 (radius md), popisek eyebrow, hodnota subtitle (odkaz: najetí brand-600 a podtržení).
+- Kontakt (ContactCard): card, radius xl, ikona v dlaždici 48 px brand-50 / brand-700 (radius md), popisek eyebrow, hodnota subtitle. Dlaždice s odkazem (e-mail, telefon, stránka) je odkazem celá, aby cíl měl aspoň 44 px, a na konci má ChevronRight brand-600 (odkaz ven ArrowUpRight), protože na dotykovém displeji najetí není; najetí bílá, `shadow-soft`, hodnota brand-600 a podtržení. Dlouhá hodnota (e-mail při 320 px) se zalomí kdekoli, stránku nerozšíří.
 - Osoby (PersonRow): řádky s rolí (eyebrow, sloupec 160 px) a jménem 16 px / 800.
 - Záznamy a statistiky klubu: karty radius xl, `shadow-soft`, tabulky jako u týmu, přepínač žebříčků (segmentová skupina).
 
@@ -468,7 +468,7 @@ Veřejné formuláře (Kontakt, Nábor): bílá sekce, vlevo nadpis sekce (od 10
 
 Každý datový blok (zápasy, tabulka, aktuality, galerie, týmy, statistiky, partneři) má všechny tři stavy:
 
-- Načítání: skeleton ve tvaru výsledného obsahu (řádky 80 px radius lg, karty ve tvaru karet), bílá, okraj sand-200, lesk přejíždějící 1.4 s (pod `prefers-reduced-motion` stojí). Skeleton se ukáže až po 150 ms. Kontejner má `aria-busy="true"` a skrytý text „Načítám…".
+- Načítání: skeleton ve tvaru výsledného obsahu (řádky 80 px radius lg, karty ve tvaru karet), bílá, okraj sand-200, lesk přejíždějící 1.4 s (pod `prefers-reduced-motion` stojí). Skeleton se ukáže až po 150 ms. Kontejner má `aria-busy="true"` a skrytý text „Načítám…". Načítání celé stránky (`loading.tsx`) je vysoké aspoň jednu obrazovku (`PageLoading`): React u velkých stránek ukáže nejdřív tuto zálohu a stránku dosadí až po chvíli, a kratší záloha by nechala pás partnerů a patičku v obraze, takže by je dosazení posunulo (CLS).
 - Prázdný stav: card, okraj sand-200, radius xl, padding 40 × 24 px, uprostřed proužek 40 × 4 px brand-500, titulek subtitle brand-900, text body ink-500. Věta říká, co se děje a co bude dál, například „Pro tento tým zatím nemáme naplánovaný zápas. Rozpis doplníme, jakmile ho svaz zveřejní."
 - Chyba: stejný tvar, okraj `error-line`, pozadí `error-bg`, proužek `error-accent`, titulek „Tohle se nepodařilo načíst", text „Zkuste stránku načíst znovu. Když to nepomůže, napište nám." a tlačítko „Zkusit znovu" (tmavé, sm). Nikdy technický kód nebo výpis chyby. Chyba jednoho bloku nerozbije zbytek stránky.
 - Na tmavé ploše: vnitřní pole bílá /6, okraj bílá /16, text bílý a `on-dark-muted`.

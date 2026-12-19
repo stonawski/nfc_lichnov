@@ -1,5 +1,5 @@
 import { Container } from '@/components/ui/container'
-import { Skeleton } from '@/components/ui/data-state'
+import { PageLoading, Skeleton } from '@/components/ui/data-state'
 
 /**
  * While an album loads: the dark hero surface and photo-shaped blocks in the columns, so the page
@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/data-state'
  */
 export default function AlbumLoading() {
   return (
-    <>
+    <PageLoading>
       <div
         aria-hidden="true"
         className="-mt-21 min-h-120 bg-brand-900 sm:-mt-22 sm:min-h-132 lg:min-h-112"
@@ -23,6 +23,6 @@ export default function AlbumLoading() {
           />
         </Container>
       </div>
-    </>
+    </PageLoading>
   )
 }

@@ -102,6 +102,16 @@ type SkeletonProps = {
 }
 
 /**
+ * Root of a route's `loading.tsx`: at least one screen tall. React streams large pages with the
+ * loading fallback first and swaps the page in a moment later; a short fallback leaves the
+ * partner strip and the footer in view, and the swap pushes them down (CLS 0.13 on /tymy/muzi,
+ * audit round 1). With the fallback a screen tall they wait below the fold.
+ */
+export function PageLoading({ children }: { children: ReactNode }) {
+  return <div className="min-h-svh">{children}</div>
+}
+
+/**
  * Loading placeholder in the shape of the content. It shows after 150 ms, the sheen stops under
  * reduced motion, and screen readers hear „Načítám…" once.
  */

@@ -15,15 +15,15 @@ import { cx } from '@/lib/cx'
 
 const NEW_WINDOW = ' (otevře se v novém okně)'
 
-/** 16 px / 600 on-dark-muted, 44 px target; hover white and 2 px to the right. */
+/** 16 px / 600 on-dark-muted, 44 × 44 px target at least („Areál"); hover white, 2 px right. */
 const linkClass = cx(
-  'inline-flex min-h-11 items-center text-[16px] font-semibold text-on-dark-muted focus-visible:outline-white',
+  'inline-flex min-h-11 min-w-11 items-center text-[16px] font-semibold text-on-dark-muted focus-visible:outline-white',
   'motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:text-white motion-safe:hover:translate-x-0.5',
 )
 
 /** Links in the bottom meta line: 12 px on-dark-subtle, 44 px target, hover white. */
 const metaLinkClass =
-  'inline-flex min-h-11 items-center hover:text-white focus-visible:outline-white'
+  'inline-flex min-h-11 min-w-11 items-center hover:text-white focus-visible:outline-white'
 
 function Column({
   id,

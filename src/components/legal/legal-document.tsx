@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 
-import { PersonRows } from '@/components/club/person-rows'
+import { personRowLinkClass, PersonRows } from '@/components/club/person-rows'
 import type { Inline, LegalBlock, LegalSection } from '@/content/legal'
 import { cx } from '@/lib/cx'
 
@@ -9,7 +9,15 @@ import { cx } from '@/lib/cx'
 const inlineLinkClass =
   'font-semibold text-brand-600 underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-900 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out'
 
-function InlineParts({ parts }: { parts: readonly Inline[] }) {
+/** `standalone`: the parts are a fact row's whole value, not a sentence (44 px link targets). */
+function InlineParts({
+  parts,
+  standalone = false,
+}: {
+  parts: readonly Inline[]
+  standalone?: boolean
+}) {
+  const linkClass = cx(inlineLinkClass, standalone && personRowLinkClass)
   return parts.map((part, index) => {
     if (typeof part === 'string') return part
     const key = `${index}-${part.href}`
@@ -20,7 +28,7 @@ function InlineParts({ parts }: { parts: readonly Inline[] }) {
           href={part.href}
           target="_blank"
           rel="noopener noreferrer"
-          className={inlineLinkClass}
+          className={linkClass}
         >
           {part.label}
           <span className="sr-only"> (otevře se v novém okně)</span>
@@ -30,13 +38,13 @@ function InlineParts({ parts }: { parts: readonly Inline[] }) {
     // mailto: and tel: are plain anchors; pages go through next/link.
     if (/^[a-z]+:/.test(part.href)) {
       return (
-        <a key={key} href={part.href} className={cx(inlineLinkClass, 'tabular-nums')}>
+        <a key={key} href={part.href} className={cx(linkClass, 'tabular-nums')}>
           {part.label}
         </a>
       )
     }
     return (
-      <Link key={key} href={part.href} className={inlineLinkClass}>
+      <Link key={key} href={part.href} className={linkClass}>
         {part.label}
       </Link>
     )
@@ -67,7 +75,7 @@ function Block({ block }: { block: LegalBlock }) {
           className="rounded-lg border border-sand-200 bg-card p-5 sm:rounded-xl sm:p-6"
           rows={block.rows.map((row) => ({
             role: row.term,
-            value: <InlineParts parts={[row.value]} />,
+            value: <InlineParts parts={[row.value]} standalone />,
           }))}
         />
       )

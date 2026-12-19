@@ -83,12 +83,17 @@ export function GalleryMoment({
             )}
           </p>
           <div aria-live="polite">
+            {/* 44 px target (the title alone is 24 px tall, „Týmy" 51 px wide); the arrow shows
+                it is a link on touch screens, where the hover underline never appears. */}
             <p className="mt-2 type-subtitle">
               <Link
                 href={album.href}
-                className="underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-mint focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
+                className="group -my-2.5 inline-flex min-h-11 min-w-11 items-center gap-2 focus-visible:outline-white"
               >
-                {album.title}
+                <span className="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-mint motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out">
+                  {album.title}
+                </span>
+                <ArrowRight size={20} aria-hidden="true" className="shrink-0 text-mint" />
               </Link>
             </p>
             <p className="mt-1 type-meta text-on-dark-muted tabular-nums">{album.meta}</p>
