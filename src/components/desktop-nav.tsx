@@ -38,8 +38,9 @@ function ItemText({ active, children }: { active: boolean; children: ReactNode }
 }
 
 /**
- * Main navigation from 1024 px. Týmy and Klub open a dropdown on hover, on keyboard focus and on
- * click (Enter, Space); Escape closes it, and it closes on every route change.
+ * Main navigation from 1024 px. Týmy and Klub open a dropdown on hover and on click (Enter,
+ * Space); Escape closes it, and it closes on every route change. Keyboard focus alone does not
+ * open it, so Tab walks the bar's items, not every link inside both panels.
  */
 export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
@@ -114,14 +115,12 @@ type DropdownItemProps = {
   onOpenChange: (open: boolean) => void
 }
 
-type OpenedBy = 'hover' | 'focus' | 'click'
+type OpenedBy = 'hover' | 'click'
 
 function DropdownItem({ item, pathname, isOpen, onOpenChange }: DropdownItemProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
-  // What opened the panel: a click on a panel that hover or focus opened keeps it open.
+  // What opened the panel: a click on a panel that hover opened keeps it open.
   const openedBy = useRef<OpenedBy | null>(null)
-  // Set while Escape moves focus back to the trigger, so that focus does not reopen it.
-  const refocusing = useRef(false)
   const children = item.children ?? []
   const active = isItemActive(pathname, item)
   const activeChild = findActiveHref(pathname, children)
@@ -147,11 +146,7 @@ function DropdownItem({ item, pathname, isOpen, onOpenChange }: DropdownItemProp
     if (event.key !== 'Escape' || !isOpen) return
     event.preventDefault()
     close()
-    if (document.activeElement !== triggerRef.current) {
-      refocusing.current = true
-      triggerRef.current?.focus()
-      refocusing.current = false
-    }
+    if (document.activeElement !== triggerRef.current) triggerRef.current?.focus()
   }
 
   return (
@@ -172,12 +167,6 @@ function DropdownItem({ item, pathname, isOpen, onOpenChange }: DropdownItemProp
         className={itemClass}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        onFocus={(event) => {
-          // Keyboard focus opens the panel; a mouse press focuses too, but hover already did.
-          if (!refocusing.current && !isOpen && event.currentTarget.matches(':focus-visible')) {
-            openBy('focus')
-          }
-        }}
         onClick={handleClick}
       >
         <ItemText active={active}>{item.label}</ItemText>

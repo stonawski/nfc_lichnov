@@ -95,7 +95,9 @@ export function Tabs({
               role="tab"
               id={tabId(idPrefix, item.id)}
               aria-selected={selected}
-              aria-controls={tabPanelId(idPrefix, item.id)}
+              // Only the selected tab's panel is rendered: point at it from that tab alone, so
+              // no aria-controls names an id missing from the page.
+              aria-controls={selected ? tabPanelId(idPrefix, item.id) : undefined}
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(item.id)}
               onKeyDown={(event) => onKeyDown(event, index)}

@@ -2,11 +2,12 @@ import { Container } from '@/components/ui/container'
 
 /**
  * While a team page loads: the shape of the team hero (crest tile, title, facts) and the match
- * strip, instead of the /tymy list skeleton.
+ * strip, instead of the /tymy list skeleton. A screen tall at least, like `PageLoading` (the
+ * team page is the largest one React streams in after its fallback).
  */
 export default function TeamLoading() {
   return (
-    <div aria-busy="true" className="-mt-21 sm:-mt-22">
+    <div aria-busy="true" className="-mt-21 min-h-svh sm:-mt-22">
       <span className="sr-only">Načítám…</span>
       <Container className="pt-33 pb-16 sm:pt-34 md:pt-42 md:pb-24">
         <div aria-hidden="true" className="flex items-center gap-4">

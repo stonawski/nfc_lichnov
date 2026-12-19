@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 
 import { DarkPanel } from '@/components/club/dark-panel'
 import { ExploreGrid } from '@/components/club/explore-card'
-import { PersonRows } from '@/components/club/person-rows'
+import { personRowLinkClass, PersonRows } from '@/components/club/person-rows'
 import { SocialCards } from '@/components/club/social-cards'
 import { ContactForm } from '@/components/forms/contact-form'
 import { ButtonLink } from '@/components/ui/button'
@@ -14,12 +14,22 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubEmailHref, clubMapUrl, clubPhoneHref } from '@/config/club'
 import { contactLead, contactRoutes, visitCall } from '@/content/contact'
 import { contactFormTexts } from '@/content/forms'
+import { cx } from '@/lib/cx'
 
 export const metadata: Metadata = {
   title: 'Kontakt',
   description: 'Kontakt na NFC Lichnov: adresa hřiště, e-mail a telefon.',
   alternates: { canonical: '/kontakt' },
 }
+
+/** At 320 px the address wraps after the „@" rather than inside a word. */
+const [emailUser, emailDomain] = club.email.split('@')
+const emailValue = (
+  <>
+    {emailUser}@<wbr />
+    {emailDomain}
+  </>
+)
 
 const FORM_ID = 'napiste-nam'
 const ROUTES_ID = 'kam-se-obratit'
@@ -38,7 +48,7 @@ export default function ContactPage() {
       <Container className="pb-16 md:pb-24">
         <h2 className="sr-only">Spojení na klub</h2>
         <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-          <InfoTile icon={Mail} label="E-mail" value={club.email} href={clubEmailHref} />
+          <InfoTile icon={Mail} label="E-mail" value={emailValue} href={clubEmailHref} />
           <InfoTile icon={Phone} label="Telefon" value={club.phone} href={clubPhoneHref} />
           <InfoTile icon={MapPin} label="Adresa hřiště" value={address}>
             <ButtonLink href={clubMapUrl} external variant="link" size="sm">
@@ -129,7 +139,10 @@ export default function ContactPage() {
                       value: (
                         <a
                           href={clubEmailHref}
-                          className="underline decoration-mint decoration-2 underline-offset-4 hover:text-mint focus-visible:outline-white"
+                          className={cx(
+                            personRowLinkClass,
+                            'underline decoration-mint decoration-2 underline-offset-4 hover:text-mint focus-visible:outline-white',
+                          )}
                         >
                           {club.email}
                         </a>
