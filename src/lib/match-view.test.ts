@@ -436,8 +436,9 @@ describe('toMatchDetail', () => {
       team_side: 'home',
       lineup_type: 'starter',
       number: 9,
+      position: null,
       captain: true,
-      players: { first_name: 'Petr', last_name: 'Novák' },
+      players: { first_name: 'Petr', last_name: 'Novák', position: 'ST' },
     },
   ]
   const draftGoals = Array.from({ length: 3 }, (_, index) =>
@@ -457,7 +458,12 @@ describe('toMatchDetail', () => {
     )
     expect(detail.showsNames).toBe(true)
     expect(detail.events).toHaveLength(1)
-    expect(detail.lineups[0].starters[0]).toMatchObject({ name: 'Petr Novák', captain: true })
+    expect(detail.lineups[0].starters[0]).toMatchObject({
+      name: 'Petr Novák',
+      lastName: 'Novák',
+      position: 'ST',
+      captain: true,
+    })
   })
 
   it('shows no draft events or lineups for state 1', () => {
@@ -490,7 +496,13 @@ describe('toMatchDetail', () => {
     )
     expect(detail.showsNames).toBe(false)
     expect(detail.events).toEqual([])
-    expect(detail.lineups[0].starters[0]).toMatchObject({ name: null, number: 9, captain: true })
+    expect(detail.lineups[0].starters[0]).toMatchObject({
+      name: null,
+      lastName: null,
+      position: null,
+      number: 9,
+      captain: true,
+    })
   })
 })
 
@@ -500,13 +512,15 @@ describe('toLineups', () => {
     lineup_type: string,
     number: number,
     captain = false,
+    positions: { club?: string | null; facr?: string | null } = {},
   ): LineupRecord => ({
     id,
     team_side: 'home',
     lineup_type,
     number,
+    position: positions.facr ?? null,
     captain,
-    players: { first_name: 'Hráč', last_name: id },
+    players: { first_name: 'Hráč', last_name: id, position: positions.club ?? null },
   })
 
   it('splits starters and substitutes, sorted by number', () => {
@@ -522,7 +536,20 @@ describe('toLineups', () => {
   })
 
   it('drops names when they must stay hidden', () => {
-    const [home] = toLineups([lineup('a', 'starter', 1)], false)
-    expect(home.starters[0].name).toBeNull()
+    const [home] = toLineups([lineup('a', 'starter', 1, false, { club: 'GK' })], false)
+    expect(home.starters[0]).toMatchObject({ name: null, lastName: null, position: null })
+  })
+
+  it("takes the club's position first, then FAČR's goalkeeper mark", () => {
+    const [home] = toLineups(
+      [
+        lineup('a', 'starter', 1, false, { facr: 'goalkeeper' }),
+        lineup('b', 'starter', 2, false, { club: 'Pravý obránce', facr: 'goalkeeper' }),
+        lineup('c', 'starter', 3, false, { club: 'libero' }),
+        lineup('d', 'starter', 4),
+      ],
+      true,
+    )
+    expect(home.starters.map((p) => p.position)).toEqual(['GK', 'RB', null, null])
   })
 })

@@ -376,7 +376,9 @@ Hero: tmavá karta brand-900 (radius 2xl) s fotkou hřiště v krytí 12 % a př
 
 Průběh zápasu: svislá linka sand-200 uprostřed (na mobilu vlevo), minuta v kruhu 40 px s lemem 4 px card, barva kruhu podle události (gól brand-900 a bílý text, žlutá karta `card-yellow` a ink-900, červená `card-red` a bílý text 14 px / 800), událost v bílé kartičce (radius sm, ring sand-200): typ 14 px / 800 brand-900, hráč 16 px / 600, detail meta ink-500. Konec: kruh „90'" brand-900 a štítek „Konec". Karty v sestavě: obdélníček 8 × 12 px v barvě karty.
 
-Sestavy: seznam v bílých dlaždicích radius md, ring sand-200, číslo tabulkové a pozice meta ink-500. Hřiště s rozestavením přijde jen pro Muže (port z `main`). Jména podle CLAUDE.md (jen povolené týmy, jinak „Hráč").
+Sestavy: seznam v bílých dlaždicích radius md, ring sand-200, číslo tabulkové a pozice meta ink-500. Jména podle CLAUDE.md (jen povolené týmy, jinak „Hráč").
+
+Hřiště se základní sestavou (port z `main`, jen náš tým a jen týmy s `showsPlayerNames`, dnes Muži): plocha brand-900 v poměru 2:3, nejvýš 416 px široká a vycentrovaná, radius lg (pod 640 px md), pruhy sekání bílá /3, čáry bílá /16, náš tým útočí nahoru. Hráč je kruh 40 px (bílá, brankář mint) s číslem 14 px / 800 brand-900 tabulkovým, pod ním příjmení meta bílá; kapitán má štítek „K" 20 px brand-600 s lemem brand-900. Zápis svazu rozestavení nemá (pozici uvádí jen u brankáře), proto stojí na hřišti jen hráči se známou obvyklou pozicí z klubové databáze, každý ve své řadě (brankář, obrana, defenzivní záloha, záloha, ofenzivní záloha, útok) na místě své pozice; kde by si v řadě zakryli jména, rozestoupí se rovnoměrně. Nikdo nedostane pozici, kterou klub nezadal (Daniel doplňoval mezery do 4-4-2). Ostatní hráči základní sestavy jsou pod hřištěm v seznamu „Bez uvedené pozice", pod hřištěm věta small ink-500, že rozestavení vychází z obvyklých pozic. Hřiště se ukáže od pěti hráčů se známou pozicí (`MIN_PITCH_PLAYERS` v `src/lib/formation.ts`), jinak zůstává seznam. Události (góly, karty) se na hřiště nekreslí, jsou v průběhu zápasu vedle.
 
 ### Tabulka soutěže
 
