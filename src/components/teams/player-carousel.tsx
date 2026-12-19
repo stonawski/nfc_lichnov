@@ -2,27 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { type KeyboardEvent, type ReactNode, useId } from 'react'
 
 import { IconButton } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
+import { itemWidth, scrollBehavior, useRail } from '@/components/ui/use-rail'
 import type { PlayerView } from '@/lib/roster-view'
-
-/** A mouse drag shorter than this is a click, not a drag. */
-const DRAG_THRESHOLD = 4
-
-function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-}
 
 /**
  * One card of the strip (DESIGN.md v2, 7, Pás hráčů): the photo from the bottom (92 % of the
@@ -93,44 +78,13 @@ type PlayerCarouselProps = {
  */
 export function PlayerCarousel({ players, label, heading, action }: PlayerCarouselProps) {
   const trackId = useId()
-  const trackRef = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ pointer: number; x: number; scroll: number; moved: boolean } | null>(null)
-  const [edges, setEdges] = useState({ start: true, end: false, fits: false })
-
-  const measure = useCallback(() => {
-    const track = trackRef.current
-    if (!track) return
-    const max = track.scrollWidth - track.clientWidth
-    setEdges({ start: track.scrollLeft <= 1, end: track.scrollLeft >= max - 1, fits: max <= 1 })
-  }, [])
-
-  useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-    // The observer reports the first size right away, so this also takes the first measure.
-    const observer = new ResizeObserver(measure)
-    observer.observe(track)
-    return () => observer.disconnect()
-  }, [measure])
-
-  /** Width of one card, the step of the arrow keys. */
-  function cardWidth(track: HTMLDivElement) {
-    return track.querySelector('li')?.getBoundingClientRect().width ?? track.clientWidth
-  }
-
-  function page(direction: -1 | 1) {
-    const track = trackRef.current
-    if (!track) return
-    // A whole view minus one card, so the last card of this view opens the next one.
-    const step = Math.max(cardWidth(track), track.clientWidth - cardWidth(track))
-    track.scrollBy({ left: direction * step, behavior: scrollBehavior() })
-  }
+  const { trackRef, edges, page, trackProps } = useRail<HTMLDivElement>()
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const track = event.currentTarget
     const moves: Record<string, () => void> = {
-      ArrowLeft: () => track.scrollBy({ left: -cardWidth(track), behavior: scrollBehavior() }),
-      ArrowRight: () => track.scrollBy({ left: cardWidth(track), behavior: scrollBehavior() }),
+      ArrowLeft: () => track.scrollBy({ left: -itemWidth(track), behavior: scrollBehavior() }),
+      ArrowRight: () => track.scrollBy({ left: itemWidth(track), behavior: scrollBehavior() }),
       // Jumps to the ends: a smooth scroll across the whole squad would take seconds.
       Home: () => track.scrollTo({ left: 0 }),
       End: () => track.scrollTo({ left: track.scrollWidth }),
@@ -139,45 +93,6 @@ export function PlayerCarousel({ players, label, heading, action }: PlayerCarous
     if (!move) return
     event.preventDefault()
     move()
-  }
-
-  // Mouse drag only: touch and pens scroll natively. Snapping pauses while the mouse drags.
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return
-    const track = event.currentTarget
-    drag.current = {
-      pointer: event.pointerId,
-      x: event.clientX,
-      scroll: track.scrollLeft,
-      moved: false,
-    }
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current
-    if (!state || state.pointer !== event.pointerId) return
-    const track = event.currentTarget
-    const delta = event.clientX - state.x
-    if (!state.moved && Math.abs(delta) < DRAG_THRESHOLD) return
-    if (!state.moved) {
-      state.moved = true
-      track.setPointerCapture(event.pointerId)
-      track.style.scrollSnapType = 'none'
-      track.style.cursor = 'grabbing'
-    }
-    track.scrollLeft = state.scroll - delta
-  }
-
-  function onPointerEnd(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current
-    if (!state || state.pointer !== event.pointerId) return
-    const track = event.currentTarget
-    drag.current = null
-    if (!state.moved) return
-    if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId)
-    track.style.cursor = ''
-    // Back to snapping: the row settles on the nearest card.
-    track.style.scrollSnapType = ''
   }
 
   return (
@@ -216,12 +131,8 @@ export function PlayerCarousel({ players, label, heading, action }: PlayerCarous
         aria-roledescription="carousel"
         aria-label={label}
         tabIndex={0}
-        onScroll={measure}
         onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
+        {...trackProps}
         className="scrollbar-none cursor-grab snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-t border-white/10 select-none focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         <ul className="flex">
