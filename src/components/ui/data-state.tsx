@@ -16,11 +16,19 @@ type EmptyStateProps = {
   title: ReactNode
   /** What is going on and what comes next, in one or two human sentences. */
   children?: ReactNode
+  /** A way on, such as a light button, centred under the text. */
+  action?: ReactNode
   onDark?: boolean
   className?: string
 }
 
-export function EmptyState({ title, children, onDark = false, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  children,
+  action,
+  onDark = false,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={cx(
@@ -41,6 +49,7 @@ export function EmptyState({ title, children, onDark = false, className }: Empty
           {children}
         </p>
       )}
+      {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   )
 }

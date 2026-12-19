@@ -21,15 +21,16 @@ export type SectionLink = { id: string; label: string }
 
 /**
  * Section navigation (DESIGN.md v2, 7, Týmy): only the sections on the page, as pill filters in a
- * white /90 bar with blur, radius lg; sticky under the header from 768 px. The last item leaves
- * the page for the team's full programme.
+ * white /90 bar with blur, radius lg; sticky under the header from 768 px. For a team with
+ * league matches the last item leaves the page for its full programme.
  */
 export function TeamSectionNav({
   sections,
   programme,
 }: {
   sections: SectionLink[]
-  programme: string
+  /** The team's matches on /zapasy; null for a team without league matches. */
+  programme: string | null
 }) {
   return (
     <div className="z-30 pb-4 md:sticky md:top-24">
@@ -49,12 +50,14 @@ export function TeamSectionNav({
                 </a>
               </li>
             ))}
-            <li className="flex">
-              <Link href={programme} className={filterClass({ selected: false })}>
-                Všechna utkání
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </li>
+            {programme && (
+              <li className="flex">
+                <Link href={programme} className={filterClass({ selected: false })}>
+                  Všechna utkání
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
       </Container>
@@ -208,7 +211,7 @@ export function TeamTrainings({
             <div>
               <p className="type-subtitle">Soupisku mládeže nezveřejňujeme.</p>
               <p className="mt-2 max-w-[60ch] type-body text-on-dark-muted">
-                Jména dětí na webu neuvádíme. Kdo za tým hraje, ví trenér.
+                Jména hráčů mládeže na webu neuvádíme. Kdo za tým hraje, ví trenér.
               </p>
             </div>
             <ButtonLink

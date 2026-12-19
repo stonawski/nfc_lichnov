@@ -181,6 +181,21 @@ function StripItem({ label, match, empty, className }: StripItemProps) {
   )
 }
 
+/** What the strip under the hero shows: the team's matches, or a note for a team without any. */
+export type HeroMatches =
+  | {
+      /** Newest match that is no longer upcoming, in any status, or null. */
+      last: MatchView | null
+      /** Next scheduled match that has not kicked off, or null. */
+      next: MatchView | null
+      /** The team's full programme on /zapasy. */
+      programme: string
+    }
+  | {
+      /** Why there are no matches, such as „Předpřípravka hraje turnaje…". */
+      note: string
+    }
+
 type TeamHeroProps = {
   slug: string
   name: string
@@ -193,22 +208,62 @@ type TeamHeroProps = {
   season: string | null
   facts: TeamFact[]
   form: FormLetter[]
-  /** Newest played match, or null. */
-  last: MatchView | null
-  /** Next scheduled match that has not kicked off, or null. */
-  next: MatchView | null
+  matches: HeroMatches
   /** False for přípravky: their last match shows „odehráno", never a score. */
   recordsScores: boolean
-  /** The team's full programme on /zapasy. */
-  programme: string
+}
+
+const stripClass =
+  'mt-8 rounded-lg bg-white/90 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur-xl ring-inset sm:p-5 lg:mt-12 lg:px-6'
+
+/** The strip: the last match and the next one with the link to all matches, or the note. */
+function HeroStrip({ matches, recordsScores }: { matches: HeroMatches; recordsScores: boolean }) {
+  if ('note' in matches) {
+    return (
+      <div className={stripClass}>
+        <p className="type-eyebrow text-brand-600">Zápasy</p>
+        <p className="mt-2 type-body text-ink-900">{matches.note}</p>
+      </div>
+    )
+  }
+
+  const { last, next, programme } = matches
+  return (
+    <div
+      className={cx(
+        stripClass,
+        'grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-8',
+      )}
+    >
+      <StripItem
+        label="Další zápas"
+        match={next}
+        empty="Zatím nemáme naplánovaný zápas."
+        className="lg:order-3"
+      />
+      <StripItem
+        // A match awaiting its report is the last match, not a result.
+        label={recordsScores && last?.status === 'played' ? 'Poslední výsledek' : 'Poslední zápas'}
+        match={last}
+        empty="Zatím nemáme odehraný zápas."
+        className="lg:order-1"
+      />
+      <div className="border-t border-sand-200 pt-4 lg:order-2 lg:border-t-0 lg:pt-0">
+        <ButtonLink href={programme} variant="link" size="sm" iconEnd={ArrowRight}>
+          Všechna utkání
+        </ButtonLink>
+      </div>
+    </div>
+  )
 }
 
 /**
  * Team page hero (DESIGN.md v2, 7, Týmy, and 5.1): the team photo in the backdrop frame (82 %
  * wide from 1024 px, stronger sand veil), our crest on a white tile, „NFC Lichnov" with the
  * category and season chips on glass, the competition as an eyebrow, the H1 and the facts. Below
- * 1024 px the photo starts under the text block. Then the strip with the last result and the
- * next match on white /90 with blur, and the link to all matches.
+ * 1024 px the photo starts under the text block. Then the strip with the last match and the
+ * next match on white /90 with blur, and the link to all matches; a team without league
+ * matches gets its note there instead.
  */
 export function TeamHero({
   slug,
@@ -219,10 +274,8 @@ export function TeamHero({
   season,
   facts,
   form,
-  last,
-  next,
+  matches,
   recordsScores,
-  programme,
 }: TeamHeroProps) {
   return (
     <header className="relative -mt-21 sm:-mt-22">
@@ -262,25 +315,7 @@ export function TeamHero({
       <Container className="pb-8 md:pb-10">
         {/* Below 1024 px the team photo shows here, between the text and the strip. */}
         <div aria-hidden="true" className="h-36 sm:h-48 lg:hidden" />
-        <div className="mt-8 grid gap-5 rounded-lg bg-white/90 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur-xl ring-inset sm:p-5 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-8 lg:px-6">
-          <StripItem
-            label="Další zápas"
-            match={next}
-            empty="Zatím nemáme naplánovaný zápas."
-            className="lg:order-3"
-          />
-          <StripItem
-            label={recordsScores ? 'Poslední výsledek' : 'Poslední zápas'}
-            match={last}
-            empty="Zatím nemáme odehraný zápas."
-            className="lg:order-1"
-          />
-          <div className="border-t border-sand-200 pt-4 lg:order-2 lg:border-t-0 lg:pt-0">
-            <ButtonLink href={programme} variant="link" size="sm" iconEnd={ArrowRight}>
-              Všechna utkání
-            </ButtonLink>
-          </div>
-        </div>
+        <HeroStrip matches={matches} recordsScores={recordsScores} />
       </Container>
     </header>
   )

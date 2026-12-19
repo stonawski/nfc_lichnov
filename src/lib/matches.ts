@@ -12,6 +12,7 @@ import {
   type MatchTeam,
   type MatchView,
   isUpcoming,
+  pastMatches,
   toMatchDetail,
   toMatchView,
 } from '@/lib/match-view'
@@ -113,7 +114,15 @@ export type CurrentTeamSeason = {
   facrCompetitionId: number
 }
 
-/** The team's active `team_seasons` row of the current season, or null. */
+/** The current season („2026/2027"), or null before any team has an active season. */
+export async function getCurrentSeason(): Promise<string | null> {
+  return currentSeason(await loadTeamSeasons())
+}
+
+/**
+ * The team's active `team_seasons` row of the current season, or null. Null also means the
+ * team plays no league matches this season (předpřípravka only plays tournaments).
+ */
 export async function getCurrentTeamSeason(teamSlug: string): Promise<CurrentTeamSeason | null> {
   const teamSeasons = await loadTeamSeasons()
   const season = currentSeason(teamSeasons)
@@ -184,13 +193,13 @@ export async function getNextMatch(teamSlug: string): Promise<MatchView | null> 
   return matches.find((match) => isUpcoming(match, now)) ?? null
 }
 
-/** Latest played matches of a team, newest first. State 1 and scheduled matches never count. */
-export async function getRecentResults(teamSlug: string, limit: number): Promise<MatchView[]> {
-  const matches = await getSeasonMatches(teamSlug)
-  return matches
-    .filter((match) => match.status === 'played')
-    .reverse()
-    .slice(0, limit)
+/**
+ * Every match of a team this season that is no longer upcoming, newest first, as /zapasy lists
+ * them: played, awaiting the report, any other state, or kicked off less than a day ago. The
+ * UI gives each its status; only played matches count as results (form, record).
+ */
+export async function getPastMatches(teamSlug: string): Promise<MatchView[]> {
+  return pastMatches(await getSeasonMatches(teamSlug), Date.now())
 }
 
 type UpcomingOptions = {

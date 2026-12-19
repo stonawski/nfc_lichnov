@@ -3,8 +3,8 @@ import type { SeasonTeam } from '@/lib/matches'
 
 type TeamFilterProps = {
   teams: SeasonTeam[]
-  /** Selected `teams.slug`; undefined for „Všechny týmy". */
-  active: string | undefined
+  /** Selected `teams.slug`, null for „Všechny týmy". A slug of no listed team selects nothing. */
+  active: string | null
 }
 
 /**
@@ -17,7 +17,7 @@ export function TeamFilter({ teams, active }: TeamFilterProps) {
     <FilterLinks
       label="Týmy"
       options={[
-        { href: '/zapasy', label: 'Všechny týmy', selected: active === undefined },
+        { href: '/zapasy', label: 'Všechny týmy', selected: active === null },
         ...teams.map((team) => ({
           href: `/zapasy?tym=${encodeURIComponent(team.slug)}`,
           label: team.name,
