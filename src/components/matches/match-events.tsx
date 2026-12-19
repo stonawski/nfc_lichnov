@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 
 import { Chip } from '@/components/ui/chip'
 import { cx } from '@/lib/cx'
-import type { EventType, MatchDetail, MatchEventView } from '@/lib/match-view'
+import {
+  type EventType,
+  type MatchDetail,
+  type MatchEventView,
+  type Score,
+  runningScores,
+} from '@/lib/match-view'
 
 /** Shown instead of a name that is hidden (youth) or missing. */
 const ANONYMOUS = 'Hráč'
@@ -62,15 +68,17 @@ function Marker({ type }: { type: EventType }) {
   return null
 }
 
-function EventCard({
-  event,
-  club,
-  align,
-}: {
+type EventCardProps = {
   event: MatchEventView
   club: string | null
   align: 'left' | 'right'
-}) {
+  /** Score after this goal, home first; null for other events or an incomplete report. */
+  score: Score | null
+  /** A goal of our side: brand-50 card. */
+  ours: boolean
+}
+
+function EventCard({ event, club, align, score, ours }: EventCardProps) {
   let people: ReactNode
   if (event.type === 'rotation') {
     people = (
@@ -102,13 +110,25 @@ function EventCard({
   return (
     <span
       className={cx(
-        'inline-flex max-w-full flex-col items-start gap-1 rounded-sm bg-white px-3 py-2 text-left ring-1 ring-sand-200',
+        'inline-flex max-w-full flex-col items-start gap-1 rounded-sm px-3 py-2 text-left ring-1',
+        ours ? 'bg-brand-50 ring-brand-900/10' : 'bg-white ring-sand-200',
         align === 'right' && 'md:items-end md:text-right',
       )}
     >
       <span className="flex items-center gap-2 text-[14px] leading-snug font-extrabold text-brand-900">
         <Marker type={event.type} />
         {EVENT_LABEL[event.type]}
+        {score && (
+          <>
+            <span aria-hidden="true" className="font-semibold text-ink-500">
+              ·
+            </span>
+            <span className="font-black tabular-nums">
+              <span className="sr-only">, stav </span>
+              {score.home}:{score.away}
+            </span>
+          </>
+        )}
         <span className="sr-only">,</span>
       </span>
       {people}
@@ -117,11 +137,14 @@ function EventCard({
   )
 }
 
-function EventItem({ event, match }: { event: MatchEventView; match: MatchDetail }) {
+type EventItemProps = { event: MatchEventView; match: MatchDetail; score: Score | null }
+
+function EventItem({ event, match, score }: EventItemProps) {
   const club =
     event.side === 'away' ? match.away.name : event.side === 'home' ? match.home.name : null
   // From 768 px home events sit left of the line, away events right of it.
   const home = event.side !== 'away'
+  const ours = event.type === 'goal' && event.side === (match.isHome ? 'home' : 'away')
 
   return (
     <li className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] md:gap-x-4">
@@ -135,7 +158,13 @@ function EventItem({ event, match }: { event: MatchEventView; match: MatchDetail
           home ? 'md:col-start-1 md:justify-end' : 'md:col-start-3',
         )}
       >
-        <EventCard event={event} club={club} align={home ? 'right' : 'left'} />
+        <EventCard
+          event={event}
+          club={club}
+          align={home ? 'right' : 'left'}
+          score={score}
+          ours={ours}
+        />
       </span>
     </li>
   )
@@ -143,10 +172,14 @@ function EventItem({ event, match }: { event: MatchEventView; match: MatchDetail
 
 /**
  * Průběh (DESIGN.md v2, 7, Detail zápasu): a sand-200 line in the middle (left on mobile), the
- * minute in a 40 px circle coloured by the event, the event in a small white card. Home events
- * left and away events right from 768 px. Ends with „90'" and „Konec".
+ * minute in a 40 px circle coloured by the event, the event in a small white card. A goal shows
+ * the score after it (when the goals in the report add up to the final score), and our goals
+ * sit in a brand-50 card. Home events left and away events right from 768 px. Ends with „90'"
+ * and „Konec".
  */
 export function MatchEvents({ match }: { match: MatchDetail }) {
+  const scores = runningScores(match.events, match.score)
+
   return (
     <div>
       <p
@@ -164,7 +197,12 @@ export function MatchEvents({ match }: { match: MatchDetail }) {
         />
         <ol className="relative flex flex-col gap-3">
           {match.events.map((event) => (
-            <EventItem key={event.key} event={event} match={match} />
+            <EventItem
+              key={event.key}
+              event={event}
+              match={match}
+              score={scores.get(event.key) ?? null}
+            />
           ))}
           <li className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] md:gap-x-4">
             <span className="relative z-1 col-start-1 row-start-1 flex size-10 items-center justify-center rounded-full bg-brand-900 text-[14px] leading-none font-extrabold text-white tabular-nums outline-4 outline-card md:col-start-2">

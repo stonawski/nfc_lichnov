@@ -90,6 +90,14 @@ describe('formatting in Prague time', () => {
     expect(formatWeekdayDate(instant)).toBe('čtvrtek 31. 12.')
     expect(formatLongDate(instant)).toBe('31. prosince 2026')
   })
+
+  it('adds the year to the weekday date only for a kickoff in another Prague year', () => {
+    const march = kickoffInstant('2027-03-21T15:00:00+00:00')
+    expect(formatWeekdayDate(march, new Date('2026-12-19T12:00:00Z'))).toBe('neděle 21. 3. 2027')
+    expect(formatWeekdayDate(march, new Date('2027-01-02T12:00:00Z'))).toBe('neděle 21. 3.')
+    // 23:30 UTC on 31 December is already New Year in Prague.
+    expect(formatWeekdayDate(march, new Date('2026-12-31T23:30:00Z'))).toBe('neděle 21. 3.')
+  })
 })
 
 describe('datetime-local values in Prague time', () => {

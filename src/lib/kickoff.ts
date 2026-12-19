@@ -32,6 +32,12 @@ const timeFormat = czech({ hour: 'numeric', minute: '2-digit' })
 const shortDateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric' })
 const dateFormat = czech({ weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' })
 const weekdayDateFormat = czech({ weekday: 'long', day: 'numeric', month: 'numeric' })
+const weekdayYearFormat = czech({
+  weekday: 'long',
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+})
 const longDateFormat = czech({ day: 'numeric', month: 'long', year: 'numeric' })
 const monthFormat = czech({ month: 'long', year: 'numeric' })
 
@@ -87,9 +93,15 @@ export function formatDate(instant: Date): string {
   return dateFormat.format(instant)
 }
 
-/** "sobota 19. 12." */
-export function formatWeekdayDate(instant: Date): string {
-  return weekdayDateFormat.format(instant)
+/**
+ * "sobota 19. 12.", or "neděle 21. 3. 2027" when `reference` (usually now) falls in another
+ * Prague calendar year than `instant`.
+ */
+export function formatWeekdayDate(instant: Date, reference?: Date): string {
+  const otherYear =
+    reference !== undefined &&
+    pragueFields(instant.getTime()).year !== pragueFields(reference.getTime()).year
+  return (otherYear ? weekdayYearFormat : weekdayDateFormat).format(instant)
 }
 
 /** "19. prosince 2026", e.g. for the publication date of a post. */

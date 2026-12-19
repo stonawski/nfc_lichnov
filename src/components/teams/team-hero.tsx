@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { RESULT_LABEL, STATUS_LABEL, matchLabel } from '@/components/matches/match-text'
+import { ResultChip } from '@/components/matches/result-chip'
 import { ButtonLink } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Container } from '@/components/ui/container'
@@ -91,13 +92,18 @@ function StripClub({ club, side }: { club: MatchClub; side: 'home' | 'away' }) {
   )
 }
 
-/** Score, kickoff day and time, or a status chip (DESIGN.md v2, 7, Stavy zápasu). */
+/**
+ * Score with the outcome chip under it, kickoff day and time, or a status chip (DESIGN.md v2, 7,
+ * Stavy zápasu). The link around it carries the words for screen readers (`centreText`).
+ */
 function StripCentre({ match }: { match: MatchView }) {
   if (match.score) {
     return (
-      <span className="text-[24px] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
-        {match.score.home}:{match.score.away}
-        {match.result && <span className="sr-only">, {RESULT_LABEL[match.result]}</span>}
+      <span className="flex flex-col items-center gap-2">
+        <span className="text-[24px] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
+          {match.score.home}:{match.score.away}
+        </span>
+        {match.result && <ResultChip result={match.result} />}
       </span>
     )
   }
