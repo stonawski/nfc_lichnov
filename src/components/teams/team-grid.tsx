@@ -89,7 +89,7 @@ function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean })
           <TeamDot slug={team.slug} onDark={featured} />
           {teamCompetitionLabel(team.slug)}
         </p>
-        <h3 className="mt-3 type-h2 text-balance">{team.name}</h3>
+        <h3 className="mt-3 type-h2 text-balance break-words">{team.name}</h3>
         <p
           className={cx(
             'mt-3 type-body tabular-nums',
@@ -119,7 +119,7 @@ function TeamCard({ team, featured }: { team: HomeTeamTile; featured: boolean })
  */
 export function TeamGrid({ teams, className }: { teams: HomeTeamTile[]; className?: string }) {
   return (
-    <ul className={cx('grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6', className)}>
+    <ul className={cx('grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6', className)}>
       {teams.map((team, index) => (
         <li key={team.slug}>
           <TeamCard team={team} featured={index === 0} />

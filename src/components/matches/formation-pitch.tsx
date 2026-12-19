@@ -63,7 +63,7 @@ function Marker({ player }: { player: PlacedPlayer }) {
       <span aria-hidden="true" className="relative">
         <span
           className={cx(
-            'flex size-10 items-center justify-center rounded-full text-[14px] leading-none font-extrabold text-brand-900 tabular-nums',
+            'flex size-10 items-center justify-center rounded-full text-[0.875rem] leading-none font-extrabold text-brand-900 tabular-nums',
             // The goalkeeper wears another colour, as on the pitch.
             player.position === 'GK' ? 'bg-mint' : 'bg-white',
           )}

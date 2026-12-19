@@ -112,7 +112,7 @@ export function LegalSections({ sections }: { sections: readonly LegalSection[] 
 }
 
 const tocLinkClass =
-  '-ml-px flex min-h-11 items-center border-l-2 border-transparent py-2 pl-4 text-[16px] leading-snug font-semibold text-ink-900 hover:border-brand-500 hover:text-brand-600 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out'
+  '-ml-px flex min-h-11 items-center border-l-2 border-transparent py-2 pl-4 text-[1rem] leading-snug font-semibold text-ink-900 hover:border-brand-500 hover:text-brand-600 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out'
 
 function TocList({ sections }: { sections: readonly LegalSection[] }) {
   return (

@@ -38,7 +38,7 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
       {facts.map((fact) => (
         <div key={fact.label} className="flex min-w-28 flex-col">
           <dt className="type-eyebrow text-ink-500">{fact.label}</dt>
-          <dd className="mt-2 text-[20px] leading-tight font-black tracking-[-0.03em] text-brand-900 tabular-nums">
+          <dd className="mt-2 text-[1.25rem] leading-tight font-black tracking-[-0.03em] text-brand-900 tabular-nums">
             {fact.value}
           </dd>
           {fact.detail && (
@@ -50,12 +50,12 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
         <div className="flex flex-col">
           <dt className="type-eyebrow text-ink-500">Forma</dt>
           <dd className="mt-2">
-            <ol className="flex gap-1.5">
+            <ol className="flex flex-wrap gap-1.5">
               {form.map((letter, index) => (
                 <li
                   key={index}
                   className={cx(
-                    'inline-flex size-8 items-center justify-center rounded-full text-[14px] leading-none font-extrabold',
+                    'inline-flex size-8 items-center justify-center rounded-full text-[0.875rem] leading-none font-extrabold',
                     FORM_CLASS[letter],
                   )}
                 >
@@ -98,7 +98,7 @@ function StripClub({ club, side }: { club: MatchClub; side: 'home' | 'away' }) {
       )}
     >
       <CrestTile name={club.name} src={club.logo} size="sm" />
-      <span className="text-[14px] leading-tight font-bold text-balance break-words text-brand-900">
+      <span className="text-[0.875rem] leading-tight font-bold text-balance break-words text-brand-900">
         {club.name}
       </span>
     </span>
@@ -113,7 +113,7 @@ function StripCentre({ match }: { match: MatchView }) {
   if (match.score) {
     return (
       <span className="flex flex-col items-center gap-2">
-        <span className="text-[24px] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
+        <span className="text-[1.5rem] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
           {match.score.home}:{match.score.away}
         </span>
         {match.result && <ResultChip result={match.result} />}
@@ -130,7 +130,7 @@ function StripCentre({ match }: { match: MatchView }) {
           <span className="sr-only">výkop </span>
           {formatShortDate(match.kickoff)}
         </span>
-        <span className="text-[20px] leading-none font-black text-brand-900">
+        <span className="text-[1.25rem] leading-none font-black text-brand-900">
           {formatTime(match.kickoff)}
         </span>
       </time>
@@ -301,7 +301,8 @@ export function TeamHero({
       <PhotoBackdrop team src={photo} />
       <Container className="pt-33 sm:pt-34 md:pt-42">
         <div className="lg:max-w-[52%]">
-          <div className="flex items-center gap-4">
+          {/* The chips drop under the crest only when an enlarged text leaves them under 10rem. */}
+          <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-lg bg-white p-3 shadow-lg sm:size-24">
               <Image
                 src={OUR_CREST}
@@ -312,7 +313,7 @@ export function TeamHero({
                 className="size-full object-contain"
               />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 grow basis-40">
               <p className="type-eyebrow text-ink-500">NFC Lichnov</p>
               <p className="mt-2 flex flex-wrap gap-2">
                 <Chip variant="glass" team={slug}>

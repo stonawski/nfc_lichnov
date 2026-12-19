@@ -88,7 +88,11 @@ export function FlipCountdown({ parts, className }: { parts: CountdownParts; cla
   const digits = countdownDigits(parts)
 
   return (
-    <div aria-hidden="true" className={cx('flex items-start gap-2 md:gap-3', className)}>
+    // Wraps (centred) only when an enlarged text leaves no room for four tiles in the card.
+    <div
+      aria-hidden="true"
+      className={cx('flex flex-wrap items-start justify-center gap-2 md:gap-3', className)}
+    >
       {GROUPS.map(({ key, label }) => (
         <span key={key} className="flex flex-col items-center gap-2">
           <span

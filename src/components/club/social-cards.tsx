@@ -33,7 +33,7 @@ export function SocialCards({
   descriptions?: Record<SocialNetwork, string>
 }) {
   return (
-    <ul className={cx('grid gap-4 sm:grid-cols-3 lg:gap-6', className)}>
+    <ul className={cx('grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-6', className)}>
       {socialLinks.map((link) => (
         <li key={link.network}>
           <a
@@ -51,7 +51,7 @@ export function SocialCards({
             <span className="max-sm:contents sm:flex sm:items-start sm:justify-between sm:gap-4">
               <span
                 className={cx(
-                  'inline-flex size-14 items-center justify-center rounded-md bg-white ring-1 ring-sand-200 ring-inset',
+                  'inline-flex size-14 shrink-0 items-center justify-center rounded-md bg-white ring-1 ring-sand-200 ring-inset',
                   NETWORK_COLOR[link.network],
                 )}
               >
@@ -65,7 +65,10 @@ export function SocialCards({
             </span>
             <span className="min-w-0 max-sm:flex-1">
               <span className="block type-subtitle text-brand-900">{link.label}</span>
-              <span className="mt-1 block type-small text-ink-500">{profileHandle(link.href)}</span>
+              {/* A handle has no spaces: it may break anywhere when the text is enlarged. */}
+              <span className="mt-1 block type-small [overflow-wrap:anywhere] text-ink-500">
+                {profileHandle(link.href)}
+              </span>
               {descriptions && (
                 <span className="mt-3 block type-small text-ink-900 max-sm:hidden">
                   {descriptions[link.network]}

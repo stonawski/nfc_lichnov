@@ -115,7 +115,7 @@ export function TeamStandings({ id, standings, competition, season }: TeamStandi
   const ours = table?.rows.find((row) => row.ours)
 
   return (
-    <div className="grid gap-8 rounded-xl bg-brand-900 px-6 py-8 text-white sm:rounded-2xl sm:px-8 md:px-10 md:py-12 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:items-start lg:gap-10">
+    <div className="grid grid-cols-1 gap-8 rounded-xl bg-brand-900 px-6 py-8 text-white sm:rounded-2xl sm:px-8 md:px-10 md:py-12 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:items-start lg:gap-10">
       <div className="lg:sticky lg:top-48">
         <p className="mb-3 type-eyebrow text-mint">Soutěž · {competition}</p>
         <h2 id={`${id}-nadpis`} className="type-h2 text-balance">

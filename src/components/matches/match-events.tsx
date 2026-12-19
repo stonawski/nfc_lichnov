@@ -35,7 +35,7 @@ function Minute({ minute, className }: { minute: string | null; className: strin
     <span
       className={cx(
         'relative z-1 flex size-10 shrink-0 items-center justify-center rounded-full leading-none font-extrabold tabular-nums outline-4 outline-card',
-        minute && minute.length > 2 ? 'text-[12px]' : 'text-[14px]',
+        minute && minute.length > 2 ? 'text-[0.75rem]' : 'text-[0.875rem]',
         className,
       )}
     >
@@ -83,7 +83,7 @@ function EventCard({ event, club, align, score, ours }: EventCardProps) {
   if (event.type === 'rotation') {
     people = (
       <>
-        <span className="flex items-center gap-2 text-[16px] leading-snug font-semibold text-ink-900">
+        <span className="flex items-center gap-2 text-[1rem] leading-snug font-semibold text-ink-900">
           <ArrowUp size={16} aria-hidden="true" className="shrink-0 text-brand-600" />
           <span>
             <span className="sr-only">na hřiště: </span>
@@ -101,7 +101,7 @@ function EventCard({ event, club, align, score, ours }: EventCardProps) {
     )
   } else {
     people = (
-      <span className="text-[16px] leading-snug font-semibold text-ink-900">
+      <span className="text-[1rem] leading-snug font-semibold text-ink-900">
         {event.player ?? ANONYMOUS}
       </span>
     )
@@ -115,7 +115,7 @@ function EventCard({ event, club, align, score, ours }: EventCardProps) {
         align === 'right' && 'md:items-end md:text-right',
       )}
     >
-      <span className="flex items-center gap-2 text-[14px] leading-snug font-extrabold text-brand-900">
+      <span className="flex items-center gap-2 text-[0.875rem] leading-snug font-extrabold text-brand-900">
         <Marker type={event.type} />
         {EVENT_LABEL[event.type]}
         {score && (
@@ -205,7 +205,7 @@ export function MatchEvents({ match }: { match: MatchDetail }) {
             />
           ))}
           <li className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] md:gap-x-4">
-            <span className="relative z-1 col-start-1 row-start-1 flex size-10 items-center justify-center rounded-full bg-brand-900 text-[14px] leading-none font-extrabold text-white tabular-nums outline-4 outline-card md:col-start-2">
+            <span className="relative z-1 col-start-1 row-start-1 flex size-10 items-center justify-center rounded-full bg-brand-900 text-[0.875rem] leading-none font-extrabold text-white tabular-nums outline-4 outline-card md:col-start-2">
               <span aria-hidden="true">90&prime;</span>
             </span>
             <span className="col-start-2 row-start-1 md:col-start-3">

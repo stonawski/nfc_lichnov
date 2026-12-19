@@ -38,7 +38,8 @@ function ItemText({ active, children }: { active: boolean; children: ReactNode }
 }
 
 /**
- * Main navigation from 1024 px. Týmy and Klub open a dropdown on hover and on click (Enter,
+ * Main navigation from 1024 px (from 950 px inside the bar, the container query in
+ * site-header.tsx, so an enlarged text keeps the menu button until the items fit). Týmy and Klub open a dropdown on hover and on click (Enter,
  * Space); Escape closes it, and it closes on every route change. Keyboard focus alone does not
  * open it, so Tab walks the bar's items, not every link inside both panels.
  */
@@ -61,7 +62,12 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
   }, [pathname])
 
   return (
-    <nav ref={navRef} aria-label="Hlavní navigace" className="mx-auto hidden lg:block">
+    <nav
+      ref={navRef}
+      aria-label="Hlavní navigace"
+      // The bar's container query (site-header.tsx), not the window width.
+      className="mx-auto hidden @min-[59.375rem]/bar:block"
+    >
       <ul className="flex items-center gap-1">
         {items.map((item) => {
           if (item.children?.length) {
@@ -189,7 +195,7 @@ function DropdownItem({ item, pathname, isOpen, onOpenChange }: DropdownItemProp
         <div
           className={cx(
             'rounded-lg border border-white/85 bg-card/95 p-2 shadow-soft backdrop-blur-2xl motion-safe:animate-dropdown-enter',
-            isTeams ? 'w-[432px]' : 'w-[328px]',
+            isTeams ? 'w-[27rem]' : 'w-[20.5rem]',
           )}
         >
           <ul className={cx(isTeams && 'grid grid-cols-2 gap-1')}>

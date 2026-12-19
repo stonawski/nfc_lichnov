@@ -23,10 +23,10 @@ export type CrestSize = 'xs' | 'sm' | 'md' | 'lg'
  * (7, Tabulka soutěže). Padding is part of the size: 2 px at 24 px, 4 px above.
  */
 const sizes: Record<CrestSize, { box: string; px: number; initials: string }> = {
-  xs: { box: 'size-6 p-0.5', px: 24, initials: 'text-[12px]' },
-  sm: { box: 'size-9 p-1', px: 36, initials: 'text-[12px]' },
-  md: { box: 'size-12 p-1', px: 48, initials: 'text-[16px]' },
-  lg: { box: 'size-16 p-1 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
+  xs: { box: 'size-6 p-0.5', px: 24, initials: 'text-[0.75rem]' },
+  sm: { box: 'size-9 p-1', px: 36, initials: 'text-[0.75rem]' },
+  md: { box: 'size-12 p-1', px: 48, initials: 'text-[1rem]' },
+  lg: { box: 'size-16 p-1 sm:size-20', px: 80, initials: 'text-[1.25rem] sm:text-[1.5rem]' },
 }
 
 type CrestProps = {
@@ -95,9 +95,13 @@ export type CrestTileSize = 'sm' | 'md' | 'lg'
  * (nearest match, match detail).
  */
 const tileSizes: Record<CrestTileSize, { box: string; px: number; initials: string }> = {
-  sm: { box: 'size-8 rounded-sm p-1', px: 32, initials: 'text-[12px]' },
-  md: { box: 'size-11 rounded-md p-1', px: 44, initials: 'text-[14px]' },
-  lg: { box: 'size-16 rounded-lg p-2 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
+  sm: { box: 'size-8 rounded-sm p-1', px: 32, initials: 'text-[0.75rem]' },
+  md: { box: 'size-11 rounded-md p-1', px: 44, initials: 'text-[0.875rem]' },
+  lg: {
+    box: 'size-16 rounded-lg p-2 sm:size-20',
+    px: 80,
+    initials: 'text-[1.25rem] sm:text-[1.5rem]',
+  },
 }
 
 type CrestTileProps = Omit<CrestProps, 'size' | 'className'> & {

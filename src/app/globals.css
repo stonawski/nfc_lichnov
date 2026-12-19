@@ -195,38 +195,47 @@
  * Type scale (DESIGN.md v2, section 3), named `type-*` so it never clashes with Tailwind's
  * `text-*` size and colour utilities; nothing is smaller than 12 px. Times, scores, dates and
  * tables use tabular-nums.
+ *
+ * Sizes are in rem (1rem = 16 px at the browser default), so the visitor's font size setting
+ * enlarges the text together with the rem spacing; the px values in DESIGN.md are the default.
+ * Components never set a font size in px: use these utilities or `text-[<n>rem]`.
+ */
+/*
+ * The smallest size is 3rem, or less when the column (100vw minus the 2 × 1.25rem Container
+ * padding) cannot hold a 6.2em word such as „předpřípravky": 48 px on every phone from 338 px at
+ * the default setting, and an enlarged text on a phone shrinks the H1 instead of cutting a word.
  */
 @utility type-h1 {
-  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-size: clamp(min(3rem, 16vw - 0.4rem), 7vw, 6.5rem);
   font-weight: 900;
   letter-spacing: -0.06em;
   line-height: 0.94;
 }
 
 @utility type-h2 {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   letter-spacing: -0.045em;
   line-height: 1;
 
   @media (width >= 40rem) {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
 
   @media (width >= 48rem) {
-    font-size: 48px;
+    font-size: 3rem;
   }
 }
 
 @utility type-h3 {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 
 @utility type-subtitle {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.4;
@@ -241,19 +250,19 @@
 }
 
 @utility type-score-xl {
-  font-size: 36px;
+  font-size: 2.25rem;
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 
   @media (width >= 48rem) {
-    font-size: 60px;
+    font-size: 3.75rem;
   }
 }
 
 @utility type-score {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -261,43 +270,43 @@
 }
 
 @utility type-figure {
-  font-size: 36px;
+  font-size: 2.25rem;
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 
   @media (width >= 48rem) {
-    font-size: 48px;
+    font-size: 3rem;
   }
 }
 
 @utility type-countdown {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 900;
   letter-spacing: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 
   @media (width >= 48rem) {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
 }
 
 @utility type-lead {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.55;
 
   @media (width >= 48rem) {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 
 /* Article text; the column is at most 70ch. */
 @utility type-article {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.7;
@@ -305,21 +314,21 @@
 
 /* 16 px on every screen size. */
 @utility type-body {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.6;
 }
 
 @utility type-small {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.5;
 }
 
 @utility type-nav {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.4;
@@ -327,14 +336,14 @@
 
 /* Buttons: sentence case, never uppercase. md 16 px, sm 14 px. */
 @utility type-button {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1;
 }
 
 @utility type-button-sm {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1;
@@ -342,7 +351,7 @@
 
 /* The only uppercase style: above headings, number labels, tags, table heads. */
 @utility type-eyebrow {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.4;
@@ -351,7 +360,7 @@
 
 /* One-line extras in cards: competition, round, ground, hint. */
 @utility type-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.4;
@@ -568,8 +577,11 @@
     /* DESIGN.md v2, section 3: no faux bold or italic. */
     font-synthesis: none;
     text-rendering: optimizeLegibility;
-    /* Keeps in-page targets clear of the floating header (DESIGN.md v2, 6.1). */
-    scroll-padding-top: 112px;
+    /*
+     * Keeps in-page targets clear of the floating header (DESIGN.md v2, 6.1); in rem because the
+     * header grows with the font size setting.
+     */
+    scroll-padding-top: 7rem;
   }
 
   ::selection {

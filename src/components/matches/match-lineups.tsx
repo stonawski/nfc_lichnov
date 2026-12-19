@@ -32,11 +32,11 @@ function PlayerList({ title, players, named, heading: Heading = 'h4' }: PlayerLi
             key={player.id}
             className="flex min-h-12 items-center gap-3 rounded-md bg-white px-3 py-2 ring-1 ring-sand-200"
           >
-            <span className="w-7 shrink-0 text-right text-[16px] leading-none font-black text-brand-900 tabular-nums">
+            <span className="w-7 shrink-0 text-right text-[1rem] leading-none font-black text-brand-900 tabular-nums">
               {player.number}
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="text-[16px] leading-snug font-semibold text-ink-900">
+              <span className="text-[1rem] leading-snug font-semibold text-ink-900">
                 {player.name ?? 'Hráč'}
               </span>
               {player.position && (

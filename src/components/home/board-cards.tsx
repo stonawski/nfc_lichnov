@@ -66,7 +66,7 @@ function Club({ club, onDark = false }: { club: MatchClub; onDark?: boolean }) {
       <Crest name={club.name} src={club.logo} size="lg" />
       <span
         className={cx(
-          'text-[14px] leading-[1.3] font-extrabold text-balance break-words',
+          'text-[0.875rem] leading-[1.3] font-extrabold text-balance break-words',
           onDark ? 'text-white' : 'text-brand-900',
         )}
       >
@@ -170,7 +170,7 @@ function Fixture({ fixture, now }: { fixture: HomeFixture; now: number }) {
         )}
       </div>
 
-      <p className="mt-4 text-center text-[16px] leading-snug font-bold tabular-nums">
+      <p className="mt-4 text-center text-[1rem] leading-snug font-bold tabular-nums">
         <time dateTime={fixture.kickoff}>
           <span className="sr-only">Výkop </span>
           {fixture.weekdayDate} <span className="text-mint">{fixture.time}</span>
@@ -317,14 +317,14 @@ function ProgrammeCard({
                     <span className="type-small text-ink-500">{fixture.shortDate}</span>
                     <time
                       dateTime={fixture.kickoff}
-                      className="text-[20px] leading-none font-black text-brand-900"
+                      className="text-[1.25rem] leading-none font-black text-brand-900"
                     >
                       <span className="sr-only">výkop </span>
                       {fixture.time}
                     </time>
                   </span>
                   <span className="flex min-w-0 flex-col gap-1">
-                    <span className="text-[16px] leading-snug font-extrabold text-brand-900">
+                    <span className="text-[1rem] leading-snug font-extrabold text-brand-900">
                       {opponent.name}
                     </span>
                     <span className="type-small text-ink-500">
