@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
+import { JsonLd } from '@/components/json-ld'
 import { PlayerStrip } from '@/components/teams/player-strip'
 import { StaffList } from '@/components/teams/roster'
 import { SeasonStats } from '@/components/teams/season-stats'
@@ -21,9 +22,11 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { recordsScores, teamCompetitionLabel } from '@/config/competitions'
 import { isAdultTeam } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
+import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
 import { getCurrentTeamSeason, getRecentResults, getUpcoming } from '@/lib/matches'
 import { getRoster, getStaff } from '@/lib/roster'
 import { getStandings } from '@/lib/standings'
+import { SITE_URL } from '@/lib/site-url'
 import { pointsLabel, teamForm, teamRecord } from '@/lib/team-view'
 import { getHomeTeams, getTeamBySlug } from '@/lib/teams'
 
@@ -55,7 +58,12 @@ export async function generateMetadata({ params }: PageProps<'/tymy/[slug]'>): P
   return {
     title: team.name,
     description: `Rozpis zápasů, tabulka a tréninky týmu ${team.name} NFC Lichnov.`,
+    alternates: { canonical: teamPath(team.slug) },
   }
+}
+
+function teamPath(slug: string): string {
+  return `/tymy/${encodeURIComponent(slug)}`
 }
 
 /** A failed query becomes an error state in its own section instead of failing the page. */
@@ -268,6 +276,18 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          teamJsonLd({ name: team.name, path: teamPath(team.slug) }, SITE_URL),
+          breadcrumbJsonLd(
+            [
+              { name: 'Týmy', path: '/tymy' },
+              { name: team.name, path: teamPath(team.slug) },
+            ],
+            SITE_URL,
+          ),
+        ]}
+      />
       <TeamHero
         slug={slug}
         name={team.name}

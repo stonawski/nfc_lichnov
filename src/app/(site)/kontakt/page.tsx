@@ -16,6 +16,7 @@ import { contactLead, contactRoutes, visitCall } from '@/content/contact'
 export const metadata: Metadata = {
   title: 'Kontakt',
   description: 'Kontakt na NFC Lichnov: adresa hřiště, e-mail a telefon.',
+  alternates: { canonical: '/kontakt' },
 }
 
 const ROUTES_ID = 'kam-se-obratit'

@@ -68,6 +68,21 @@ CI runs install, lint, typecheck, test and build on every PR into `next`.
 DESIGN.md is mandatory for all UI. Read it before any UI change and follow it exactly: tokens,
 type scale, components, photography, language and the forbidden list.
 
+## SEO
+
+- The root layout sets the defaults (title template "%s | NFC Lichnov", description, Open Graph,
+  Twitter card). Every public page sets its own title, description and
+  `alternates.canonical`. Pages leave `openGraph` and `twitter` alone, or set them without
+  `images` and keep a colocated `opengraph-image.tsx`; otherwise the share image is lost.
+- Indexing: only a production build whose `NEXT_PUBLIC_SITE_URL` is nfclichnov.cz (and
+  `VERCEL_ENV` unset or production) sends index; everything else is noindex (`isIndexable`).
+  robots.txt answers per Host header (`robotsFor`): only nfclichnov.cz and www are open.
+- Share images: `renderOgCard` in `src/lib/og.tsx` (fonts from `src/app/fonts`, covers converted
+  with sharp because next/og draws WebP blank). Sitemap: `src/app/sitemap.ts` with
+  `sitemapEntries` (drafts never get in); new static pages go into `STATIC_PATHS`.
+- JSON-LD only through `JsonLd` (`src/components/json-ld.tsx`), which escapes "<". Never put
+  player names into structured data.
+
 ## Data rules
 
 - A played match is `state = 3`, scheduled is `state = 2`; never infer it from `final_score`

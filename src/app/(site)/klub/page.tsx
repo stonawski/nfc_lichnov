@@ -19,6 +19,7 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'O klubu',
+  alternates: { canonical: '/klub' },
   description:
     'NFC Lichnov hraje fotbal v Lichnově od roku 1963. Mládež od předpřípravky po dorost, muži v okresním přeboru a kontakt na klub.',
 }

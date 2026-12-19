@@ -14,6 +14,7 @@ import { clubLeads, supportCall } from '@/content/club'
 
 export const metadata: Metadata = {
   title: 'Partneři',
+  alternates: { canonical: '/klub/partneri' },
   description: 'Partneři a sponzoři, kteří podporují fotbal v Lichnově a NFC Lichnov.',
 }
 

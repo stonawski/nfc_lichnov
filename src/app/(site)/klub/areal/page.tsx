@@ -29,6 +29,7 @@ export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Sportovní areál',
+  alternates: { canonical: '/klub/areal' },
   description:
     'Stadion NFC Lichnov: travnaté hřiště 98 × 66 m, částečně krytá tribuna a kapacita 1 000 diváků. Adresa Lichnov 286, mapa a fotky areálu.',
 }

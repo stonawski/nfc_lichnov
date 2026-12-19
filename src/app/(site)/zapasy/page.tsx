@@ -14,6 +14,8 @@ import { type SeasonTeam, getSeasonMatches, getSeasonTeams } from '@/lib/matches
 export const metadata: Metadata = {
   title: 'Zápasy',
   description: 'Program a výsledky zápasů všech týmů NFC Lichnov.',
+  // The `?tym=` filter shows a part of the same list: one canonical URL.
+  alternates: { canonical: '/zapasy' },
 }
 
 /** Cards before „Zobrazit další": two full rows of two and three columns. */

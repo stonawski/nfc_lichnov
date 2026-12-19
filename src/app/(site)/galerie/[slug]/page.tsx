@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { GalleryGrid } from '@/components/galleries/gallery-grid'
+import { JsonLd } from '@/components/json-ld'
 import { GalleryPhotos } from '@/components/galleries/gallery-photos'
 import { ButtonLink } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -20,7 +21,9 @@ import {
   getRelatedGalleries,
 } from '@/lib/galleries'
 import { galleryHref, galleryMetaLine } from '@/lib/gallery-view'
-import { absoluteUrl } from '@/lib/site-url'
+import { breadcrumbJsonLd } from '@/lib/json-ld'
+import { metaDescription } from '@/lib/seo'
+import { SITE_URL } from '@/lib/site-url'
 import { bindShortWords } from '@/lib/typography'
 
 export const revalidate = 300
@@ -45,12 +48,9 @@ export async function generateMetadata({
   if (!gallery) notFound()
 
   const description =
-    gallery.description ||
+    metaDescription(gallery.description) ||
     `${gallery.title}: ${galleryMetaLine(gallery.eventDate, gallery.photoCount)}. Fotogalerie ${club.shortName}.`
   const url = galleryHref(gallery)
-  const images = gallery.coverImage
-    ? [{ url: absoluteUrl(gallery.coverImage), alt: gallery.title }]
-    : undefined
 
   return {
     title: gallery.title,
@@ -63,14 +63,9 @@ export async function generateMetadata({
       locale: 'cs_CZ',
       title: gallery.title,
       description,
-      ...(images && { images }),
+      // No `images`: opengraph-image.tsx in this folder draws the card with the cover.
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: gallery.title,
-      description,
-      ...(images && { images }),
-    },
+    twitter: { card: 'summary_large_image', title: gallery.title, description },
   }
 }
 
@@ -160,6 +155,15 @@ export default async function GalleryPage({ params }: PageProps<'/galerie/[slug]
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd(
+          [
+            { name: 'Fotogalerie', path: '/galerie' },
+            { name: gallery.title, path: galleryHref(gallery) },
+          ],
+          SITE_URL,
+        )}
+      />
       <AlbumHero gallery={gallery} />
 
       <section aria-labelledby="fotky" className="bg-white">

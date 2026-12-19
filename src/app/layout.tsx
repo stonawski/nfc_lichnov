@@ -1,33 +1,40 @@
-import type { Metadata } from 'next'
-import localFont from 'next/font/local'
+import type { Metadata, Viewport } from 'next'
 
 import { club } from '@/config/club'
+import { isIndexable, SITE_DESCRIPTION } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site-url'
 
+import { figtree } from './fonts'
 import './globals.css'
 
-// Figtree variable (OFL, see ./fonts/OFL.txt), the only family (DESIGN.md v2, section 3).
-// Weights 400 to 900 are used; the site sets no italics.
-const figtree = localFont({
-  src: './fonts/Figtree-Variable.woff2',
-  weight: '300 900',
-  style: 'normal',
-  display: 'swap',
-  variable: '--font-figtree',
-})
-
+/**
+ * Defaults for every page. Pages set their own title, description and canonical URL; they
+ * leave `openGraph` and `twitter` alone (or bring their own opengraph-image), so the share
+ * image from ./opengraph-image.tsx and these fields stay inherited.
+ */
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   title: {
-    default: club.shortName,
+    default: `${club.shortName} | Fotbal v Lichnově`,
     template: `%s | ${club.shortName}`,
   },
-  description: 'Oficiální web fotbalového klubu NFC Lichnov, z.s.',
-  // Preview phase: keep the new site out of search results until launch.
-  robots: {
-    index: false,
-    follow: false,
+  description: SITE_DESCRIPTION,
+  applicationName: club.shortName,
+  openGraph: {
+    type: 'website',
+    siteName: club.shortName,
+    locale: 'cs_CZ',
   },
+  twitter: { card: 'summary_large_image' },
+  // Only a production build on the club's domain is indexed; previews and local builds are not.
+  robots: isIndexable(SITE_URL, process.env.VERCEL_ENV)
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
+}
+
+/** DESIGN.md 2.1: sand-50 is the theme colour. */
+export const viewport: Viewport = {
+  themeColor: '#faf8f3',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

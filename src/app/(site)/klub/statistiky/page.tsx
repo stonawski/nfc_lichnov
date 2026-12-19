@@ -25,6 +25,7 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Klubové statistiky',
+  alternates: { canonical: '/klub/statistiky' },
   description:
     'Statistiky NFC Lichnov: rekordy hráčů, góly a zápasy všech hráčů, postupy a sestupy a všechny ročníky mužů od roku 1964.',
 }
