@@ -1,0 +1,51 @@
+/**
+ * Teams a parent can pick in the recruitment form on /nabor, and the team suggested from the
+ * child's year of birth. Slugs and names match `teams` in Supabase; the age limits are the FAČR
+ * categories (U7 to U19). The club has no mladší žáci (U13), so 12 and 13 year olds are suggested
+ * for starší žáci; the parent can change the suggestion and the coach decides (ověřit s klubem).
+ */
+
+export type RecruitmentTeam = {
+  slug: string
+  name: string
+  /** FAČR category: a player may be at most this old in the second year of the season. */
+  under: number
+}
+
+/** Youngest first. */
+export const RECRUITMENT_TEAMS: readonly RecruitmentTeam[] = [
+  { slug: 'predpripravka', name: 'Předpřípravka', under: 7 },
+  { slug: 'mladsi-pripravka', name: 'Mladší přípravka', under: 9 },
+  { slug: 'starsi-pripravka', name: 'Starší přípravka', under: 11 },
+  { slug: 'starsi-zaci', name: 'Starší žáci', under: 15 },
+  { slug: 'dorost', name: 'Dorost', under: 19 },
+]
+
+/** Youngest and oldest child the form accepts, as age reached in the current calendar year. */
+export const YOUNGEST_AGE = 3
+export const OLDEST_AGE = 19
+
+export function recruitmentTeam(slug: string): RecruitmentTeam | undefined {
+  return RECRUITMENT_TEAMS.find((team) => team.slug === slug)
+}
+
+/** Year in which the current FAČR season started: seasons run from 1 July to 30 June. */
+export function seasonStartYear(now: Date): number {
+  return now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1
+}
+
+/** Birth years the form accepts, oldest first. */
+export function birthYearRange(now: Date): { min: number; max: number } {
+  const year = now.getFullYear()
+  return { min: year - OLDEST_AGE, max: year - YOUNGEST_AGE }
+}
+
+/**
+ * Team suggested for a child born in `birthYear`: the youngest category the child still fits in
+ * this season. Too old for dorost gives null (the form then says „Nevím, poraďte").
+ */
+export function suggestTeam(birthYear: number, now: Date): RecruitmentTeam | null {
+  if (!Number.isInteger(birthYear)) return null
+  const age = seasonStartYear(now) + 1 - birthYear
+  return RECRUITMENT_TEAMS.find((team) => age <= team.under) ?? null
+}

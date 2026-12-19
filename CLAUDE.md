@@ -83,6 +83,22 @@ type scale, components, photography, language and the forbidden list.
 - JSON-LD only through `JsonLd` (`src/components/json-ld.tsx`), which escapes "<". Never put
   player names into structured data.
 
+## Forms
+
+- /kontakt and /nabor have public forms (`src/components/forms/`). The server actions in
+  `src/lib/forms/actions.ts` send one plain-text e-mail through Resend and store nothing (no
+  Supabase). Steps: honeypot and fill time (`spam.ts`), zod validation (`schema.ts`), rate limit
+  per IP in memory, then `sendFormMail` (`mail.ts`).
+- Env (server only, documented in `.env.example`): `RESEND_API_KEY`, `FORMS_FROM`,
+  `FORMS_TO_CONTACT`, `FORMS_TO_RECRUITMENT` (recipients comma separated). Missing values never
+  crash: the form shows the club e-mail and the server logs what is missing.
+- The forms submit through `onSubmit` (`useFormSubmit`), not the form `action`: the fill time is
+  measured in the browser, and React does not reset the fields after an error. They need
+  JavaScript; without it a `noscript` note gives the club e-mail.
+- Personal data stays minimal: the recruitment form asks only for the child's year of birth,
+  never the full date. The team suggestion comes from `src/config/recruitment.ts` (FAČR U
+  categories, season from 1 July).
+
 ## Data rules
 
 - A played match is `state = 3`, scheduled is `state = 2`; never infer it from `final_score`

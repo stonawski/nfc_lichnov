@@ -458,6 +458,8 @@ Sportovní areál (`/klub/areal`, port Danielovy stránky): hero s fakty (kapaci
 
 Pole: výška 48 px, bílá, radius md, okraj 1 px field-line (NÚ-12), text 16 px / 500 ink-900 na všech šířkách (bez zoomu na iOS), placeholder ink-500. Fokus: okraj 2 px brand-500 a fokusový obrys. Popisek nad polem small 14 px / 700 ink-900, nepovinná pole „(nepovinné)", nápověda pod polem meta ink-500. Chyba: okraj `error`, text small `error` s ikonou pod polem, `aria-invalid` a `aria-describedby`; při odeslání s chybami fokus na první chybné pole. Zaškrtávací pole 24 px, okraj field-line, zaškrtnuté brand-600. Pole hledání: stejné pole s ikonou Search ink-500 vlevo. Úspěch nahradí formulář nadpisem h3 „Díky, ozveme se." a jednou větou. Admin používá stejná pole.
 
+Veřejné formuláře (Kontakt, Nábor): bílá sekce, vlevo nadpis sekce (od 1024 px vedle formuláře, sticky), vpravo karta card s okrajem sand-200, radius xl (pod 640 px lg), `shadow-sm`, padding 24 / 40 px. Skupiny polí (Dítě, Rodič) mají legendu ve stylu eyebrow brand-600, druhá skupina začíná linkou sand-200. Tmavé tlačítko md s ArrowRight („Odeslat zprávu", „Odeslat přihlášku"), při odesílání neaktivní s textem „Odesílám…". Pod ním řádek small ink-500 s odkazem na ochranu osobních údajů. Když odeslání selže (chybí nastavení, výpadek služby, příliš mnoho zpráv), nad tlačítkem stojí zpráva v chybových barvách s e-mailem klubu; vyplněné údaje zůstávají v polích. Úspěch má nad nadpisem dlaždici 48 px brand-50 s ikonou Check a pod větou světlé tlačítko sm pro další zprávu.
+
 ### Načítání, prázdný a chybový stav
 
 Každý datový blok (zápasy, tabulka, aktuality, galerie, týmy, statistiky, partneři) má všechny tři stavy:
