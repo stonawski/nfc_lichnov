@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
 import {
   type PointerEvent,
@@ -12,7 +13,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 
-import { ChevronIcon, CloseIcon } from '@/components/icons'
+import { cx } from '@/lib/cx'
 import {
   type GalleryPhoto,
   isClubGalleryMedia,
@@ -22,8 +23,8 @@ import {
   swipeAction,
 } from '@/lib/gallery-view'
 
-/** Slide to the next photo: DESIGN.md motion, 150 to 300 ms on the brand curve. */
-const SLIDE_MS = 250
+/** Slide to the next photo: a larger transition (DESIGN.md v2, 8), 420 ms on the brand curve. */
+const SLIDE_MS = 420
 const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 /** Space between neighbouring photos while they slide. */
 const SLIDE_GAP_PX = 24
@@ -57,8 +58,12 @@ type Gesture = { pointerId: number; x: number; y: number; axis: 'x' | 'y' | null
 
 const AT_REST = { x: 0, y: 0 }
 
-const navButtonClass =
-  'absolute top-1/2 flex size-12 -translate-y-1/2 items-center justify-center bg-ink/70 text-paper hover:bg-ink motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-brand'
+/** Round 44 px controls, white /10, /20 on hover (DESIGN.md v2, 7, Galerie, Lightbox). */
+const controlClass =
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out'
+
+/** Previous and next: in the row under the photo on phones, beside the photo from 768 px. */
+const sideButtonClass = 'md:absolute md:top-1/2 md:-translate-y-1/2'
 
 type LightboxProps = {
   /** Gallery title, the dialog's name. */
@@ -73,12 +78,13 @@ type LightboxProps = {
 }
 
 /**
- * Full-screen photo viewer in a modal dialog (ink 95 %): the photo contained, its caption and
- * „3 / 10" below, previous, next and close buttons. Arrow keys page, Escape closes; on touch a
- * swipe left or right pages and a swipe down closes. Focus stays in the dialog while it is
- * open, and the page behind it is inert and does not scroll. The neighbouring photos are
- * mounted next to the current one, so they are loaded before they slide in. Under
- * prefers-reduced-motion photos change without sliding.
+ * Full-screen photo viewer in a modal dialog (DESIGN.md v2, 7, Galerie, Lightbox): brand-950 at
+ * 95 %, the photo in its own proportions up to 82vh with radius lg and shadow-lg, „3 / 10" and
+ * the caption below, round previous, next and close buttons. It fades in over 420 ms and out over
+ * 200 ms. Arrow keys page, Escape closes; on touch a swipe left or right pages and a swipe down
+ * closes. Focus stays in the dialog while it is open, and the page behind it is inert and does
+ * not scroll. The neighbouring photos are mounted next to the current one, so they are loaded
+ * before they slide in. Under prefers-reduced-motion photos change without sliding.
  */
 export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -97,14 +103,21 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
   const count = photos.length
   const open = index !== null
 
-  // Every opening starts at rest (state adjusted during render, not in an effect).
+  // Every opening starts at rest (state adjusted during render, not in an effect). Closing keeps
+  // the photo where it was while the dialog fades out.
   const [wasOpen, setWasOpen] = useState(open)
   if (wasOpen !== open) {
     setWasOpen(open)
-    setOffset(AT_REST)
-    setSlide(null)
-    setAnimate(false)
+    if (open) {
+      setOffset(AT_REST)
+      setSlide(null)
+      setAnimate(false)
+    }
   }
+
+  // The photo shown, kept after closing so the fade-out has something to fade.
+  const [shown, setShown] = useState(index)
+  if (index !== null && index !== shown) setShown(index)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -263,10 +276,10 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
     snapBack()
   }
 
-  const photo = index === null ? null : photos[index]
+  const photo = shown === null ? undefined : photos[shown]
   // With two photos the other one waits on the side it is about to come from.
   const side = slide ?? (offset.x > 0 ? -1 : 1)
-  const slides = index === null ? [] : lightboxSlides(index, count, side)
+  const slides = shown === null || !photo ? [] : lightboxSlides(shown, count, side)
 
   return (
     <dialog
@@ -283,22 +296,27 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
         // The browser closed the dialog on its own: bring the URL along.
         if (open) onClose()
       }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-ink/95 p-0 text-paper outline-none backdrop:bg-transparent open:flex open:flex-col"
+      className={cx(
+        'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-brand-950/95 p-0 text-white outline-none backdrop:bg-transparent open:flex open:flex-col',
+        // Fades in over 420 ms and out over 200 ms; the dialog stays painted while it fades.
+        'opacity-0 open:opacity-100 starting:open:opacity-0',
+        'transition-[opacity,display,overlay] transition-discrete duration-200 ease-out open:duration-420',
+      )}
     >
-      {photo && index !== null && (
+      {photo && shown !== null && (
         <>
-          <div className="flex shrink-0 items-center justify-between gap-4 pl-5 md:pl-10">
-            <p id={titleId} className="min-w-0 truncate text-small text-paper/80">
+          <div className="flex shrink-0 items-center justify-between gap-4 py-3 pr-3 pl-5 md:py-5 md:pr-6 md:pl-8">
+            <p id={titleId} className="min-w-0 truncate type-small text-on-dark-muted">
               {title}
             </p>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-14 shrink-0 items-center gap-2 px-5 text-button decoration-club-green decoration-2 underline-offset-[6px] hover:underline md:px-10"
+              aria-label="Zavřít"
+              className={controlClass}
             >
-              Zavřít
-              <CloseIcon size={22} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
 
@@ -323,60 +341,71 @@ export function Lightbox({ title, photos, index, onNavigate, onClose, onClosed }
                   <div
                     key={slidePhoto.id}
                     aria-hidden={slot === 0 ? undefined : true}
-                    className="absolute inset-0 py-2 md:px-20"
+                    className="absolute inset-0 flex items-center justify-center px-3 py-2 md:px-24"
                     style={{ transform: `translateX(calc(${slot} * (100% + ${SLIDE_GAP_PX}px)))` }}
                   >
-                    <div className="relative size-full">
-                      <Image
-                        src={slidePhoto.url}
-                        alt={
-                          slot === 0
-                            ? (slidePhoto.caption ?? `Fotografie ${slideIndex + 1} z ${count}`)
-                            : ''
-                        }
-                        fill
-                        sizes="100vw"
-                        loading="eager"
-                        fetchPriority={slot === 0 ? 'high' : 'low'}
-                        draggable={false}
-                        unoptimized={!isClubGalleryMedia(slidePhoto.url)}
-                        className="object-contain"
-                      />
-                    </div>
+                    <Image
+                      src={slidePhoto.url}
+                      alt={
+                        slot === 0
+                          ? (slidePhoto.caption ?? `Fotografie ${slideIndex + 1} z ${count}`)
+                          : ''
+                      }
+                      // Real proportions come with the photo: it is sized by them, up to the
+                      // stage and 82vh, so the rounded corners sit on the photo itself.
+                      width={1600}
+                      height={1200}
+                      sizes="(min-width: 768px) calc(100vw - 192px), 100vw"
+                      loading="eager"
+                      fetchPriority={slot === 0 ? 'high' : 'low'}
+                      draggable={false}
+                      unoptimized={!isClubGalleryMedia(slidePhoto.url)}
+                      className="h-auto max-h-[min(100%,82vh)] min-h-0 w-auto max-w-full min-w-0 rounded-lg shadow-lg"
+                    />
                   </div>
                 )
               })}
             </div>
+          </div>
 
-            {count > 1 && (
-              <>
+          <div className="shrink-0 px-3 pt-2 pb-4 md:px-10 md:pt-4 md:pb-8">
+            <div
+              className={cx(
+                'flex items-center gap-4',
+                count > 1 ? 'justify-between md:justify-center' : 'justify-center',
+              )}
+            >
+              {count > 1 && (
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  className={`${navButtonClass} left-2 md:left-4`}
+                  aria-label="Předchozí fotografie"
+                  className={cx(controlClass, sideButtonClass, 'md:left-6')}
                 >
-                  <ChevronIcon size={28} className="rotate-90" />
-                  <span className="sr-only">Předchozí fotografie</span>
+                  <ChevronLeft size={24} aria-hidden="true" />
                 </button>
+              )}
+              <p aria-hidden="true" className="type-small text-on-dark-muted tabular-nums">
+                {photoCounter(shown, count)}
+              </p>
+              {count > 1 && (
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  className={`${navButtonClass} right-2 md:right-4`}
+                  aria-label="Další fotografie"
+                  className={cx(controlClass, sideButtonClass, 'md:right-6')}
                 >
-                  <ChevronIcon size={28} className="-rotate-90" />
-                  <span className="sr-only">Další fotografie</span>
+                  <ChevronRight size={24} aria-hidden="true" />
                 </button>
-              </>
+              )}
+            </div>
+            {photo.caption && (
+              <p className="mx-auto mt-2 max-w-[68ch] text-center type-small text-on-dark-muted">
+                {photo.caption}
+              </p>
             )}
-          </div>
-
-          <div className="shrink-0 px-5 pt-3 pb-5 text-center md:px-10 md:pb-6">
-            {photo.caption && <p className="mx-auto max-w-[68ch] text-body">{photo.caption}</p>}
-            <p aria-hidden="true" className="mt-1 text-small text-paper/80 tabular-nums">
-              {photoCounter(index, count)}
-            </p>
             <p aria-live="polite" className="sr-only">
-              {`Fotografie ${index + 1} z ${count}`}
+              {`Fotografie ${shown + 1} z ${count}`}
               {photo.caption ? `: ${photo.caption}` : ''}
             </p>
           </div>
