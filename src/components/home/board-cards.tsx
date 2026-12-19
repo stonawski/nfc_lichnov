@@ -107,7 +107,7 @@ type NextFixtureCardProps = {
 /**
  * „Další zápas": brand-900, shadow-lg, a brand-500 glow top right. Clubs, then the flip countdown
  * (from kickoff „Právě se hraje" for 120 minutes), then the kickoff day and time with the time in
- * mint. At the bottom the venue and the „Hřiště" map link.
+ * mint. At the bottom the venue and the „Na mapě" map link.
  */
 export function NextFixtureCard({ team, fixture, now, className }: NextFixtureCardProps) {
   return (
@@ -188,8 +188,8 @@ function Fixture({ fixture, now }: { fixture: HomeFixture; now: number }) {
             className={buttonClass('ghost', 'sm', 'pointer-events-auto relative z-10')}
           >
             <MapPin size={16} aria-hidden="true" className="shrink-0" />
-            <span>Hřiště</span>
-            <span className="sr-only"> na mapě (otevře se v novém okně)</span>
+            <span>Na mapě</span>
+            <span className="sr-only"> (otevře se v novém okně)</span>
           </a>
         )}
       </div>

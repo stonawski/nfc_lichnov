@@ -50,6 +50,11 @@ export const arealPhotos = {
   ),
 }
 
+/** Anchor of „Kde nás najdete"; the match detail links there („Jak se k nám dostat"). */
+export const AREAL_VISIT_ID = 'kde-nas-najdete'
+
+export const arealVisitHref = `/klub/areal#${AREAL_VISIT_ID}`
+
 /** „Kde nás najdete". */
 export const arealVisit = {
   // ověřit s klubem

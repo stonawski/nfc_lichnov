@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Building2, MapPin, Phone } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -8,14 +8,17 @@ import { MatchEvents } from '@/components/matches/match-events'
 import { MatchFacts } from '@/components/matches/match-facts'
 import { MatchHero } from '@/components/matches/match-header'
 import { MatchLineups } from '@/components/matches/match-lineups'
+import { matchDescription, matchTitle } from '@/components/matches/match-meta'
+import { isClubGround } from '@/components/matches/match-text'
 import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/data-state'
+import { InfoTile } from '@/components/ui/info-tile'
 import { PhotoBackdrop } from '@/components/ui/photo-backdrop'
 import { recordsScores } from '@/config/competitions'
+import { club, clubAddressLine, clubGpsLine, clubMapUrl, clubPhoneHref } from '@/config/club'
 import { breadcrumbJsonLd } from '@/lib/json-ld'
-import { formatDateTime } from '@/lib/kickoff'
-import { type MatchDetail, roundLabel } from '@/lib/match-view'
+import type { MatchDetail } from '@/lib/match-view'
 import { getMatchDetail } from '@/lib/matches'
 import { SITE_URL } from '@/lib/site-url'
 
@@ -30,12 +33,46 @@ export async function generateMetadata({ params }: PageProps<'/zapasy/[id]'>): P
   const match = await getMatchDetail((await params).id)
   if (!match) notFound()
 
-  const context = [match.competition, roundLabel(match.round)].filter(Boolean)
   return {
-    title: `${match.home.name} vs ${match.away.name}`,
-    description: [...context, formatDateTime(match.kickoff)].join(', ') + '.',
+    title: matchTitle(match),
+    description: matchDescription(match),
     alternates: { canonical: `/zapasy/${match.id}` },
   }
+}
+
+const ARRIVAL_ID = 'cesta-na-zapas'
+
+/**
+ * „Cesta na zápas" before a home match on our pitch: the address with GPS and the map, the club
+ * phone and the areál page, as contact tiles (DESIGN.md v2, 7, Detail zápasu).
+ */
+function Arrival() {
+  return (
+    <section aria-labelledby={ARRIVAL_ID} className="mb-10 md:mb-12">
+      <h2 id={ARRIVAL_ID} className="type-h3 text-brand-900">
+        Cesta na zápas
+      </h2>
+      <p className="mt-2 max-w-[70ch] text-ink-500">
+        Hrajeme doma v&nbsp;Lichnově v&nbsp;okrese Nový Jičín, ne v&nbsp;Lichnově u&nbsp;Bruntálu.
+        Do navigace zadejte adresu nebo GPS.
+      </p>
+      <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-6">
+        <InfoTile icon={MapPin} label="Adresa hřiště" value={clubAddressLine}>
+          <span className="block type-meta text-ink-500 tabular-nums">GPS {clubGpsLine}</span>
+          <ButtonLink href={clubMapUrl} external variant="link" size="sm">
+            Otevřít na Mapy.cz
+          </ButtonLink>
+        </InfoTile>
+        <InfoTile icon={Phone} label="Telefon klubu" value={club.phone} href={clubPhoneHref} />
+        <InfoTile
+          icon={Building2}
+          label="Sportovní areál"
+          value="Tribuna a zázemí"
+          href="/klub/areal"
+        />
+      </div>
+    </section>
+  )
 }
 
 /** A white panel of the match report: card, radius xl, sand-200 border, H2 in the h3 look. */
@@ -133,7 +170,7 @@ export default async function MatchPage({ params }: PageProps<'/zapasy/[id]'>) {
         data={breadcrumbJsonLd(
           [
             { name: 'Zápasy', path: '/zapasy' },
-            { name: `${match.home.name} vs ${match.away.name}`, path: `/zapasy/${match.id}` },
+            { name: matchTitle(match), path: `/zapasy/${match.id}` },
           ],
           SITE_URL,
         )}
@@ -151,14 +188,17 @@ export default async function MatchPage({ params }: PageProps<'/zapasy/[id]'>) {
         </Container>
       </div>
 
-      <section aria-label="Zápis o utkání" className="bg-white py-12 md:py-16">
+      <div className="bg-white py-12 md:py-16">
         <Container>
-          {match.status === 'played' ? <Report match={match} /> : <NoReport match={match} />}
-          {hasPeople && !match.showsNames && (
-            <p className="mt-6 type-small text-ink-500">Jména hráčů mládeže na webu neuvádíme.</p>
-          )}
+          {match.status === 'scheduled' && isClubGround(match) && <Arrival />}
+          <section aria-label="Zápis o utkání">
+            {match.status === 'played' ? <Report match={match} /> : <NoReport match={match} />}
+            {hasPeople && !match.showsNames && (
+              <p className="mt-6 type-small text-ink-500">Jména hráčů mládeže na webu neuvádíme.</p>
+            )}
+          </section>
         </Container>
-      </section>
+      </div>
     </article>
   )
 }

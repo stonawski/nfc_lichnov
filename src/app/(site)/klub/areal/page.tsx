@@ -11,9 +11,10 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
 import { InfoTile } from '@/components/ui/info-tile'
 import { HeroFacts, PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { club, clubMapUrl, clubPhoneHref } from '@/config/club'
+import { club, clubAddressLine, clubGpsLine, clubMapUrl, clubPhoneHref } from '@/config/club'
 import {
   AREAL_GALLERY_SLUG,
+  AREAL_VISIT_ID,
   arealFacts,
   arealGrounds,
   arealLead,
@@ -36,13 +37,7 @@ export const metadata: Metadata = {
 
 const GROUNDS_ID = 'zazemi'
 const PHOTOS_ID = 'fotky-arealu'
-const VISIT_ID = 'kde-nas-najdete'
-
-/** „Lichnov 286, 742 75 Lichnov": postcode and town stay on one line, a break goes after the comma. */
-const address = `${club.address.street}, ${club.address.zip.replace(' ', ' ')} ${club.address.city}`
-
-/** „49.5681739 N, 18.1676489 E", ready to paste into a navigation app. */
-const gps = `${club.gps.lat} N, ${club.gps.lng} E`
+const VISIT_ID = AREAL_VISIT_ID
 
 /** The album „Areál" with a cover, null when it is missing or empty, „error" when loading failed. */
 async function loadAlbum(): Promise<MomentAlbum | null | 'error'> {
@@ -160,8 +155,8 @@ export default function ArealPage() {
             lead={arealVisit.lead}
           />
           <div className="mt-8 grid gap-4 md:grid-cols-3 lg:gap-6">
-            <InfoTile icon={MapPin} label="Adresa" value={address}>
-              <span className="block type-meta text-ink-500 tabular-nums">GPS {gps}</span>
+            <InfoTile icon={MapPin} label="Adresa" value={clubAddressLine}>
+              <span className="block type-meta text-ink-500 tabular-nums">GPS {clubGpsLine}</span>
               <ButtonLink href={clubMapUrl} external variant="link" size="sm">
                 Otevřít na Mapy.cz
               </ButtonLink>

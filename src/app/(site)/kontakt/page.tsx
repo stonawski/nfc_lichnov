@@ -11,7 +11,7 @@ import { Container } from '@/components/ui/container'
 import { InfoTile } from '@/components/ui/info-tile'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { club, clubEmailHref, clubMapUrl, clubPhoneHref } from '@/config/club'
+import { club, clubAddressLine, clubEmailHref, clubMapUrl, clubPhoneHref } from '@/config/club'
 import { contactLead, contactRoutes, visitCall } from '@/content/contact'
 import { contactFormTexts } from '@/content/forms'
 import { cx } from '@/lib/cx'
@@ -36,8 +36,7 @@ const ROUTES_ID = 'kam-se-obratit'
 const SOCIAL_ID = 'socialni-site'
 const VISIT_ID = 'na-zapas'
 
-/** „Lichnov 286, 742 75 Lichnov" with the postcode kept on one line. */
-const address = `${club.address.street}, ${club.address.zip.replace(' ', ' ')} ${club.address.city}`
+const address = clubAddressLine
 
 export default function ContactPage() {
   return (
