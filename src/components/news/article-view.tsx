@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Chip } from '@/components/chip'
 import { Container } from '@/components/container'
-import { MatchRow } from '@/components/matches/match-row'
+import { MatchCard } from '@/components/matches/match-card'
 import { ArticleBody } from '@/components/news/article-body'
 import { ArticleImages, ArticleVideos } from '@/components/news/article-media'
 import { PublishedDate } from '@/components/news/published-date'
@@ -71,9 +71,7 @@ export function ArticleView({ post, match, footer, contained = true }: ArticleVi
           <h2 id="zapas" className="mb-3 text-eyebrow text-ink/70">
             Zápas
           </h2>
-          <ul className="border-t border-line">
-            <MatchRow match={match} />
-          </ul>
+          <MatchCard match={match} className="max-w-[480px]" />
         </section>
       )}
 

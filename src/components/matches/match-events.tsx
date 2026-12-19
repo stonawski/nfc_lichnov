@@ -1,111 +1,181 @@
+import { ArrowDown, ArrowUp, Goal } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { CardIcon, GoalIcon, SubstitutionIcon } from '@/components/icons'
+import { Chip } from '@/components/ui/chip'
 import { cx } from '@/lib/cx'
-import type { MatchDetail, MatchEventView } from '@/lib/match-view'
+import type { EventType, MatchDetail, MatchEventView } from '@/lib/match-view'
 
 /** Shown instead of a name that is hidden (youth) or missing. */
 const ANONYMOUS = 'Hráč'
 
-type Line = { icon: ReactNode; label: string; name: string; strong?: boolean }
+const EVENT_LABEL: Record<EventType, string> = {
+  goal: 'Gól',
+  yellow_card: 'Žlutá karta',
+  red_card: 'Červená karta',
+  rotation: 'Střídání',
+}
 
-function eventLines(event: MatchEventView): Line[] {
-  switch (event.type) {
-    case 'goal':
-      return [
-        {
-          icon: <GoalIcon size={18} />,
-          label: 'Gól',
-          name: event.player ?? ANONYMOUS,
-          strong: true,
-        },
-      ]
-    case 'yellow_card':
-      return [
-        {
-          icon: <CardIcon color="yellow" size={18} />,
-          label: 'Žlutá karta',
-          name: event.player ?? ANONYMOUS,
-        },
-      ]
-    case 'red_card':
-      return [
-        {
-          icon: <CardIcon color="red" size={18} />,
-          label: 'Červená karta',
-          name: event.player ?? ANONYMOUS,
-        },
-      ]
-    case 'rotation':
-      return [
-        {
-          icon: <SubstitutionIcon direction="on" size={18} />,
-          label: 'Střídání, na hřiště',
-          name: event.replacement ?? ANONYMOUS,
-        },
-        {
-          icon: <SubstitutionIcon direction="off" size={18} />,
-          label: 'z hřiště',
-          name: event.player ?? ANONYMOUS,
-        },
-      ]
+/** Minute circle colours (DESIGN.md v2, 7, Detail zápasu). */
+const CIRCLE: Record<EventType, string> = {
+  goal: 'bg-brand-900 text-white',
+  yellow_card: 'bg-card-yellow text-ink-900',
+  red_card: 'bg-card-red text-white',
+  rotation: 'bg-white text-brand-900 ring-1 ring-sand-200 ring-inset',
+}
+
+/** The 40 px minute circle on the line, with a 4 px card rim. */
+function Minute({ minute, className }: { minute: string | null; className: string }) {
+  return (
+    <span
+      className={cx(
+        'relative z-1 flex size-10 shrink-0 items-center justify-center rounded-full leading-none font-extrabold tabular-nums outline-4 outline-card',
+        minute && minute.length > 2 ? 'text-[12px]' : 'text-[14px]',
+        className,
+      )}
+    >
+      {minute ? (
+        <>
+          <span aria-hidden="true">{minute}&prime;</span>
+          <span className="sr-only">{minute}. minuta: </span>
+        </>
+      ) : (
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      )}
+    </span>
+  )
+}
+
+/** Small marker in front of the event type: the goal icon or an 8 × 12 px card. */
+function Marker({ type }: { type: EventType }) {
+  if (type === 'goal') return <Goal size={16} aria-hidden="true" className="shrink-0" />
+  if (type === 'yellow_card' || type === 'red_card') {
+    return (
+      <span
+        aria-hidden="true"
+        className={cx(
+          'h-3 w-2 shrink-0 rounded-[2px]',
+          type === 'yellow_card' ? 'bg-card-yellow' : 'bg-card-red',
+        )}
+      />
+    )
   }
+  return null
+}
+
+function EventCard({
+  event,
+  club,
+  align,
+}: {
+  event: MatchEventView
+  club: string | null
+  align: 'left' | 'right'
+}) {
+  let people: ReactNode
+  if (event.type === 'rotation') {
+    people = (
+      <>
+        <span className="flex items-center gap-2 text-[16px] leading-snug font-semibold text-ink-900">
+          <ArrowUp size={16} aria-hidden="true" className="shrink-0 text-brand-600" />
+          <span>
+            <span className="sr-only">na hřiště: </span>
+            {event.replacement ?? ANONYMOUS}
+          </span>
+        </span>
+        <span className="flex items-center gap-2 type-meta text-ink-500">
+          <ArrowDown size={16} aria-hidden="true" className="shrink-0" />
+          <span>
+            <span className="sr-only">z hřiště: </span>
+            {event.player ?? ANONYMOUS}
+          </span>
+        </span>
+      </>
+    )
+  } else {
+    people = (
+      <span className="text-[16px] leading-snug font-semibold text-ink-900">
+        {event.player ?? ANONYMOUS}
+      </span>
+    )
+  }
+
+  return (
+    <span
+      className={cx(
+        'inline-flex max-w-full flex-col items-start gap-1 rounded-sm bg-white px-3 py-2 text-left ring-1 ring-sand-200',
+        align === 'right' && 'md:items-end md:text-right',
+      )}
+    >
+      <span className="flex items-center gap-2 text-[14px] leading-snug font-extrabold text-brand-900">
+        <Marker type={event.type} />
+        {EVENT_LABEL[event.type]}
+        <span className="sr-only">,</span>
+      </span>
+      {people}
+      {club && <span className="type-meta text-ink-500 md:hidden">{club}</span>}
+    </span>
+  )
 }
 
 function EventItem({ event, match }: { event: MatchEventView; match: MatchDetail }) {
   const club =
     event.side === 'away' ? match.away.name : event.side === 'home' ? match.home.name : null
-  // Desktop: home events in the left column, mirrored so the icon sits next to the minute.
-  const left = event.side !== 'away'
+  // From 768 px home events sit left of the line, away events right of it.
+  const home = event.side !== 'away'
 
   return (
-    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-3 border-b border-line py-3 md:grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] md:items-center md:gap-x-4">
-      <span className="pt-px font-bold text-forest tabular-nums md:col-start-2 md:row-start-1 md:text-center">
-        {event.minute && (
-          <>
-            <span aria-hidden="true">{event.minute}&prime;</span>
-            <span className="sr-only">{event.minute}. minuta</span>
-          </>
-        )}
-      </span>
+    <li className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] md:gap-x-4">
+      <Minute
+        minute={event.minute}
+        className={cx(CIRCLE[event.type], 'col-start-1 row-start-1 md:col-start-2')}
+      />
       <span
         className={cx(
-          'flex min-w-0 flex-col gap-1',
-          left ? 'md:col-start-1 md:row-start-1 md:items-end md:text-right' : 'md:col-start-3',
+          'col-start-2 row-start-1 flex min-w-0',
+          home ? 'md:col-start-1 md:justify-end' : 'md:col-start-3',
         )}
       >
-        {eventLines(event).map((line) => (
-          <span
-            key={line.label}
-            className={cx('flex items-center gap-2.5', left && 'md:flex-row-reverse')}
-          >
-            <span className="shrink-0 text-ink">{line.icon}</span>
-            <span className={cx(line.strong && 'font-semibold')}>
-              <span className="sr-only">{line.label}: </span>
-              {line.name}
-            </span>
-          </span>
-        ))}
-        {club && <span className="text-small text-ink/70 md:hidden">{club}</span>}
+        <EventCard event={event} club={club} align={home ? 'right' : 'left'} />
       </span>
     </li>
   )
 }
 
-/** Průběh: events in match order. Home left and away right on desktop, one column on mobile. */
+/**
+ * Průběh (DESIGN.md v2, 7, Detail zápasu): a sand-200 line in the middle (left on mobile), the
+ * minute in a 40 px circle coloured by the event, the event in a small white card. Home events
+ * left and away events right from 768 px. Ends with „90'" and „Konec".
+ */
 export function MatchEvents({ match }: { match: MatchDetail }) {
   return (
-    <>
-      <p aria-hidden="true" className="mb-3 hidden grid-cols-[1fr_4.5rem_1fr] gap-x-4 md:grid">
-        <span className="text-right text-eyebrow text-ink/70">{match.home.name}</span>
+    <div>
+      <p
+        aria-hidden="true"
+        className="mb-4 hidden grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] gap-x-4 md:grid"
+      >
+        <span className="text-right type-eyebrow text-ink-500">{match.home.name}</span>
         <span />
-        <span className="text-eyebrow text-ink/70">{match.away.name}</span>
+        <span className="type-eyebrow text-ink-500">{match.away.name}</span>
       </p>
-      <ol className="border-t border-line">
-        {match.events.map((event) => (
-          <EventItem key={event.key} event={event} match={match} />
-        ))}
-      </ol>
-    </>
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-5 left-5 w-px -translate-x-1/2 bg-sand-200 md:left-1/2"
+        />
+        <ol className="relative flex flex-col gap-3">
+          {match.events.map((event) => (
+            <EventItem key={event.key} event={event} match={match} />
+          ))}
+          <li className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] md:gap-x-4">
+            <span className="relative z-1 col-start-1 row-start-1 flex size-10 items-center justify-center rounded-full bg-brand-900 text-[14px] leading-none font-extrabold text-white tabular-nums outline-4 outline-card md:col-start-2">
+              <span aria-hidden="true">90&prime;</span>
+            </span>
+            <span className="col-start-2 row-start-1 md:col-start-3">
+              <Chip>Konec</Chip>
+            </span>
+          </li>
+        </ol>
+      </div>
+    </div>
   )
 }

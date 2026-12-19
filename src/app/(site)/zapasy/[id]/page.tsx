@@ -1,12 +1,17 @@
+import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { ButtonLink } from '@/components/button'
-import { Container } from '@/components/container'
 import { MatchEvents } from '@/components/matches/match-events'
-import { MatchHeader } from '@/components/matches/match-header'
+import { MatchFacts } from '@/components/matches/match-facts'
+import { MatchHero } from '@/components/matches/match-header'
 import { MatchLineups } from '@/components/matches/match-lineups'
+import { ButtonLink } from '@/components/ui/button'
+import { Container } from '@/components/ui/container'
+import { EmptyState } from '@/components/ui/data-state'
+import { PhotoBackdrop } from '@/components/ui/photo-backdrop'
+import { recordsScores } from '@/config/competitions'
 import { formatDateTime } from '@/lib/kickoff'
 import { type MatchDetail, roundLabel } from '@/lib/match-view'
 import { getMatchDetail } from '@/lib/matches'
@@ -29,71 +34,106 @@ export async function generateMetadata({ params }: PageProps<'/zapasy/[id]'>): P
   }
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** A white panel of the match report: card, radius xl, sand-200 border, H2 in the h3 look. */
+function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <Container as="section" className="border-t border-line py-10 first:border-t-0 md:py-14">
-      <h2 className="mb-6 text-display-md text-forest md:mb-8">{title}</h2>
+    <section
+      aria-labelledby={id}
+      className="min-w-0 rounded-lg border border-sand-200 bg-card p-5 sm:rounded-xl md:p-8"
+    >
+      <h2 id={id} className="mb-6 type-h3 text-brand-900">
+        {title}
+      </h2>
       {children}
-    </Container>
+    </section>
   )
 }
 
-function facts(match: MatchDetail): [string, string][] {
-  const rows: [string, string | null][] = [
-    ['Hřiště', match.pitch],
-    ['Rozhodčí', match.referee],
-    ['Diváci', match.audience === null ? null : match.audience.toLocaleString('cs-CZ')],
-  ]
-  return rows.filter((row): row is [string, string] => row[1] !== null)
+/** Why a match has no report yet, by its status (DESIGN.md v2, 7, Stavy zápasu). */
+function NoReport({ match }: { match: MatchDetail }) {
+  if (match.status === 'scheduled') {
+    return (
+      <EmptyState title="Průběh a sestavu doplníme po zápase">
+        Jakmile svaz zveřejní zápis o utkání, najdete tady góly, karty, střídání a sestavu.
+      </EmptyState>
+    )
+  }
+  if (match.status === 'awaiting-report') {
+    return (
+      <EmptyState title="Čekáme na zápis o utkání">
+        Zápas se odehrál, ale svaz zatím nezveřejnil zápis. Výsledek, průběh a sestavu doplníme,
+        jakmile bude k dispozici.
+      </EmptyState>
+    )
+  }
+  return (
+    <EmptyState title="Stav zápasu svaz neuvádí">
+      Výsledek, průběh a sestavu doplníme, jakmile je svaz zveřejní.
+    </EmptyState>
+  )
+}
+
+/** Průběh and Sestava of a played match, each with its own empty state. */
+function Report({ match }: { match: MatchDetail }) {
+  const scored = recordsScores(match.team.slug)
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <Panel id="prubeh" title="Průběh zápasu">
+        {match.events.length > 0 ? (
+          <MatchEvents match={match} />
+        ) : scored ? (
+          <EmptyState title="V zápisu nejsou žádné události">
+            Svaz k tomuto zápasu nezveřejnil góly, karty ani střídání.
+          </EmptyState>
+        ) : (
+          <EmptyState title="Přípravky hrají bez výsledků">
+            Proto u jejich zápasů neuvádíme skóre, góly ani průběh.
+          </EmptyState>
+        )}
+      </Panel>
+      <Panel id="sestava" title="Sestava">
+        {match.lineups.length > 0 ? (
+          <MatchLineups match={match} />
+        ) : (
+          <EmptyState title="Sestavu svaz nezveřejnil">
+            Zápis o utkání k tomuto zápasu sestavu neobsahuje.
+          </EmptyState>
+        )}
+      </Panel>
+    </div>
+  )
 }
 
 export default async function MatchPage({ params }: PageProps<'/zapasy/[id]'>) {
   const match = await getMatchDetail((await params).id)
   if (!match) notFound()
 
-  const details = facts(match)
   const hasPeople = match.events.length > 0 || match.lineups.length > 0
 
   return (
     <article>
-      <MatchHeader match={match} />
-
-      {hasPeople && !match.showsNames && (
-        <Container className="pt-10 md:pt-14">
-          <p className="text-small text-ink/70">Jména hráčů mládeže na webu neuvádíme.</p>
+      <div className="relative -mt-21 sm:-mt-22">
+        <PhotoBackdrop />
+        <Container className="pt-29 pb-12 sm:pt-30 md:pt-34 md:pb-16">
+          <ButtonLink href="/zapasy" variant="link" size="sm" iconStart={ArrowLeft}>
+            Zpět na zápasy
+          </ButtonLink>
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_344px] lg:items-start lg:gap-6">
+            <MatchHero match={match} />
+            <MatchFacts match={match} />
+          </div>
         </Container>
-      )}
-
-      <div className="flex flex-col">
-        {match.events.length > 0 && (
-          <Section title="Průběh">
-            <MatchEvents match={match} />
-          </Section>
-        )}
-        {match.lineups.length > 0 && (
-          <Section title="Sestavy">
-            <MatchLineups match={match} />
-          </Section>
-        )}
-        {details.length > 0 && (
-          <Section title="Detaily">
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 gap-y-4">
-              {details.map(([term, value]) => (
-                <div key={term} className="contents">
-                  <dt className="text-eyebrow text-ink/70">{term}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Section>
-        )}
       </div>
 
-      <Container className="border-t border-line py-10 md:py-14">
-        <ButtonLink variant="link" href={`/zapasy?tym=${encodeURIComponent(match.team.slug)}`}>
-          Zápasy týmu {match.team.name}
-        </ButtonLink>
-      </Container>
+      <section aria-label="Zápis o utkání" className="bg-white py-12 md:py-16">
+        <Container>
+          {match.status === 'played' ? <Report match={match} /> : <NoReport match={match} />}
+          {hasPeople && !match.showsNames && (
+            <p className="mt-6 type-small text-ink-500">Jména hráčů mládeže na webu neuvádíme.</p>
+          )}
+        </Container>
+      </section>
     </article>
   )
 }

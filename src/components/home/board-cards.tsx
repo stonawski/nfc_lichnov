@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { FlipCountdown } from '@/components/home/flip-countdown'
 import type { HomeFixture, HomeResult, HomeTeam } from '@/components/home/types'
-import { RESULT_LABEL, venueLabel } from '@/components/matches/match-row'
+import { RESULT_LABEL, matchLabel, venueLabel } from '@/components/matches/match-text'
 import { buttonClass } from '@/components/ui/button'
 import { Crest } from '@/components/ui/crest'
 import { phaseAt, splitCountdown } from '@/lib/countdown'
@@ -88,10 +88,6 @@ function NoMatch({ onDark = false, children }: { onDark?: boolean; children: Rea
       {children}
     </div>
   )
-}
-
-function matchLabel(match: { home: MatchClub; away: MatchClub }): string {
-  return `${match.home.name} vs ${match.away.name}`
 }
 
 /** Round and competition for the right side of a card header. */

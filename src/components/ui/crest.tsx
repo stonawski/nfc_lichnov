@@ -73,3 +73,63 @@ export function Crest({ name, src, size = 'md', className, eager = false }: Cres
     </span>
   )
 }
+
+export type CrestTileSize = 'md' | 'lg'
+
+/**
+ * Match cards and the match hero (DESIGN.md v2, 7): md is a 44 px tile with radius md (match
+ * card), lg 64 / 80 px with radius lg (nearest match, match detail).
+ */
+const tileSizes: Record<CrestTileSize, { box: string; px: number; initials: string }> = {
+  md: { box: 'size-11 rounded-md p-1', px: 44, initials: 'text-[14px]' },
+  lg: { box: 'size-16 rounded-lg p-2 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
+}
+
+type CrestTileProps = Omit<CrestProps, 'size' | 'className'> & {
+  size?: CrestTileSize
+  /** On brand-900: a white /20 ring instead of sand-200. */
+  onDark?: boolean
+}
+
+/**
+ * A club crest on a white tile instead of the circle, as in the match cards. Without a crest the
+ * tile is brand-700 with the club's initials in white 700.
+ */
+export function CrestTile({
+  name,
+  src,
+  size = 'md',
+  onDark = false,
+  eager = false,
+}: CrestTileProps) {
+  const { box, px, initials } = tileSizes[size]
+  const shell = cx(
+    'inline-flex shrink-0 items-center justify-center overflow-hidden ring-1 ring-inset',
+    onDark ? 'ring-white/20' : 'ring-sand-200',
+    box,
+  )
+
+  if (!src) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cx(shell, 'bg-brand-700 leading-none font-bold text-white', initials)}
+      >
+        {clubInitials(name)}
+      </span>
+    )
+  }
+
+  return (
+    <span aria-hidden="true" className={cx(shell, 'bg-white')}>
+      <Image
+        src={src}
+        alt=""
+        width={px}
+        height={px}
+        loading={eager ? 'eager' : undefined}
+        className="size-full object-contain"
+      />
+    </span>
+  )
+}
