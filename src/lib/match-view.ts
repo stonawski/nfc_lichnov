@@ -6,6 +6,7 @@
 import { competitionLabel, recordsScores } from '@/config/competitions'
 import { showsPlayerNames, teamColor } from '@/config/teams'
 import { kickoffInstant, toPlayingAt } from '@/lib/kickoff'
+import { type PositionCode, positionCode } from '@/lib/roster-view'
 import type { Tables } from '@/lib/supabase/types'
 
 /** FAČR match state. Never infer it from final_score: future matches carry 0:0. */
@@ -93,6 +94,10 @@ export type LineupPlayer = {
   number: number | null
   /** Null when hidden (youth) or unknown. */
   name: string | null
+  /** The pitch label. Null when hidden (youth) or unknown. */
+  lastName: string | null
+  /** Usual position from the club's player record, else FAČR's. Null when hidden or unknown. */
+  position: PositionCode | null
   captain: boolean
 }
 
@@ -159,9 +164,13 @@ export type MatchRecord = MatchColumns & {
 
 export type LineupRecord = Pick<
   Tables<'match_players'>,
-  'id' | 'team_side' | 'lineup_type' | 'number' | 'captain'
+  'id' | 'team_side' | 'lineup_type' | 'number' | 'position' | 'captain'
 > & {
-  players: { first_name: string | null; last_name: string | null } | null
+  players: {
+    first_name: string | null
+    last_name: string | null
+    position: string | null
+  } | null
 }
 
 /** Status at `now` (ms) of a match with FAČR `state` and real `kickoff` instant. */
@@ -379,13 +388,21 @@ function playerName(record: LineupRecord): string | null {
   return name || null
 }
 
+/**
+ * The position the club gave the player (Daniel's admin on `main`), else FAČR's: the report only
+ * marks goalkeepers ("goalkeeper"). It is the player's usual position, not one from the match.
+ */
+function lineupPosition(record: LineupRecord): PositionCode | null {
+  return positionCode(record.players?.position ?? null) ?? positionCode(record.position)
+}
+
 function byNumber(a: LineupPlayer, b: LineupPlayer): number {
   return (a.number ?? Number.MAX_SAFE_INTEGER) - (b.number ?? Number.MAX_SAFE_INTEGER)
 }
 
 /**
  * Lineups per side, home first. FAČR `lineup_type` is "starter" or "substitute"; the sync only
- * stores our side. Names stay null unless `showNames`.
+ * stores our side. Names and positions stay null unless `showNames`.
  */
 export function toLineups(records: LineupRecord[], showNames: boolean): Lineup[] {
   const lineups: Lineup[] = []
@@ -395,6 +412,8 @@ export function toLineups(records: LineupRecord[], showNames: boolean): Lineup[]
       id: record.id,
       number: record.number,
       name: showNames ? playerName(record) : null,
+      lastName: showNames ? record.players?.last_name?.trim() || null : null,
+      position: showNames ? lineupPosition(record) : null,
       captain: record.captain === true,
     })
     const starters = players.filter((p) => p.lineup_type === 'starter').map(view)

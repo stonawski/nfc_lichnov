@@ -32,7 +32,7 @@ const EVENT_COLUMNS =
 const SEASON_SELECT =
   `${MATCH_COLUMNS}, teams!inner(slug, name, sort_order, facr_team_id), match_events(${EVENT_COLUMNS})` as const
 const DETAIL_SELECT =
-  `${MATCH_COLUMNS}, teams!inner(slug, name, facr_team_id), match_events(${EVENT_COLUMNS}), match_players(id, team_side, lineup_type, number, captain, players(first_name, last_name))` as const
+  `${MATCH_COLUMNS}, teams!inner(slug, name, facr_team_id), match_events(${EVENT_COLUMNS}), match_players(id, team_side, lineup_type, number, position, captain, players(first_name, last_name, position))` as const
 
 type TeamSeason = {
   team_id: string
@@ -293,10 +293,15 @@ const loadMatch = unstable_cache(
     return {
       ...data,
       match_events: redactEvents(data.teams.slug, data.match_events),
-      match_players: data.match_players.map((player) => ({ ...player, players: null })),
+      match_players: data.match_players.map((player) => ({
+        ...player,
+        position: null,
+        players: null,
+      })),
     }
   },
-  ['match-detail'],
+  // v2: lineup rows carry positions since the formation pitch.
+  ['match-detail-v2'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )
 
