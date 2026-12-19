@@ -6,6 +6,7 @@ import {
   type LineupRecord,
   OUR_CREST,
   awaitingReportBefore,
+  decidedResult,
   goalLines,
   halftimeFromEvents,
   isUpcoming,
@@ -210,6 +211,45 @@ describe('matchResult', () => {
   })
 })
 
+describe('decidedResult', () => {
+  it('turns a draw into a win or a loss on penalties', () => {
+    const draw = { home: 2, away: 2 }
+    expect(decidedResult(draw, { home: 5, away: 4 }, 'home')).toEqual({
+      result: 'win',
+      onPenalties: true,
+    })
+    expect(decidedResult(draw, { home: 5, away: 4 }, 'away')).toEqual({
+      result: 'loss',
+      onPenalties: true,
+    })
+  })
+
+  it('keeps the score result without a decided shoot-out', () => {
+    expect(decidedResult({ home: 2, away: 2 }, null, 'home')).toEqual({
+      result: 'draw',
+      onPenalties: false,
+    })
+    expect(decidedResult({ home: 2, away: 2 }, { home: 3, away: 3 }, 'home')).toEqual({
+      result: 'draw',
+      onPenalties: false,
+    })
+  })
+
+  it('ignores penalties after a match that was not drawn', () => {
+    expect(decidedResult({ home: 1, away: 0 }, { home: 2, away: 4 }, 'home')).toEqual({
+      result: 'win',
+      onPenalties: false,
+    })
+  })
+
+  it('is null without a score', () => {
+    expect(decidedResult(null, { home: 4, away: 3 }, 'home')).toEqual({
+      result: null,
+      onPenalties: false,
+    })
+  })
+})
+
 describe('halftimeFromEvents', () => {
   const goals = [
     event({ event_key: 'first_half|0|goal|12', team_side: 'away', match_minute: 12 }),
@@ -355,14 +395,37 @@ describe('toMatchView', () => {
     expect(view.competition).toBe('Starší přípravky, sk. A')
   })
 
-  it('keeps a drawn match a draw after a shoot-out', () => {
-    const view = toMatchView(
+  it('counts a drawn match decided on penalties as the federation does', () => {
+    const lost = toMatchView(
       match({ score_home: 2, score_away: 2, penalty_score_home: 2, penalty_score_away: 3 }),
       LICHNOV,
       NOW,
     )
+    expect(lost.result).toBe('loss')
+    expect(lost.onPenalties).toBe(true)
+    expect(lost.penalties).toEqual({ home: 2, away: 3 })
+
+    const won = toMatchView(
+      match({
+        home_team_facr_id: OPPONENT,
+        away_team_facr_id: LICHNOV,
+        score_home: 1,
+        score_away: 1,
+        penalty_score_home: 2,
+        penalty_score_away: 3,
+      }),
+      LICHNOV,
+      NOW,
+    )
+    expect(won.result).toBe('win')
+    expect(won.onPenalties).toBe(true)
+  })
+
+  it('keeps a draw without a shoot-out a draw', () => {
+    const view = toMatchView(match({ score_home: 1, score_away: 1 }), LICHNOV, NOW)
     expect(view.result).toBe('draw')
-    expect(view.penalties).toEqual({ home: 2, away: 3 })
+    expect(view.onPenalties).toBe(false)
+    expect(view.penalties).toBeNull()
   })
 
   it('hides scorer names of youth teams', () => {

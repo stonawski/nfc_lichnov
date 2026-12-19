@@ -3,12 +3,16 @@ import { describe, expect, it } from 'vitest'
 import {
   COUNTDOWN_UNITS,
   LIVE_WINDOW_MS,
+  NEAR_KICKOFF_MS,
   countdownDigits,
   countdownText,
+  daysAheadText,
   featuredIndex,
+  isFarAhead,
   isFeatured,
   msToNextSecond,
   phaseAt,
+  pragueDaysUntil,
   splitCountdown,
 } from '@/lib/countdown'
 
@@ -134,5 +138,38 @@ describe('msToNextSecond', () => {
   it('waits until the next whole second', () => {
     expect(msToNextSecond(KICKOFF + 250)).toBe(750)
     expect(msToNextSecond(KICKOFF)).toBe(1000)
+  })
+})
+
+describe('isFarAhead', () => {
+  it('is true only beyond 14 days', () => {
+    expect(isFarAhead(KICKOFF, KICKOFF - NEAR_KICKOFF_MS - 1)).toBe(true)
+    expect(isFarAhead(KICKOFF, KICKOFF - NEAR_KICKOFF_MS)).toBe(false)
+    expect(isFarAhead(KICKOFF, KICKOFF - DAY)).toBe(false)
+    expect(isFarAhead(KICKOFF, KICKOFF + HOUR)).toBe(false)
+  })
+})
+
+describe('pragueDaysUntil', () => {
+  it('counts Prague calendar days, not 24 hour blocks', () => {
+    // Saturday 20 March 2027 at 22:00 in Prague: 17 hours before kickoff, one day ahead.
+    expect(pragueDaysUntil(KICKOFF, Date.parse('2027-03-20T21:00:00Z'))).toBe(1)
+    // Sunday 21 March at 00:30 in Prague (23:30Z on the 20th): the same day.
+    expect(pragueDaysUntil(KICKOFF, Date.parse('2027-03-20T23:30:00Z'))).toBe(0)
+  })
+
+  it('is not shifted by the change to summer time', () => {
+    // 19 December 2026, 20:00 in Prague; summer time starts on 28 March, after the kickoff.
+    expect(pragueDaysUntil(KICKOFF, Date.parse('2026-12-19T19:00:00Z'))).toBe(92)
+    // 4 April 2027, 15:00 summer time, seen from 21 March in winter time.
+    expect(pragueDaysUntil(Date.parse('2027-04-04T13:00:00Z'), KICKOFF)).toBe(14)
+  })
+})
+
+describe('daysAheadText', () => {
+  it('declines the noun after „za"', () => {
+    expect(daysAheadText(1)).toBe('za 1 den')
+    expect(daysAheadText(3)).toBe('za 3 dny')
+    expect(daysAheadText(92)).toBe('za 92 dní')
   })
 })

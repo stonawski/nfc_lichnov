@@ -1,5 +1,12 @@
 import { club, clubAddressLine, clubMapUrl, mapSearchUrl } from '@/config/club'
-import type { MatchClub, MatchResult, MatchStatus, MatchView, Scorer } from '@/lib/match-view'
+import type {
+  MatchClub,
+  MatchResult,
+  MatchStatus,
+  MatchView,
+  Score,
+  Scorer,
+} from '@/lib/match-view'
 import { pluralForm } from '@/lib/plural'
 
 /*
@@ -12,6 +19,19 @@ export const RESULT_LABEL: Record<MatchResult, string> = {
   win: 'výhra',
   draw: 'remíza',
   loss: 'prohra',
+}
+
+/**
+ * The outcome in words for screen readers and link labels: „výhra", „prohra na penalty" (a draw
+ * decided by a shoot-out counts as a win or a loss, `MatchView.onPenalties`).
+ */
+export function resultWords(result: MatchResult, onPenalties: boolean): string {
+  return onPenalties ? `${RESULT_LABEL[result]} na penalty` : RESULT_LABEL[result]
+}
+
+/** The shoot-out under a score: „pen. 4:3". */
+export function penaltiesText(penalties: Score): string {
+  return `pen. ${penalties.home}:${penalties.away}`
 }
 
 /** Shown instead of a score or kickoff time (DESIGN.md v2, 7, Stavy zápasu). */

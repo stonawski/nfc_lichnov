@@ -62,8 +62,13 @@ export type MatchView = {
   halftime: Score | null
   /** Penalty shoot-out, only when one took place. */
   penalties: Score | null
-  /** From our side, regular time (a drawn match stays a draw after penalties). */
+  /**
+   * From our side, as the federation counts it: a draw decided by a penalty shoot-out is a win
+   * or a loss (`onPenalties`), like the wins and losses in the table.
+   */
   result: MatchResult | null
+  /** The result came from a penalty shoot-out after a draw („V pen.", „P pen."). */
+  onPenalties: boolean
   round: number | null
   /** Readable competition name (`@/config/competitions`). */
   competition: string
@@ -262,6 +267,23 @@ export function matchResult(score: Score | null, side: Side): MatchResult | null
   return 'draw'
 }
 
+/**
+ * The result as the federation counts it (PLAN.md decision 1, Muži's table 6 / 0 / 7): a draw
+ * with a decided shoot-out becomes a win or a loss on penalties. Penalties after a match that
+ * was not drawn are a data error and change nothing.
+ */
+export function decidedResult(
+  score: Score | null,
+  penalties: Score | null,
+  side: Side,
+): { result: MatchResult | null; onPenalties: boolean } {
+  const result = matchResult(score, side)
+  const shootout = result === 'draw' ? matchResult(penalties, side) : null
+  return shootout && shootout !== 'draw'
+    ? { result: shootout, onPenalties: true }
+    : { result, onPenalties: false }
+}
+
 function toSide(value: string | null): Side | null {
   return value === 'home' || value === 'away' ? value : null
 }
@@ -342,6 +364,7 @@ export function toMatchView(
   const stored = selectScores(row)
   const played = status === 'played' && recordsScores(slug)
   const score = played ? stored.score : null
+  const penalties = score ? stored.penalties : null
 
   return {
     id: row.id,
@@ -353,8 +376,8 @@ export function toMatchView(
     status,
     score,
     halftime: halftimeFromEvents(row.match_events, score),
-    penalties: score ? stored.penalties : null,
-    result: matchResult(score, side),
+    penalties,
+    ...decidedResult(score, penalties, side),
     round: row.round,
     competition: competitionLabel(slug, row.facr_competition_id, row.competition_name),
     pitch: row.pitch_name || null,

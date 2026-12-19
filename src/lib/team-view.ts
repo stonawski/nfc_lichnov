@@ -8,22 +8,33 @@ import { plural } from '@/lib/plural'
 
 export type FormLetter = 'V' | 'R' | 'P'
 
+/** One match of the form: the letter, and whether a penalty shoot-out decided it („V pen."). */
+export type FormEntry = { letter: FormLetter; penalties: boolean }
+
 const LETTER: Record<MatchResult, FormLetter> = { win: 'V', draw: 'R', loss: 'P' }
 
+type FormMatch = { status: MatchStatus; result: MatchResult | null; onPenalties: boolean }
+
 /**
- * The team's form as V / R / P, oldest first so it reads left to right. Only played matches
- * with a result count (CLAUDE.md: přípravky never have one), so matches awaiting their report are
- * skipped. `recent` is newest first, like `getPastMatches`.
+ * The team's form, oldest first so it reads left to right. Only played matches with a result
+ * count (CLAUDE.md: přípravky never have one), so matches awaiting their report are skipped. A
+ * draw decided on penalties is V or P with the penalty note, as the federation's table counts
+ * it. `recent` is newest first, like `getPastMatches`.
  */
-export function teamForm(
-  recent: readonly { status: MatchStatus; result: MatchResult | null }[],
-  limit = 5,
-): FormLetter[] {
+export function teamForm(recent: readonly FormMatch[], limit = 5): FormEntry[] {
   return recent
     .filter((match) => match.status === 'played' && match.result !== null)
     .slice(0, limit)
-    .map((match) => LETTER[match.result as MatchResult])
+    .map((match) => ({ letter: LETTER[match.result as MatchResult], penalties: match.onPenalties }))
     .reverse()
+}
+
+/** The short note under a form circle and in its key. */
+export const PENALTY_NOTE = 'pen.'
+
+/** The words of one form circle for screen readers: „výhra", „prohra na penalty". */
+export function formEntryLabel({ letter, penalties }: FormEntry): string {
+  return penalties ? `${FORM_LABEL[letter]} na penalty` : FORM_LABEL[letter]
 }
 
 /** The word of each form letter, in the order of the key under the circles. */

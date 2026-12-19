@@ -34,3 +34,13 @@ const TEAMS_WITH_PUBLIC_NAMES: ReadonlySet<string> = new Set(['muzi'])
 export function showsPlayerNames(slug: string): boolean {
   return TEAMS_WITH_PUBLIC_NAMES.has(slug)
 }
+
+/**
+ * Teams whose hero shows the form circles and the win / draw / loss record (club decision,
+ * December 2026). Žáci and přípravky keep the table position and trainings only.
+ */
+const TEAMS_WITH_FORM: ReadonlySet<string> = new Set(['muzi', 'dorost'])
+
+export function showsTeamForm(slug: string): boolean {
+  return TEAMS_WITH_FORM.has(slug)
+}

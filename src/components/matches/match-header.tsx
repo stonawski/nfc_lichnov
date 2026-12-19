@@ -1,7 +1,13 @@
 import { ArrowRight, CalendarDays, Goal, MapPin } from 'lucide-react'
 import Image from 'next/image'
 
-import { STATUS_LABEL, isClubGround, pitchMapUrl, venueLine } from '@/components/matches/match-text'
+import {
+  STATUS_LABEL,
+  isClubGround,
+  penaltiesText,
+  pitchMapUrl,
+  venueLine,
+} from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
 import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -49,7 +55,7 @@ function Centre({ match }: { match: MatchView }) {
   if (match.score) {
     const extras = [
       match.halftime && `poločas ${match.halftime.home}:${match.halftime.away}`,
-      match.penalties && `pen. ${match.penalties.home}:${match.penalties.away}`,
+      match.penalties && penaltiesText(match.penalties),
     ].filter(Boolean)
     return (
       <span className="flex flex-col items-center gap-2 pt-4 sm:pt-6">
@@ -62,7 +68,14 @@ function Centre({ match }: { match: MatchView }) {
             {extras.join(' · ')}
           </span>
         )}
-        {match.result && <ResultChip result={match.result} onDark className="mt-1" />}
+        {match.result && (
+          <ResultChip
+            result={match.result}
+            onPenalties={match.onPenalties}
+            onDark
+            className="mt-1"
+          />
+        )}
         <span className="sr-only">,</span>
       </span>
     )

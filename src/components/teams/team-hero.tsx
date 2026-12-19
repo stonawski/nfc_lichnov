@@ -3,7 +3,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Fragment } from 'react'
 
-import { RESULT_LABEL, STATUS_LABEL, matchLabel } from '@/components/matches/match-text'
+import {
+  STATUS_LABEL,
+  matchLabel,
+  penaltiesText,
+  resultWords,
+} from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
 import { ButtonLink } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -13,7 +18,14 @@ import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdro
 import { cx } from '@/lib/cx'
 import { formatShortDate, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, OUR_CREST } from '@/lib/match-view'
-import { FORM_LABEL, type FormLetter, formCaption } from '@/lib/team-view'
+import {
+  FORM_LABEL,
+  type FormEntry,
+  type FormLetter,
+  PENALTY_NOTE,
+  formCaption,
+  formEntryLabel,
+} from '@/lib/team-view'
 
 export type TeamFact = { label: string; value: string; detail?: string | null }
 
@@ -28,11 +40,12 @@ const FORM_CLASS: Record<FormLetter, string> = {
 
 /**
  * Facts under the H1, under a brand-900 /12 line: eyebrow label, value 20 px / 900, detail as
- * meta. The form comes last as 32 px circles with letters (never for přípravky: the page passes
- * an empty form).
+ * meta. The form comes last as 32 px circles with letters, „pen." under a result decided by a
+ * shoot-out (only Muži and Dorost: the page passes an empty form for everyone else).
  */
-function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
+function Facts({ facts, form }: { facts: TeamFact[]; form: FormEntry[] }) {
   if (facts.length === 0 && form.length === 0) return null
+  const anyPenalties = form.some((entry) => entry.penalties)
   return (
     <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-6 border-t border-brand-900/12 pt-6">
       {facts.map((fact) => (
@@ -50,17 +63,24 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
         <div className="flex flex-col">
           <dt className="type-eyebrow text-ink-500">Forma</dt>
           <dd className="mt-2">
-            <ol className="flex flex-wrap gap-1.5">
-              {form.map((letter, index) => (
-                <li
-                  key={index}
-                  className={cx(
-                    'inline-flex size-8 items-center justify-center rounded-full text-[0.875rem] leading-none font-extrabold',
-                    FORM_CLASS[letter],
+            <ol className="flex flex-wrap items-start gap-1.5">
+              {form.map((entry, index) => (
+                <li key={index} className="flex w-8 flex-col items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className={cx(
+                      'inline-flex size-8 items-center justify-center rounded-full text-[0.875rem] leading-none font-extrabold',
+                      FORM_CLASS[entry.letter],
+                    )}
+                  >
+                    {entry.letter}
+                  </span>
+                  {entry.penalties && (
+                    <span aria-hidden="true" className="type-meta whitespace-nowrap text-ink-500">
+                      {PENALTY_NOTE}
+                    </span>
                   )}
-                >
-                  <span aria-hidden="true">{letter}</span>
-                  <span className="sr-only">{FORM_LABEL[letter]}</span>
+                  <span className="sr-only">{formEntryLabel(entry)}</span>
                 </li>
               ))}
             </ol>
@@ -77,6 +97,14 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
                   </span>
                 </Fragment>
               ))}
+              {anyPenalties && (
+                <>
+                  {', '}
+                  <span className="whitespace-nowrap">
+                    <span className="font-bold text-ink-900">{PENALTY_NOTE}</span> na penalty
+                  </span>
+                </>
+              )}
             </span>
           </dd>
         </div>
@@ -116,7 +144,12 @@ function StripCentre({ match }: { match: MatchView }) {
         <span className="text-[1.5rem] leading-none font-black tracking-[-0.04em] whitespace-nowrap text-brand-900 tabular-nums">
           {match.score.home}:{match.score.away}
         </span>
-        {match.result && <ResultChip result={match.result} />}
+        {match.penalties && (
+          <span className="-mt-1 type-meta whitespace-nowrap text-ink-500 tabular-nums">
+            {penaltiesText(match.penalties)}
+          </span>
+        )}
+        {match.result && <ResultChip result={match.result} onPenalties={match.onPenalties} />}
       </span>
     )
   }
@@ -146,8 +179,13 @@ function StripCentre({ match }: { match: MatchView }) {
 /** What the centre shows, as words for the link's accessible name. */
 function centreText(match: MatchView): string {
   if (match.score) {
-    const score = `${match.score.home}:${match.score.away}`
-    return match.result ? `${score}, ${RESULT_LABEL[match.result]}` : score
+    return [
+      `${match.score.home}:${match.score.away}`,
+      match.penalties && penaltiesText(match.penalties),
+      match.result && resultWords(match.result, match.onPenalties),
+    ]
+      .filter(Boolean)
+      .join(', ')
   }
   if (match.status === 'scheduled') {
     return `výkop ${formatShortDate(match.kickoff)} ${formatTime(match.kickoff)}`
@@ -226,7 +264,7 @@ type TeamHeroProps = {
   category: string
   season: string | null
   facts: TeamFact[]
-  form: FormLetter[]
+  form: FormEntry[]
   matches: HeroMatches
   /** False for přípravky: their last match shows „odehráno", never a score. */
   recordsScores: boolean

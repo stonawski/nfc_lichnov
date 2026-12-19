@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
@@ -10,6 +10,8 @@ import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
+import { daysAheadText, isFarAhead, pragueDaysUntil } from '@/lib/countdown'
+import { formatWeekdayDate } from '@/lib/kickoff'
 import { type MatchView, isUpcoming, pastMatches } from '@/lib/match-view'
 import { type SeasonTeam, getSeasonMatches, getSeasonTeams } from '@/lib/matches'
 
@@ -26,9 +28,14 @@ const VISIBLE = 6
 /**
  * The season as the page shows it: the program (scheduled matches that have not kicked off, the
  * first of them as „Nejbližší zápas") and the rest, newest first: played, awaiting their report,
- * or undocumented.
+ * or undocumented. `now` is the request time in ms.
  */
-type Programme = { nearest: MatchView | null; program: MatchView[]; past: MatchView[] }
+type Programme = {
+  nearest: MatchView | null
+  program: MatchView[]
+  past: MatchView[]
+  now: number
+}
 
 type Season = Programme & {
   teams: SeasonTeam[]
@@ -41,7 +48,16 @@ type Season = Programme & {
 
 function splitSeason(matches: MatchView[], now: number): Programme {
   const [nearest = null, ...program] = matches.filter((match) => isUpcoming(match, now))
-  return { nearest, program, past: pastMatches(matches, now) }
+  return { nearest, program, past: pastMatches(matches, now), now }
+}
+
+/**
+ * The winter break (club decision, December 2026): with no match in the next 14 days, the
+ * results come first. Before the first match of a season the program stays on top, so the page
+ * never opens with an empty results list.
+ */
+function resultsFirst({ nearest, past, now }: Programme): boolean {
+  return past.length > 0 && (!nearest || isFarAhead(nearest.kickoff.getTime(), now))
 }
 
 /** The `?tym=` filter is read per request; the match data itself is cached for five minutes. */
@@ -58,6 +74,7 @@ async function loadSeason(requested: string | null): Promise<Season | null> {
         nearest: null,
         program: [],
         past: [],
+        now: Date.now(),
       }
     }
     const matches = await getSeasonMatches(requested ?? undefined)
@@ -100,8 +117,90 @@ function Section({
   )
 }
 
-/** Nejbližší zápas on top, then the program and the results, each with its empty state. */
-function SeasonMatches({ nearest, program, past }: Programme) {
+const PROGRAM_ID = 'program'
+
+/** The program list after the nearest match, or why it is empty. */
+function ProgramList({ nearest, program }: Pick<Programme, 'nearest' | 'program'>) {
+  if (program.length > 0) return <MatchList matches={program} groupBy="none" limit={VISIBLE} />
+  return nearest ? (
+    <EmptyState title="Další zápasy zatím nejsou v rozpisu">
+      Naplánovaný je jen nejbližší zápas. Další doplníme, jakmile je svaz zveřejní.
+    </EmptyState>
+  ) : (
+    <EmptyState title="Teď nás žádný zápas nečeká">
+      Další zápasy doplníme, jakmile svaz zveřejní rozpis.
+    </EmptyState>
+  )
+}
+
+function ResultsList({ past }: Pick<Programme, 'past'>) {
+  return past.length > 0 ? (
+    <MatchList matches={past} groupBy="none" limit={VISIBLE} />
+  ) : (
+    <EmptyState title="Zatím nemáme odehraný zápas">
+      Výsledky doplníme hned po prvním utkání sezóny.
+    </EmptyState>
+  )
+}
+
+/**
+ * The line above the results in the winter break: when the nearest match is and the jump to the
+ * program under the results. Without a nearest match the program only has its empty state, so
+ * there is nothing to jump to.
+ */
+function WinterBreakNote({ nearest, now }: { nearest: MatchView; now: number }) {
+  const kickoff = nearest.kickoff.getTime()
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white p-4 shadow-sm ring-1 ring-sand-200 ring-inset sm:px-6">
+      <p className="type-body text-ink-900">
+        <span className="font-bold text-brand-900">Nejbližší zápas: </span>
+        <span className="tabular-nums">
+          <span className="whitespace-nowrap">
+            {formatWeekdayDate(nearest.kickoff, new Date(now))},
+          </span>{' '}
+          <span className="whitespace-nowrap">{daysAheadText(pragueDaysUntil(kickoff, now))}.</span>
+        </span>
+      </p>
+      <ButtonLink href={`#${PROGRAM_ID}`} variant="light" size="sm" iconEnd={ArrowDown}>
+        Program
+      </ButtonLink>
+    </div>
+  )
+}
+
+/**
+ * Nejbližší zápas on top, then the program and the results, each with its empty state. In the
+ * winter break (`resultsFirst`) the results come first and the program, with the nearest match
+ * at its top, follows them.
+ */
+function SeasonMatches(season: Programme) {
+  const { nearest, program, past, now } = season
+
+  if (resultsFirst(season)) {
+    return (
+      <>
+        {nearest && (
+          <Container className="pb-16 md:pb-24">
+            <WinterBreakNote nearest={nearest} now={now} />
+          </Container>
+        )}
+
+        <Section id="vysledky" eyebrow="Odehráno" title="Odehrané zápasy" tone="white">
+          <ResultsList past={past} />
+        </Section>
+
+        <Section id={PROGRAM_ID} eyebrow="Program" title="Následující zápasy" tone="sand">
+          {nearest && (
+            <div className="mb-8">
+              <NearestMatch match={nearest} />
+            </div>
+          )}
+          <ProgramList nearest={nearest} program={program} />
+        </Section>
+      </>
+    )
+  }
+
   return (
     <>
       {nearest && (
@@ -110,28 +209,12 @@ function SeasonMatches({ nearest, program, past }: Programme) {
         </Container>
       )}
 
-      <Section id="program" eyebrow="Program" title="Následující zápasy" tone="white">
-        {program.length > 0 ? (
-          <MatchList matches={program} groupBy="none" limit={VISIBLE} />
-        ) : nearest ? (
-          <EmptyState title="Další zápasy zatím nejsou v rozpisu">
-            Naplánovaný je jen nejbližší zápas. Další doplníme, jakmile je svaz zveřejní.
-          </EmptyState>
-        ) : (
-          <EmptyState title="Teď nás žádný zápas nečeká">
-            Další zápasy doplníme, jakmile svaz zveřejní rozpis.
-          </EmptyState>
-        )}
+      <Section id={PROGRAM_ID} eyebrow="Program" title="Následující zápasy" tone="white">
+        <ProgramList nearest={nearest} program={program} />
       </Section>
 
       <Section id="vysledky" eyebrow="Odehráno" title="Odehrané zápasy" tone="sand">
-        {past.length > 0 ? (
-          <MatchList matches={past} groupBy="none" limit={VISIBLE} />
-        ) : (
-          <EmptyState title="Zatím nemáme odehraný zápas">
-            Výsledky doplníme hned po prvním utkání sezóny.
-          </EmptyState>
-        )}
+        <ResultsList past={past} />
       </Section>
     </>
   )
@@ -172,7 +255,12 @@ export default async function MatchesPage({ searchParams }: PageProps<'/zapasy'>
           </EmptyState>
         </Container>
       ) : season.total > 0 ? (
-        <SeasonMatches nearest={season.nearest} program={season.program} past={season.past} />
+        <SeasonMatches
+          nearest={season.nearest}
+          program={season.program}
+          past={season.past}
+          now={season.now}
+        />
       ) : (
         <Container className="pb-16 md:pb-24">
           <EmptyState title="Zatím tu nejsou žádné zápasy">
