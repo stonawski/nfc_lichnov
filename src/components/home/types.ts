@@ -39,7 +39,9 @@ export type HomeResult = {
   away: MatchClub
   score: Score
   penalties: Score | null
+  /** A draw decided by a shoot-out counts as a win or a loss (`onPenalties`). */
   result: MatchResult | null
+  onPenalties: boolean
   /** "14. kolo" */
   round: string | null
   /** Readable competition name. */

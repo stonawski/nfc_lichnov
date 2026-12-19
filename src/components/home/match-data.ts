@@ -43,6 +43,7 @@ function toResult(match: MatchView): HomeResult | null {
     score: match.score,
     penalties: match.penalties,
     result: match.result,
+    onPenalties: match.onPenalties,
     round: roundLabel(match.round),
     competition: match.competition,
     scorers: match.scorers.length > 0 ? `Góly: ${formatScorers(match.scorers)}` : null,

@@ -21,7 +21,7 @@ import {
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { recordsScores, teamCompetitionLabel } from '@/config/competitions'
-import { isAdultTeam } from '@/config/teams'
+import { isAdultTeam, showsTeamForm } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
 import { staffEmptyText } from '@/content/recruitment'
 import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
@@ -119,10 +119,11 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
   const recent = past.slice(0, MATCH_LIMIT)
   const next = upcoming.ok ? upcoming.value : []
 
-  // Facts under the H1: the table position and record (teams with a table), the form (never for
-  // přípravky) and the training slot.
+  // Facts under the H1: the table position (teams with a table), the record and the form (only
+  // Muži and Dorost, `showsTeamForm`) and the training slot.
+  const withForm = scores && showsTeamForm(slug)
   const ours = standings.ok ? standings.value?.rows.find((row) => row.ours) : undefined
-  const record = ours ? teamRecord(ours) : null
+  const record = ours && withForm ? teamRecord(ours) : null
   const facts: TeamFact[] = [
     ...(ours?.rank != null
       ? [{ label: 'Tabulka', value: `${ours.rank}. místo`, detail: pointsLabel(ours.points) }]
@@ -131,7 +132,7 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
     ...(training ? [{ label: 'Tréninky', value: training.shortDays, detail: training.time }] : []),
   ]
   // The last five played matches; matches awaiting their report never count.
-  const form = scores ? teamForm(past) : []
+  const form = withForm ? teamForm(past) : []
 
   const sections: PageSection[] = []
 

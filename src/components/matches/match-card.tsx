@@ -1,7 +1,12 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 
-import { STATUS_LABEL, formatScorers, venueLabel } from '@/components/matches/match-text'
+import {
+  STATUS_LABEL,
+  formatScorers,
+  penaltiesText,
+  venueLabel,
+} from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
 import { Chip } from '@/components/ui/chip'
 import { CrestTile } from '@/components/ui/crest'
@@ -36,10 +41,12 @@ function Centre({ match }: { match: MatchView }) {
         </span>
         {match.penalties && (
           <span className="type-meta text-ink-500 tabular-nums">
-            pen. {match.penalties.home}:{match.penalties.away}
+            {penaltiesText(match.penalties)}
           </span>
         )}
-        {match.result && <ResultChip result={match.result} className="mt-1" />}
+        {match.result && (
+          <ResultChip result={match.result} onPenalties={match.onPenalties} className="mt-1" />
+        )}
       </span>
     )
   }

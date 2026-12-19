@@ -120,6 +120,9 @@ type scale, components, photography, language and the forbidden list.
   events and lineups: other states can carry draft report data.
 - Přípravky play without results: FAČR stores their played matches as 0:0. Never show a score,
   result or goals for them (`recordsScores` in `src/config/competitions.ts`).
+- A draw decided by a penalty shoot-out counts as the federation counts it: `MatchView.result` is
+  win or loss with `onPenalties` (`decidedResult`), shown as „pen." next to the result and the
+  form circle. Form and record in the team hero only for Muži and Dorost (`showsTeamForm`).
 - Readable competition names come from `src/config/competitions.ts`, not `competition_name`.
 - `news.content` is plain text from the admin's textarea (blank line = new paragraph). Render it
   with `ArticleBody` (`contentParagraphs` in `src/lib/news-view.ts`), never as HTML. News data

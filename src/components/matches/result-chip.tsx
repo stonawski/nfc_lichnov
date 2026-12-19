@@ -24,16 +24,27 @@ const DARK: Record<MatchResult, string> = {
 
 type ResultChipProps = {
   result: MatchResult
+  /**
+   * A draw decided by a shoot-out (`MatchView.onPenalties`). The visible „pen. 4:3" line above
+   * the chip is the note; screen readers hear „výhra na penalty".
+   */
+  onPenalties?: boolean
   onDark?: boolean
   className?: string
 }
 
 /** Put it right after the score: screen readers then hear „2:1, výhra". */
-export function ResultChip({ result, onDark = false, className }: ResultChipProps) {
+export function ResultChip({
+  result,
+  onPenalties = false,
+  onDark = false,
+  className,
+}: ResultChipProps) {
   return (
     <span className={cx(chipBaseClass, (onDark ? DARK : LIGHT)[result], className)}>
       <span className="sr-only">, </span>
       {RESULT_LABEL[result]}
+      {onPenalties && <span className="sr-only"> na penalty</span>}
     </span>
   )
 }

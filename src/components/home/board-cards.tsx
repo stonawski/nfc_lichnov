@@ -4,11 +4,17 @@ import type { ReactNode } from 'react'
 
 import { FlipCountdown } from '@/components/home/flip-countdown'
 import type { HomeFixture, HomeResult, HomeTeam } from '@/components/home/types'
-import { matchLabel, venueLabel } from '@/components/matches/match-text'
+import { matchLabel, penaltiesText, venueLabel } from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
 import { buttonClass } from '@/components/ui/button'
 import { Crest } from '@/components/ui/crest'
-import { phaseAt, splitCountdown } from '@/lib/countdown'
+import {
+  daysAheadText,
+  isFarAhead,
+  phaseAt,
+  pragueDaysUntil,
+  splitCountdown,
+} from '@/lib/countdown'
 import { cx } from '@/lib/cx'
 import { type MatchClub, opponentOf } from '@/lib/match-view'
 
@@ -106,9 +112,10 @@ type NextFixtureCardProps = {
 }
 
 /**
- * „Další zápas": brand-900, shadow-lg, a brand-500 glow top right. Clubs, then the flip countdown
- * (from kickoff „Právě se hraje" for 120 minutes), then the kickoff day and time with the time in
- * mint. At the bottom the venue and the „Na mapě" map link.
+ * „Další zápas": brand-900, shadow-lg, a brand-500 glow top right. Clubs, then the countdown
+ * (`Countdown`: „za N dní", the flip tiles in the last 14 days, „Právě se hraje" for 120 minutes
+ * from kickoff), then the kickoff day and time with the time in mint. At the bottom the venue and
+ * the „Na mapě" map link.
  */
 export function NextFixtureCard({ team, fixture, now, className }: NextFixtureCardProps) {
   return (
@@ -145,9 +152,32 @@ export function NextFixtureCard({ team, fixture, now, className }: NextFixtureCa
   )
 }
 
+/**
+ * Between the clubs and the kickoff line: „Právě se hraje" from kickoff, the flip countdown in
+ * the last 14 days, and further ahead only „za N dní" (no running seconds for a match months
+ * away; the date is the line under it).
+ */
+function Countdown({ kickoff, now }: { kickoff: number; now: number }) {
+  if (phaseAt(kickoff, now) === 'live') {
+    return (
+      <p className="flex items-center gap-3 type-h3 text-white">
+        <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
+        Právě se hraje
+      </p>
+    )
+  }
+  if (isFarAhead(kickoff, now)) {
+    return (
+      <p className="type-countdown text-white tabular-nums">
+        {daysAheadText(pragueDaysUntil(kickoff, now))}
+      </p>
+    )
+  }
+  return <FlipCountdown parts={splitCountdown(kickoff - now)} />
+}
+
 function Fixture({ fixture, now }: { fixture: HomeFixture; now: number }) {
   const kickoff = Date.parse(fixture.kickoff)
-  const live = phaseAt(kickoff, now) === 'live'
 
   return (
     <>
@@ -160,14 +190,7 @@ function Fixture({ fixture, now }: { fixture: HomeFixture; now: number }) {
       </div>
 
       <div className="mt-6 flex min-h-[4.5rem] flex-col items-center justify-center md:min-h-20">
-        {live ? (
-          <p className="flex items-center gap-3 type-h3 text-white">
-            <span aria-hidden="true" className="size-2 rounded-full bg-mint" />
-            Právě se hraje
-          </p>
-        ) : (
-          <FlipCountdown parts={splitCountdown(kickoff - now)} />
-        )}
+        <Countdown kickoff={kickoff} now={now} />
       </div>
 
       <p className="mt-4 text-center text-[1rem] leading-snug font-bold tabular-nums">
@@ -265,10 +288,16 @@ function LastResultCard({
                   </span>
                   {result.penalties && (
                     <span className="mt-2 type-meta text-ink-500 tabular-nums">
-                      pen. {result.penalties.home}:{result.penalties.away}
+                      {penaltiesText(result.penalties)}
                     </span>
                   )}
-                  {result.result && <ResultChip result={result.result} className="mt-3" />}
+                  {result.result && (
+                    <ResultChip
+                      result={result.result}
+                      onPenalties={result.onPenalties}
+                      className="mt-3"
+                    />
+                  )}
                 </div>
                 <Club club={result.away} />
               </div>

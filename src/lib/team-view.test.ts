@@ -1,13 +1,31 @@
 import { describe, expect, it } from 'vitest'
 
 import type { MatchResult, MatchStatus } from '@/lib/match-view'
-import { FORM_LABEL, formCaption, pointsLabel, teamForm, teamRecord } from '@/lib/team-view'
+import {
+  FORM_LABEL,
+  type FormEntry,
+  formCaption,
+  formEntryLabel,
+  pointsLabel,
+  teamForm,
+  teamRecord,
+} from '@/lib/team-view'
 
-const match = (result: MatchResult | null, status: MatchStatus = 'played') => ({ status, result })
+const match = (
+  result: MatchResult | null,
+  status: MatchStatus = 'played',
+  onPenalties = false,
+) => ({
+  status,
+  result,
+  onPenalties,
+})
+
+const letters = (form: FormEntry[]) => form.map((entry) => entry.letter)
 
 describe('teamForm', () => {
   it('reads oldest to newest from a newest-first list', () => {
-    expect(teamForm([match('win'), match('draw'), match('loss')])).toEqual(['P', 'R', 'V'])
+    expect(letters(teamForm([match('win'), match('draw'), match('loss')]))).toEqual(['P', 'R', 'V'])
   })
 
   it('keeps the newest five', () => {
@@ -19,15 +37,31 @@ describe('teamForm', () => {
       match('win'),
       match('loss'),
     ]
-    expect(teamForm(recent)).toEqual(['V', 'P', 'R', 'V', 'V'])
+    expect(letters(teamForm(recent))).toEqual(['V', 'P', 'R', 'V', 'V'])
   })
 
   it('skips matches without a result or not played', () => {
-    expect(teamForm([match(null), match('win', 'awaiting-report'), match('draw')])).toEqual(['R'])
+    expect(teamForm([match(null), match('win', 'awaiting-report'), match('draw')])).toEqual([
+      { letter: 'R', penalties: false },
+    ])
+  })
+
+  it('marks results decided on penalties', () => {
+    expect(teamForm([match('loss', 'played', true), match('win')])).toEqual([
+      { letter: 'V', penalties: false },
+      { letter: 'P', penalties: true },
+    ])
   })
 
   it('is empty for teams without scores', () => {
     expect(teamForm([match(null), match(null)])).toEqual([])
+  })
+})
+
+describe('formEntryLabel', () => {
+  it('says when penalties decided the match', () => {
+    expect(formEntryLabel({ letter: 'V', penalties: false })).toBe('výhra')
+    expect(formEntryLabel({ letter: 'P', penalties: true })).toBe('prohra na penalty')
   })
 })
 

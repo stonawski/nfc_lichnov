@@ -4,14 +4,42 @@
  * (already converted from `playing_at` by `@/lib/kickoff` on the server).
  */
 
+import { pragueDayKey } from '@/lib/kickoff'
 import { plural } from '@/lib/plural'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
 
 /** After kickoff the card shows „Právě se hraje" this long, then the team's next match. */
 export const LIVE_WINDOW_MS = 120 * MINUTE
+
+/**
+ * A kickoff further ahead than this is far away (club decision, December 2026): the home card
+ * shows the date and „za N dní" instead of running seconds, and /zapasy puts the results first
+ * (the winter break).
+ */
+export const NEAR_KICKOFF_MS = 14 * DAY
+
+/** True when the kickoff at `kickoffMs` is more than `NEAR_KICKOFF_MS` after `now`. */
+export function isFarAhead(kickoffMs: number, now: number): boolean {
+  return kickoffMs - now > NEAR_KICKOFF_MS
+}
+
+/**
+ * Calendar days in Prague from `now` to the kickoff: a Sunday match seen on Saturday evening is
+ * one day away, not zero. Both keys parse as UTC midnight, so a DST change never shifts the count.
+ */
+export function pragueDaysUntil(kickoffMs: number, now: number): number {
+  const day = (ms: number) => Date.parse(pragueDayKey(new Date(ms)))
+  return Math.round((day(kickoffMs) - day(now)) / DAY)
+}
+
+/** „za 1 den", „za 3 dny", „za 92 dní" */
+export function daysAheadText(days: number): string {
+  return `za ${plural(days, ['den', 'dny', 'dní'])}`
+}
 
 export type CountdownParts = { days: number; hours: number; minutes: number; seconds: number }
 
