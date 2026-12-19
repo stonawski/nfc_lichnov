@@ -1,13 +1,16 @@
+import { Building2, Flag, MapPin, Shield } from 'lucide-react'
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
-import { ClubContact } from '@/components/club/club-contact'
-import { type ClubFact, ClubFacts } from '@/components/club/club-facts'
-import { Container } from '@/components/container'
-import { HomeTeams } from '@/components/home/team-tiles'
-import { PageHeader } from '@/components/page-header'
-import { SectionHeader } from '@/components/section-header'
+import { DarkPanel } from '@/components/club/dark-panel'
+import { ExploreGrid } from '@/components/club/explore-card'
+import { HomeTeamsSection, HomeTeamsSkeleton } from '@/components/home/home-teams'
+import { Container } from '@/components/ui/container'
+import { InfoTile } from '@/components/ui/info-tile'
+import { type HeroFact, HeroFacts, PageHeader } from '@/components/ui/page-header'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { club } from '@/config/club'
-import { clubIntro, clubLeads } from '@/content/club'
+import { clubColours, clubExplore, clubIntro, clubLeads } from '@/content/club'
 import { type ClubCounts, getClubCounts } from '@/lib/club'
 import { pluralForm } from '@/lib/plural'
 
@@ -20,10 +23,12 @@ export const metadata: Metadata = {
     'NFC Lichnov hraje fotbal v Lichnově od roku 1963. Mládež od předpřípravky po dorost, muži v okresním přeboru a kontakt na klub.',
 }
 
-const CONTACT_ID = 'kontakt-klubu'
+const ABOUT_ID = 'kdo-jsme'
+const EXPLORE_ID = 'poznej-klub'
 
-function clubFacts(counts: ClubCounts): ClubFact[] {
-  const facts: ClubFact[] = [{ value: club.founded, label: 'založení' }]
+/** Hero facts; a count that failed to load is left out. */
+function clubFacts(counts: ClubCounts): HeroFact[] {
+  const facts: HeroFact[] = [{ value: club.founded, label: 'založení' }]
   if (counts.teams) {
     facts.push({ value: counts.teams, label: pluralForm(counts.teams, ['tým', 'týmy', 'týmů']) })
   }
@@ -47,24 +52,58 @@ export default async function ClubPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Klub" title="O klubu" lead={clubLeads.about} />
-      <Container>
-        <div className="max-w-[68ch] space-y-5">
-          {clubIntro.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <ClubFacts facts={facts} aria-label="Klub v číslech" className="mt-12 md:mt-16" />
+      <PageHeader
+        eyebrow="O klubu"
+        title="Fotbal v Lichnově"
+        accent="od roku 1963."
+        lead={clubLeads.about}
+      >
+        <HeroFacts facts={facts} />
+      </PageHeader>
+
+      {/* No surface of its own: below 1024 px the hero photo runs on behind the panel's top. */}
+      <Container as="section" aria-labelledby={ABOUT_ID} className="pb-16 md:pb-24">
+        <DarkPanel
+          id={ABOUT_ID}
+          eyebrow="Kdo jsme"
+          title="Jeden klub."
+          accent="Desítky let fotbalu."
+          text={
+            <div className="space-y-4">
+              {clubIntro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          }
+          aside={
+            <div className="grid gap-3 sm:grid-cols-2">
+              <InfoTile onDark icon={Shield} label="Spolek" value={club.legalName} />
+              <InfoTile onDark icon={Building2} label="IČO" value={club.ico} />
+              <InfoTile
+                onDark
+                icon={MapPin}
+                label="Sídlo"
+                value={`${club.address.street}, ${club.address.city}`}
+              />
+              <InfoTile onDark icon={Flag} label="Klubové barvy" value={clubColours} />
+            </div>
+          }
+        />
       </Container>
 
-      <HomeTeams />
+      <Suspense fallback={<HomeTeamsSkeleton />}>
+        <HomeTeamsSection />
+      </Suspense>
 
-      <section aria-labelledby={CONTACT_ID} className="bg-paper-2 py-16 md:py-24">
+      <section aria-labelledby={EXPLORE_ID} className="bg-white py-16 md:py-24">
         <Container>
-          <SectionHeader id={CONTACT_ID} title="Kontakt" />
-          <div className="mt-8">
-            <ClubContact />
-          </div>
+          <SectionHeading
+            id={EXPLORE_ID}
+            eyebrow="Poznej klub"
+            title="Historie, fotky,"
+            accent="partneři a kontakt."
+          />
+          <ExploreGrid links={clubExplore} className="mt-8" />
         </Container>
       </section>
     </>
