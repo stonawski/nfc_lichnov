@@ -1,4 +1,4 @@
-/** Pure helpers for the club archive on /klub/historie: „Minuty pravdy" and player records. */
+/** Pure helpers for the club archive on /klub/statistiky: „Minuty pravdy" and player records. */
 
 import { showsPlayerNames } from '@/config/teams'
 
@@ -43,6 +43,8 @@ export type PlayerStat = {
   name: string
   goals: number
   matches: number
+  /** On a current roster of the club (`club_player_stats.active`, kept up to date by the admin). */
+  active: boolean
 }
 
 export type PlayerStatSort = 'goals' | 'matches'
@@ -66,6 +68,92 @@ export function rankPlayerStats(players: PlayerStat[], sort: PlayerStatSort): Ra
     if (index === 0 || player[sort] !== sorted[index - 1][sort]) rank = index + 1
     return { ...player, rank }
   })
+}
+
+/** Lower case without diacritics, so „kasparek" finds „Kašpárek". */
+export function searchKey(value: string): string {
+  return value
+    .toLocaleLowerCase('cs')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export type PlayerStatFilter = {
+  /** Part of the name, any case, with or without diacritics. Blank shows everyone. */
+  query: string
+  /** Only players on a current roster. */
+  activeOnly: boolean
+}
+
+/**
+ * The ranked rows that match the search and the „Jen aktivní" toggle. Rows keep their rank in
+ * the whole ranking, so a found player keeps the place in the whole list. Every word of the
+ * query has to be in the name, in any order („michna jiri" finds „Michna Jiří").
+ */
+export function filterPlayerStats<Row extends PlayerStat>(
+  rows: Row[],
+  { query, activeOnly }: PlayerStatFilter,
+): Row[] {
+  const words = searchKey(query).split(' ').filter(Boolean)
+  return rows.filter((row) => {
+    if (activeOnly && !row.active) return false
+    const name = searchKey(row.name)
+    return words.every((word) => name.includes(word))
+  })
+}
+
+/** The leader of one record, null when nobody has more than 0. */
+export type ClubRecord = { name: string; value: number; other: number } | null
+
+export type ClubRecords = {
+  /** Most matches; `other` is his goals. */
+  matches: ClubRecord
+  /** Most goals; `other` is his matches. */
+  goals: ClubRecord
+  /** Seasons in „Minuty pravdy", with the oldest and the newest, or null without seasons. */
+  seasons: { count: number; first: string; last: string } | null
+}
+
+/** The three record cards of /klub/statistiky (most matches, top scorer, seasons). */
+export function clubRecords(players: PlayerStat[], seasons: ClubSeason[]): ClubRecords {
+  const leader = (sort: PlayerStatSort): ClubRecord => {
+    const first = rankPlayerStats(players, sort).at(0)
+    if (!first || first[sort] === 0) return null
+    const other: PlayerStatSort = sort === 'goals' ? 'matches' : 'goals'
+    return { name: first.name, value: first[sort], other: first[other] }
+  }
+
+  const byOrdinal = [...seasons].sort((a, b) => a.ordinal - b.ordinal)
+  const first = byOrdinal.at(0)
+  const last = byOrdinal.at(-1)
+
+  return {
+    matches: leader('matches'),
+    goals: leader('goals'),
+    seasons:
+      first && last ? { count: seasons.length, first: first.season, last: last.season } : null,
+  }
+}
+
+/** A season after which the men's team changed competition. */
+export type SeasonTurn = ClubSeason & { outcome: NonNullable<ClubSeason['outcome']> }
+
+/**
+ * Promotions and relegations of the men's team („Postupy a sestupy"), oldest first, with their
+ * counts.
+ */
+export function seasonTurns(seasons: ClubSeason[]): {
+  turns: SeasonTurn[]
+  promotions: number
+  relegations: number
+} {
+  const turns = seasons
+    .filter((season): season is SeasonTurn => season.outcome !== null)
+    .sort((a, b) => a.ordinal - b.ordinal)
+  const promotions = turns.filter((turn) => turn.outcome === 'promotion').length
+  return { turns, promotions, relegations: turns.length - promotions }
 }
 
 /** Name shown instead of a youth player's name. */
