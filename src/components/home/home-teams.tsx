@@ -31,17 +31,14 @@ export function HomeTeamsSkeleton() {
       <Skeleton
         shape="card"
         count={3}
-        cardClassName="h-60"
-        className="md:grid-cols-2 lg:grid-cols-3"
+        cardClassName="h-58"
+        className="md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
       />
     </Section>
   )
 }
 
-/**
- * „Naše týmy" on the home page, v2 heading around the team tiles (the tiles themselves follow in
- * U2.7; /klub still uses the v1 section in ./team-tiles).
- */
+/** „Naše týmy" on the home page: the v2 heading and the team cards. */
 export async function HomeTeamsSection() {
   let teams: HomeTeamTile[]
   try {

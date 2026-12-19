@@ -41,10 +41,32 @@ function joinDays(days: readonly Weekday[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names.at(-1)}` : names[0]
 }
 
-/** "Úterý a čtvrtek 16:30–18:30, Hřiště Lichnov", or null for a team without trainings. */
-export function trainingLabel(teamSlug: string): string | null {
+export type TrainingParts = {
+  /** "Úterý a čtvrtek" */
+  days: string
+  /** "út a čt" */
+  shortDays: string
+  /** "16:30–18:30" */
+  time: string
+  place: string
+}
+
+/** The pieces of a team's training slot for cards and tiles, or null for a team without one. */
+export function trainingParts(teamSlug: string): TrainingParts | null {
   const training = trainings[teamSlug]
   if (!training || training.days.length === 0) return null
   const days = joinDays(training.days)
-  return `${days.charAt(0).toLocaleUpperCase('cs')}${days.slice(1)} ${training.from}–${training.to}, ${training.place}`
+  const short = training.days
+  return {
+    days: `${days.charAt(0).toLocaleUpperCase('cs')}${days.slice(1)}`,
+    shortDays: short.length > 1 ? `${short.slice(0, -1).join(', ')} a ${short.at(-1)}` : short[0],
+    time: `${training.from}–${training.to}`,
+    place: training.place,
+  }
+}
+
+/** "Úterý a čtvrtek 16:30–18:30, Hřiště Lichnov", or null for a team without trainings. */
+export function trainingLabel(teamSlug: string): string | null {
+  const parts = trainingParts(teamSlug)
+  return parts && `${parts.days} ${parts.time}, ${parts.place}`
 }

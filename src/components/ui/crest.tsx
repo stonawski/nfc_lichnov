@@ -1,7 +1,20 @@
 import Image from 'next/image'
 
-import { clubInitials } from '@/components/matches/club-mark'
 import { cx } from '@/lib/cx'
+
+/**
+ * Up to two initials of the place or club name: legal-form abbreviations (TJ, SK, FK, U9) and
+ * lowercase words (pod, n/O) are skipped. "TJ Sokol Ženklava" gives "SŽ", "SK Tichá" gives "T".
+ */
+export function clubInitials(name: string): string {
+  const words = name.split(/[\s/]+/).filter(Boolean)
+  const significant = words.filter((word) => /^\p{Lu}/u.test(word) && !/^[\p{Lu}\d.]+$/u.test(word))
+  const source = significant.length ? significant : words
+  return source
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toLocaleUpperCase('cs'))
+    .join('')
+}
 
 export type CrestSize = 'xs' | 'sm' | 'md' | 'lg'
 
@@ -74,13 +87,15 @@ export function Crest({ name, src, size = 'md', className, eager = false }: Cres
   )
 }
 
-export type CrestTileSize = 'md' | 'lg'
+export type CrestTileSize = 'sm' | 'md' | 'lg'
 
 /**
- * Match cards and the match hero (DESIGN.md v2, 7): md is a 44 px tile with radius md (match
- * card), lg 64 / 80 px with radius lg (nearest match, match detail).
+ * Match cards and the match hero (DESIGN.md v2, 7): sm is a 32 px tile with radius sm (strip under
+ * the team hero), md a 44 px tile with radius md (match card), lg 64 / 80 px with radius lg
+ * (nearest match, match detail).
  */
 const tileSizes: Record<CrestTileSize, { box: string; px: number; initials: string }> = {
+  sm: { box: 'size-8 rounded-sm p-1', px: 32, initials: 'text-[12px]' },
   md: { box: 'size-11 rounded-md p-1', px: 44, initials: 'text-[14px]' },
   lg: { box: 'size-16 rounded-lg p-2 sm:size-20', px: 80, initials: 'text-[20px] sm:text-[24px]' },
 }
