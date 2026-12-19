@@ -3,23 +3,102 @@
  * live in `@/lib/roster` (server-only), the rules here are unit tested.
  */
 
-import { plural } from '@/lib/plural'
 import type { Tables } from '@/lib/supabase/types'
 
 /**
- * `players.position` holds English position codes (Muži, 2026-12-16: GK, CB, LB, RB, DM, CM,
- * RCM, AM, LW, ST; most players have none). Only goalkeepers get their own section; "brankář"
- * typed by hand counts too.
+ * `players.position` holds English position codes (Muži, 2026-12-19: GK, RB, CB, LB, DM, CM, RCM,
+ * AM, LW, ST; most players have none), the same codes as Daniel's admin on `main`
+ * (`src/lib/playerPosition.ts`). Czech words typed by hand map to the same codes.
  */
-const GOALKEEPER_KEYS: ReadonlySet<string> = new Set(['gk', 'brankar'])
+export type PositionCode =
+  | 'GK'
+  | 'RB'
+  | 'RCB'
+  | 'CB'
+  | 'LCB'
+  | 'LB'
+  | 'DM'
+  | 'RCM'
+  | 'CM'
+  | 'LCM'
+  | 'AM'
+  | 'RW'
+  | 'LW'
+  | 'ST'
+
+const POSITION_LABELS: Record<PositionCode, string> = {
+  GK: 'Brankář',
+  RB: 'Pravý obránce',
+  RCB: 'Pravý stoper',
+  CB: 'Stoper',
+  LCB: 'Levý stoper',
+  LB: 'Levý obránce',
+  DM: 'Defenzivní záložník',
+  RCM: 'Pravý střední záložník',
+  CM: 'Střední záložník',
+  LCM: 'Levý střední záložník',
+  AM: 'Ofenzivní záložník',
+  RW: 'Pravé křídlo',
+  LW: 'Levé křídlo',
+  ST: 'Útočník',
+}
+
+/** Other spellings (lowercase, without diacritics) of the codes. */
+const POSITION_ALIASES: Record<string, PositionCode> = {
+  goalkeeper: 'GK',
+  brankar: 'GK',
+  'right back': 'RB',
+  'pravy obrance': 'RB',
+  'pravy stoper': 'RCB',
+  'centre back': 'CB',
+  'center back': 'CB',
+  stoper: 'CB',
+  obrance: 'CB',
+  'levy stoper': 'LCB',
+  'left back': 'LB',
+  'levy obrance': 'LB',
+  cdm: 'DM',
+  'defenzivni zaloznik': 'DM',
+  'pravy stredni zaloznik': 'RCM',
+  'stredni zaloznik': 'CM',
+  zaloznik: 'CM',
+  'levy stredni zaloznik': 'LCM',
+  cam: 'AM',
+  'ofenzivni zaloznik': 'AM',
+  'prave kridlo': 'RW',
+  'right wing': 'RW',
+  'leve kridlo': 'LW',
+  'left wing': 'LW',
+  cf: 'ST',
+  fw: 'ST',
+  utocnik: 'ST',
+  striker: 'ST',
+  forward: 'ST',
+}
 
 /** "GK", " gk ", "Brankář" all become their lowercase key without diacritics. */
 function positionKey(position: string): string {
-  return position.trim().toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '')
+  return position
+    .trim()
+    .toLocaleLowerCase('cs')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/\s+/g, ' ')
 }
 
-export function isGoalkeeper(position: string | null): boolean {
-  return position !== null && GOALKEEPER_KEYS.has(positionKey(position))
+/** The position code of a hand-typed or synced position, or null when it is not a known one. */
+export function positionCode(position: string | null): PositionCode | null {
+  if (!position?.trim()) return null
+  const upper = position.trim().toUpperCase()
+  if (upper in POSITION_LABELS) return upper as PositionCode
+  return POSITION_ALIASES[positionKey(position)] ?? null
+}
+
+/** „Stoper" for CB; an unknown position as typed; „Hráč" without one. */
+export function positionLabel(position: string | null): string {
+  const code = positionCode(position)
+  if (code) return POSITION_LABELS[code]
+  return position?.trim() || 'Hráč'
 }
 
 /**
@@ -53,20 +132,6 @@ export function playerPhoto(photoUrl: string | null, facrPhotoUrl: string | null
   return showablePhoto(photoUrl) ?? showablePhoto(facrPhotoUrl)
 }
 
-/** "12 zápasů · 3 góly · 1 ŽK"; unknown counts are left out, null when all are unknown. */
-export function playerStats(stats: {
-  matches: number | null
-  goals: number | null
-  yellowCards: number | null
-}): string | null {
-  const parts = [
-    stats.matches !== null && plural(stats.matches, ['zápas', 'zápasy', 'zápasů']),
-    stats.goals !== null && plural(stats.goals, ['gól', 'góly', 'gólů']),
-    stats.yellowCards !== null && `${stats.yellowCards} ŽK`,
-  ].filter((part): part is string => Boolean(part))
-  return parts.length > 0 ? parts.join(' · ') : null
-}
-
 export type PlayerRecord = Pick<
   Tables<'players'>,
   | 'id'
@@ -79,29 +144,35 @@ export type PlayerRecord = Pick<
   | 'matches_count'
   | 'goals_count'
   | 'yellow_cards'
+  | 'red_cards'
 >
 
+/** A player of a team that shows names (`showsPlayerNames`), with the season's FAČR numbers. */
 export type PlayerView = {
   id: string
   name: string
   number: number | null
+  /** Czech position label, „Hráč" without one. */
+  position: string
   photo: string | null
-  stats: string | null
+  /** Season numbers; an unknown count is 0. */
+  matches: number
+  goals: number
+  yellowCards: number
+  redCards: number
 }
-
-export type RosterGroup = { key: 'goalkeepers' | 'players'; label: string; players: PlayerView[] }
 
 export function toPlayerView(record: PlayerRecord): PlayerView {
   return {
     id: record.id,
-    name: [record.first_name, record.last_name].filter(Boolean).join(' '),
+    name: [record.first_name, record.last_name].filter(Boolean).join(' ') || 'Hráč',
     number: record.number,
+    position: positionLabel(record.position),
     photo: playerPhoto(record.photo_url, record.facr_photo_url),
-    stats: playerStats({
-      matches: record.matches_count,
-      goals: record.goals_count,
-      yellowCards: record.yellow_cards,
-    }),
+    matches: record.matches_count ?? 0,
+    goals: record.goals_count ?? 0,
+    yellowCards: record.yellow_cards ?? 0,
+    redCards: record.red_cards ?? 0,
   }
 }
 
@@ -114,22 +185,9 @@ function byAppearances(a: PlayerRecord, b: PlayerRecord): number {
   )
 }
 
-/** „Brankáři" first, then everyone else as „Hráči"; both by appearances, empty ones left out. */
-export function groupRoster(records: PlayerRecord[]): RosterGroup[] {
-  const sorted = [...records].sort(byAppearances)
-  const groups: RosterGroup[] = [
-    {
-      key: 'goalkeepers',
-      label: 'Brankáři',
-      players: sorted.filter((record) => isGoalkeeper(record.position)).map(toPlayerView),
-    },
-    {
-      key: 'players',
-      label: 'Hráči',
-      players: sorted.filter((record) => !isGoalkeeper(record.position)).map(toPlayerView),
-    },
-  ]
-  return groups.filter((group) => group.players.length > 0)
+/** The squad in the player strip's order: most matches first, then by name. */
+export function rosterByAppearances(records: PlayerRecord[]): PlayerView[] {
+  return [...records].sort(byAppearances).map(toPlayerView)
 }
 
 export type StaffRecord = Pick<Tables<'staff'>, 'id' | 'name' | 'role' | 'photo_url'>

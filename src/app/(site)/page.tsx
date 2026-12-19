@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { HomeGallery, HomeGallerySkeleton } from '@/components/home/home-gallery'
 import { HomeHero } from '@/components/home/home-hero'
 import { HomeNews, HomeNewsSkeleton } from '@/components/home/home-news'
+import { HomePlayers, HomePlayersSkeleton } from '@/components/home/home-players'
 import { HomeStandings, HomeStandingsSkeleton } from '@/components/home/home-standings'
 import { HomeTeamsSection, HomeTeamsSkeleton } from '@/components/home/home-teams'
 import { HomeRecruitment } from '@/components/home/recruitment'
@@ -12,8 +13,8 @@ export const revalidate = 300
 
 /**
  * Home page in Daniel's order (DESIGN.md v2, 6.2): the hero with the match board, the news
- * scene, then Muži's table, the next matches of all teams, the teams, the gallery moment and
- * recruitment. Every data block loads on its own: a slow or failing one shows its skeleton or
+ * scene, then Muži's table, the next matches of all teams, the teams, the gallery moment, the
+ * Muži player strip and recruitment. Every data block loads on its own: a slow or failing one shows its skeleton or
  * error state without holding up the rest. Partners: the strip above the footer (SiteChrome).
  */
 export default function HomePage() {
@@ -34,6 +35,9 @@ export default function HomePage() {
       </Suspense>
       <Suspense fallback={<HomeGallerySkeleton />}>
         <HomeGallery />
+      </Suspense>
+      <Suspense fallback={<HomePlayersSkeleton />}>
+        <HomePlayers />
       </Suspense>
       <HomeRecruitment />
     </>
