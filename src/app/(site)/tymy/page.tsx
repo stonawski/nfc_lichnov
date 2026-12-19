@@ -4,6 +4,8 @@ import { TeamGrid } from '@/components/teams/team-grid'
 import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { PageHeader } from '@/components/ui/page-header'
+import { loadOrNull } from '@/lib/load-or-null'
+import { getCurrentSeason } from '@/lib/matches'
 import { type HomeTeamTile, getHomeTeams } from '@/lib/teams'
 
 export const metadata: Metadata = {
@@ -34,7 +36,8 @@ function TeamsHeader() {
 }
 
 export default async function TeamsPage() {
-  const teams = await loadTeams()
+  // Without the season the cards keep the category alone in their eyebrow.
+  const [teams, season] = await Promise.all([loadTeams(), loadOrNull(getCurrentSeason)])
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function TeamsPage() {
         {teams === null ? (
           <ErrorState />
         ) : teams.length > 0 ? (
-          <TeamGrid teams={teams} />
+          <TeamGrid teams={teams} season={season} />
         ) : (
           <EmptyState title="Týmy právě chystáme">
             Seznam týmů doplníme na začátku sezóny.

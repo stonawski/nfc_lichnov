@@ -5,9 +5,9 @@ import { useRef, type KeyboardEvent } from 'react'
 import {
   filterClass,
   FilterLabel,
-  filterRowClass,
+  filterListClass,
+  rowWraps,
   scrollFrameClass,
-  segmentGroupClass,
   type FilterLook,
   type FilterSurface,
 } from '@/components/ui/filter'
@@ -74,17 +74,18 @@ export function Tabs({
     listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
   }
 
+  // A short row wraps on phones (the home team switcher); tabs of a wrapping segment group grow
+  // to fill each line.
+  const wraps = rowWraps(items.length)
+  const grow = wraps && look === 'segment' ? 'grow' : undefined
+
   return (
     <div className={cx(scrollFrameClass, className)}>
       <div
         ref={listRef}
         role="tablist"
         aria-label={label}
-        className={
-          look === 'segment'
-            ? segmentGroupClass(surface, 'scrollbar-none overflow-x-auto')
-            : filterRowClass
-        }
+        className={filterListClass(look, surface, wraps)}
       >
         {items.map((item, index) => {
           const selected = item.id === value
@@ -101,7 +102,7 @@ export function Tabs({
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(item.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={filterClass({ selected, look, surface })}
+              className={filterClass({ selected, look, surface, className: grow })}
             >
               <FilterLabel team={item.team} count={item.count} selected={selected}>
                 {item.label}

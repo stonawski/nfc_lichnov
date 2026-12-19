@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
+import { FadeRow } from '@/components/ui/fade-row'
 import { TeamDot } from '@/components/ui/team-dot'
 import { cx } from '@/lib/cx'
 
@@ -67,9 +68,40 @@ export function segmentGroupClass(surface: FilterSurface = 'light', className?: 
  */
 export const scrollFrameClass = 'block min-w-0 contain-inline-size'
 
-/** A horizontally scrolling row on mobile (DESIGN.md v2, 6.1), wrapping from 768 px. */
-export const filterRowClass =
-  'flex gap-2 overflow-x-auto scrollbar-none scroll-fade-x md:flex-wrap md:overflow-visible md:[mask-image:none]'
+/**
+ * Rows with this many items or fewer wrap onto more lines on phones, so every choice is in view
+ * (club decision, Dec 2026: the team switcher and the /zapasy filter). Longer rows (the team
+ * section nav) scroll sideways with edge fades. DESIGN.md v2, 7, Filtry a záložky.
+ */
+export const WRAP_MAX_ITEMS = 6
+
+export function rowWraps(count: number): boolean {
+  return count <= WRAP_MAX_ITEMS
+}
+
+/** A short row of pills: wraps on every width. */
+export const filterWrapClass = 'flex flex-wrap gap-2'
+
+/**
+ * A long row of pills: scrolls sideways on mobile (DESIGN.md v2, 6.1), wraps from 768 px. Put it
+ * on a `FadeRow`, whose edge fades follow the scroll; the md variant drops its server fade.
+ */
+export const filterScrollClass =
+  'flex gap-2 overflow-x-auto scrollbar-none md:flex-wrap md:overflow-visible md:[mask-image:none]'
+
+/** A long row with a fixed end fade, for rows that cannot be a FadeRow (a tablist). */
+export const filterRowClass = cx(filterScrollClass, 'scroll-fade-x')
+
+/**
+ * The list classes of a row: a segment group or pills, wrapping when short. In a wrapping
+ * segment group the tabs grow to fill each line, so the group stays one even block.
+ */
+export function filterListClass(look: FilterLook, surface: FilterSurface, wraps: boolean) {
+  if (look === 'segment') {
+    return segmentGroupClass(surface, wraps ? 'flex-wrap' : 'scrollbar-none overflow-x-auto')
+  }
+  return wraps ? filterWrapClass : filterRowClass
+}
 
 type LabelProps = { team?: string; count?: number; selected: boolean; children: ReactNode }
 
@@ -106,7 +138,10 @@ type FilterLinksProps = {
   className?: string
 }
 
-/** Filter as plain links, rendered on the server. The active one has `aria-current="page"`. */
+/**
+ * Filter as plain links, rendered on the server. The active one has `aria-current="page"`. A
+ * short row wraps (`rowWraps`); a long row of pills scrolls on a FadeRow.
+ */
 export function FilterLinks({
   label,
   options,
@@ -114,29 +149,33 @@ export function FilterLinks({
   surface = 'light',
   className,
 }: FilterLinksProps) {
+  const wraps = rowWraps(options.length)
+  const items = options.map((option) => (
+    <li key={option.href} className={cx('flex', wraps && look === 'segment' && 'grow')}>
+      <Link
+        href={option.href}
+        aria-current={option.selected ? 'page' : undefined}
+        className={filterClass({
+          selected: option.selected,
+          look,
+          surface,
+          className: wraps && look === 'segment' ? 'grow' : undefined,
+        })}
+      >
+        <FilterLabel team={option.team} count={option.count} selected={option.selected}>
+          {option.label}
+        </FilterLabel>
+      </Link>
+    </li>
+  ))
+
   return (
     <nav aria-label={label} className={cx(scrollFrameClass, className)}>
-      <ul
-        className={
-          look === 'segment'
-            ? segmentGroupClass(surface, 'scrollbar-none overflow-x-auto')
-            : filterRowClass
-        }
-      >
-        {options.map((option) => (
-          <li key={option.href} className="flex">
-            <Link
-              href={option.href}
-              aria-current={option.selected ? 'page' : undefined}
-              className={filterClass({ selected: option.selected, look, surface })}
-            >
-              <FilterLabel team={option.team} count={option.count} selected={option.selected}>
-                {option.label}
-              </FilterLabel>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {look === 'pill' && !wraps ? (
+        <FadeRow className={filterScrollClass}>{items}</FadeRow>
+      ) : (
+        <ul className={filterListClass(look, surface, wraps)}>{items}</ul>
+      )}
     </nav>
   )
 }

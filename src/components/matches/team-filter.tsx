@@ -9,8 +9,9 @@ type TeamFilterProps = {
 
 /**
  * Plain links to `/zapasy?tym=<slug>`, rendered on the server (DESIGN.md v2, 7, Filtry a
- * záložky): pills with the team dot, the active one with `aria-current="page"`. A scrolling row
- * on mobile, wrapping from 768 px.
+ * záložky): pills with the team dot, the active one with `aria-current="page"`. Up to six
+ * options (all teams and five teams) wrap on phones too, so every team is in view; a longer list
+ * would scroll (`rowWraps`).
  */
 export function TeamFilter({ teams, active }: TeamFilterProps) {
   return (

@@ -22,6 +22,16 @@ import { cx } from '@/lib/cx'
 
 const NEW_WINDOW = ' (otevře se v novém okně)'
 
+/**
+ * The menu button: a white pill with a sand-200 ring, the Menu icon and the visible word „Menu"
+ * (club decision, Dec 2026; an icon alone was missed). Hidden where the nav fits the bar.
+ */
+const menuButtonClass = cx(
+  'ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white pr-4 pl-3 type-button-sm text-brand-900 ring-1 ring-sand-200 ring-inset hover:bg-sand-100',
+  'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+  '@min-[59.375rem]/bar:hidden',
+)
+
 const rowClass = cx(
   'flex min-h-12 w-full items-center gap-2 rounded-md px-4 text-left text-[1.25rem] leading-tight font-semibold tracking-[-0.02em]',
   'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out hover:bg-white',
@@ -92,13 +102,13 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
         ref={buttonRef}
         type="button"
         // The bar's container query (site-header.tsx), not the window width.
-        className={iconButtonClass(false, 'ml-auto @min-[59.375rem]/bar:hidden')}
+        className={menuButtonClass}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <Menu size={20} aria-hidden="true" />
-        <span className="sr-only">Menu</span>
+        <Menu size={20} aria-hidden="true" className="shrink-0" />
+        Menu
       </button>
 
       <dialog

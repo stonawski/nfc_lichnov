@@ -21,7 +21,7 @@ import {
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { recordsScores, teamCompetitionLabel } from '@/config/competitions'
-import { isAdultTeam, showsTeamForm } from '@/config/teams'
+import { isAdultTeam, showsTeamForm, teamCategory } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
 import { staffEmptyText } from '@/content/recruitment'
 import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
@@ -309,7 +309,7 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
         name={team.name}
         photo={team.hero_image_url || null}
         competition={competition}
-        category={adult ? 'Dospělí' : 'Mládež'}
+        category={teamCategory(slug)}
         season={seasonName}
         facts={facts}
         form={form}

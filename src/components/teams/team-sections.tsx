@@ -7,7 +7,14 @@ import { ButtonLink } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
-import { filterClass, filterRowClass, scrollFrameClass } from '@/components/ui/filter'
+import { FadeRow } from '@/components/ui/fade-row'
+import {
+  filterClass,
+  filterScrollClass,
+  filterWrapClass,
+  rowWraps,
+  scrollFrameClass,
+} from '@/components/ui/filter'
 import { TwoTone } from '@/components/ui/heading'
 import { InfoTile } from '@/components/ui/info-tile'
 import { SectionHeading } from '@/components/ui/section-heading'
@@ -34,6 +41,26 @@ export function TeamSectionNav({
   /** The team's matches on /zapasy; null for a team without league matches. */
   programme: string | null
 }) {
+  const items = (
+    <>
+      {sections.map((section) => (
+        <li key={section.id} className="flex">
+          <a href={`#${section.id}`} className={filterClass({ selected: false })}>
+            {section.label}
+          </a>
+        </li>
+      ))}
+      {programme && (
+        <li className="flex">
+          <Link href={programme} className={filterClass({ selected: false })}>
+            Všechna utkání
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </li>
+      )}
+    </>
+  )
+
   return (
     <div className="z-30 pb-4 md:sticky md:top-24">
       <Container>
@@ -44,23 +71,12 @@ export function TeamSectionNav({
             'rounded-lg bg-white/90 p-2 shadow-sm ring-1 ring-sand-200 backdrop-blur-xl ring-inset',
           )}
         >
-          <ul className={filterRowClass}>
-            {sections.map((section) => (
-              <li key={section.id} className="flex">
-                <a href={`#${section.id}`} className={filterClass({ selected: false })}>
-                  {section.label}
-                </a>
-              </li>
-            ))}
-            {programme && (
-              <li className="flex">
-                <Link href={programme} className={filterClass({ selected: false })}>
-                  Všechna utkání
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </li>
-            )}
-          </ul>
+          {/* Short (youth teams): wraps. Long (Muži): scrolls on phones, fades follow the row. */}
+          {rowWraps(sections.length + (programme ? 1 : 0)) ? (
+            <ul className={filterWrapClass}>{items}</ul>
+          ) : (
+            <FadeRow className={filterScrollClass}>{items}</FadeRow>
+          )}
         </nav>
       </Container>
     </div>

@@ -9,12 +9,13 @@ import type { PlayerView } from '@/lib/roster-view'
 const TEAM = 'muzi'
 const TITLE_ID = 'hraci-muzu'
 
+/** One name for the team everywhere: „Muži", never „áčko" or „Mužů" (club decision, Dec 2026). */
 const heading = {
   titleId: TITLE_ID,
-  eyebrow: 'Kabina Mužů',
-  title: 'Hráči',
-  accent: 'áčka.',
-  link: { href: `/tymy/${TEAM}#soupiska`, label: 'Tým Mužů' },
+  eyebrow: 'Hráči',
+  title: 'Muži',
+  accent: 'na hřišti.',
+  link: { href: `/tymy/${TEAM}#soupiska`, label: 'Celý tým Muži' },
 }
 
 /** The strip in one of its states; the section under it (recruitment) is sand-100. */
@@ -62,7 +63,7 @@ export async function HomePlayers() {
       <Strip
         players={null}
         state={
-          <EmptyState onDark title="Soupiska Mužů zatím není doplněná">
+          <EmptyState onDark title="Soupiska týmu Muži zatím není doplněná">
             Hráče doplníme, jakmile je svaz na začátku sezóny zveřejní.
           </EmptyState>
         }
