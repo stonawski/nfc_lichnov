@@ -1,65 +1,159 @@
 import { ArrowRight } from 'lucide-react'
 import Image from 'next/image'
-import type { CSSProperties } from 'react'
+import type { ReactNode } from 'react'
 
 import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
-import { FadeRow } from '@/components/ui/fade-row'
-import { fitLogo, type Partner, partners } from '@/config/partners'
+import {
+  fitLogo,
+  leadPartnerLabel,
+  logoGridColumns,
+  type Partner,
+  partners,
+  stripPartners,
+} from '@/config/partners'
 import { cx } from '@/lib/cx'
 
 const TITLE_ID = 'pas-partneru'
 
 /**
- * Field 208 × 88 px, 248 × 96 px from 640 px; the logo keeps 12 px clear inside it. `relative`
- * keeps the link's sr-only note inside the scrolling row, which would otherwise widen the page.
+ * Card widths for a centred wrapping row with gaps of 8 px (12 px from 640 px). Static strings, so
+ * Tailwind finds them. Below 640 px every row has two cards.
  */
-const fieldClass =
-  'relative flex h-22 w-52 shrink-0 items-center justify-center rounded-md p-3 sm:h-24 sm:w-62'
+const HALF_WIDTH = 'basis-[calc((100%-0.5rem)/2)]'
+const SM_WIDTH: Record<number, string> = {
+  1: 'sm:basis-full',
+  2: 'sm:basis-[calc((100%-0.75rem)/2)]',
+  3: 'sm:basis-[calc((100%-1.5rem)/3)]',
+  4: 'sm:basis-[calc((100%-2.25rem)/4)]',
+}
+const LG_WIDTH: Record<number, string> = {
+  1: 'lg:basis-full',
+  2: 'lg:basis-[calc((100%-0.75rem)/2)]',
+  3: 'lg:basis-[calc((100%-1.5rem)/3)]',
+  4: 'lg:basis-[calc((100%-2.25rem)/4)]',
+  5: 'lg:basis-[calc((100%-3rem)/5)]',
+  6: 'lg:basis-[calc((100%-3.75rem)/6)]',
+}
 
-/** The space a logo may fill inside its field: 184 × 64 px, 224 × 72 px from 640 px. */
-const LOGO_BOX = { width: 184, height: 64 }
-const LOGO_BOX_SM = { width: 224, height: 72 }
+/** Columns per row: 640 to 1023 px and from 1024 px; the top row stays one row where it fits. */
+const LEAD_COLUMNS = { sm: [1, 4], lg: [1, 4] } as const
+const REST_COLUMNS = { sm: [3, 4], lg: [4, 6] } as const
 
-function Logo({ partner }: { partner: Partner }) {
-  if (!partner.logo) {
-    return (
-      <span className="line-clamp-2 text-center type-small font-extrabold text-brand-900">
-        {partner.name}
-      </span>
-    )
-  }
+/**
+ * The size a logo file is requested at (its box at the widest layout); the logo itself fills its
+ * box with `object-contain`, so a small file is drawn larger than its pixels instead of shrinking
+ * on a 2× screen.
+ */
+const LEAD_BOX = { width: 352, height: 80 }
+const REST_BOX = { width: 208, height: 72 }
 
-  // An explicit size from the config's ratio: with `w-auto h-auto` a small file shrank to its
-  // density-corrected pixels on a 2× screen.
-  const box = fitLogo(partner.logo, LOGO_BOX.width, LOGO_BOX.height)
-  const boxSm = fitLogo(partner.logo, LOGO_BOX_SM.width, LOGO_BOX_SM.height)
-  const size = {
-    '--logo-w': `${box.width}px`,
-    '--logo-h': `${box.height}px`,
-    '--logo-w-sm': `${boxSm.width}px`,
-    '--logo-h-sm': `${boxSm.height}px`,
-  } as CSSProperties
+function widthClass(
+  count: number,
+  columns: { sm: readonly [number, number]; lg: readonly [number, number] },
+) {
+  return cx(
+    SM_WIDTH[logoGridColumns(count, ...columns.sm)],
+    LG_WIDTH[logoGridColumns(count, ...columns.lg)],
+  )
+}
+
+function Logo({ partner, box }: { partner: Partner; box: { width: number; height: number } }) {
+  if (!partner.logo) return null
+  const size = fitLogo(partner.logo, box.width, box.height)
   return (
     <Image
       src={partner.logo.src}
       alt={partner.name}
-      width={boxSm.width}
-      height={boxSm.height}
-      style={size}
-      className="h-(--logo-h) w-(--logo-w) object-contain sm:h-(--logo-h-sm) sm:w-(--logo-w-sm)"
+      width={size.width}
+      height={size.height}
+      className="h-full w-full object-contain"
     />
   )
 }
 
 /**
+ * A white card with a sand-200 border; with the partner's website the whole card links there in a
+ * new tab and lifts 2 px with shadow-soft on hover.
+ */
+function PartnerTile({
+  partner,
+  className,
+  children,
+}: {
+  partner: Partner
+  className: string
+  children: ReactNode
+}) {
+  const base = cx('relative border border-sand-200 bg-white', className)
+  if (!partner.url) return <div className={base}>{children}</div>
+  return (
+    <a
+      href={partner.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cx(
+        base,
+        'hover:shadow-soft motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-0.5',
+      )}
+    >
+      {children}
+      <span className="sr-only"> (otevře se v novém okně)</span>
+    </a>
+  )
+}
+
+/** Generální and hlavní partners: a larger card with the logo (or the name) and the role. */
+function LeadTile({ partner }: { partner: Partner }) {
+  return (
+    <PartnerTile
+      partner={partner}
+      className="flex h-full min-h-32 flex-col items-center justify-center gap-3 rounded-lg p-4 text-center sm:min-h-36"
+    >
+      <span className="flex h-16 w-full items-center justify-center sm:h-20">
+        {partner.logo ? (
+          <Logo partner={partner} box={LEAD_BOX} />
+        ) : (
+          <span className="text-[1rem] leading-tight font-extrabold text-balance text-brand-900 sm:text-[1.125rem]">
+            {partner.name}
+          </span>
+        )}
+      </span>
+      <span className="type-eyebrow text-ink-500">{leadPartnerLabel(partner)}</span>
+    </PartnerTile>
+  )
+}
+
+/** Every other partner: the logo in a card 88 px tall (96 px from 640 px), 12 px clear inside. */
+function RestTile({ partner }: { partner: Partner }) {
+  return (
+    <PartnerTile
+      partner={partner}
+      className="flex h-22 items-center justify-center rounded-md p-3 sm:h-24"
+    >
+      {partner.logo ? (
+        <Logo partner={partner} box={REST_BOX} />
+      ) : (
+        <span className="line-clamp-2 text-center type-small font-extrabold text-brand-900">
+          {partner.name}
+        </span>
+      )}
+    </PartnerTile>
+  )
+}
+
+/**
  * The partner strip above the footer on every public page (DESIGN.md v2, 7, Patička a pás
- * partnerů): white, a sand-200 line on top, logos in full colour. It never moves by itself: below
- * 1024 px a row that scrolls sideways with edge fades that follow the scroll position, from
- * 1024 px a centred wrapped row. A logo with the partner's website links there.
+ * partnerů): white, a sand-200 line on top, every logo in full colour and in view, nothing moves.
+ * The generální and hlavní partners stand in larger cards in their own top row, the rest in a grid
+ * of two columns below 640 px; no logo stands alone in a last row (`logoGridColumns`; below 640 px
+ * the odd card spans the row: the first one on top, the last one below).
  */
 export function PartnerStrip() {
   if (partners.length === 0) return null
+  const { lead, rest } = stripPartners()
+  const leadWidth = widthClass(lead.length, LEAD_COLUMNS)
+  const restWidth = widthClass(rest.length, REST_COLUMNS)
 
   return (
     <section
@@ -75,42 +169,46 @@ export function PartnerStrip() {
             Všichni partneři
           </ButtonLink>
         </div>
-      </Container>
 
-      {/* Full width below 1024 px, so the row scrolls from edge to edge. */}
-      <div className="mx-auto mt-6 max-w-[1240px] lg:px-8">
-        <FadeRow
-          className={cx(
-            'scrollbar-none flex gap-2 overflow-x-auto px-5 md:px-8',
-            'lg:flex-wrap lg:justify-center lg:overflow-visible lg:[mask-image:none] lg:px-0',
-          )}
-        >
-          {partners.map((partner) => (
-            <li key={partner.name} className="shrink-0">
-              {partner.url ? (
-                <a
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cx(
-                    fieldClass,
-                    // The row clips overflow, so the focus outline sits inside the field.
-                    'focus-visible:-outline-offset-2',
-                    'hover:bg-sand-100 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
-                  )}
-                >
-                  <Logo partner={partner} />
-                  <span className="sr-only"> (otevře se v novém okně)</span>
-                </a>
-              ) : (
-                <div className={fieldClass}>
-                  <Logo partner={partner} />
-                </div>
-              )}
-            </li>
-          ))}
-        </FadeRow>
-      </div>
+        {lead.length > 0 && (
+          <ul className="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3">
+            {lead.map((partner, index) => (
+              <li
+                key={partner.name}
+                className={cx(
+                  'shrink-0',
+                  index === 0 && lead.length % 2 === 1 ? 'basis-full' : HALF_WIDTH,
+                  leadWidth,
+                )}
+              >
+                <LeadTile partner={partner} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {rest.length > 0 && (
+          <ul
+            className={cx(
+              'flex flex-wrap justify-center gap-2 sm:gap-3',
+              lead.length > 0 ? 'mt-2 sm:mt-3' : 'mt-6',
+            )}
+          >
+            {rest.map((partner, index) => (
+              <li
+                key={partner.name}
+                className={cx(
+                  'shrink-0',
+                  index === rest.length - 1 && rest.length % 2 === 1 ? 'basis-full' : HALF_WIDTH,
+                  restWidth,
+                )}
+              >
+                <RestTile partner={partner} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Container>
     </section>
   )
 }

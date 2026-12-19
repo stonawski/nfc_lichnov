@@ -7,10 +7,13 @@ import {
   fitLogo,
   fullRowPartners,
   isWideLogo,
+  leadPartnerLabel,
+  logoGridColumns,
   type Partner,
   type PartnerTier,
   partners,
   partnersByTier,
+  stripPartners,
 } from '@/config/partners'
 
 const TIER_ORDER: PartnerTier[] = ['general', 'main', 'partner', 'supporter']
@@ -86,6 +89,63 @@ describe('fitLogo', () => {
       width: 224,
       height: 44,
     })
+  })
+})
+
+describe('stripPartners', () => {
+  it('puts the generální and hlavní partners on top, in the club order', () => {
+    const { lead, rest } = stripPartners()
+    expect(lead.map((partner) => partner.name)).toEqual([
+      'Obec Lichnov',
+      'Národní sportovní agentura',
+      'EPO Gearmot',
+    ])
+    expect(rest).toHaveLength(partners.length - lead.length)
+    expect([...lead, ...rest]).toEqual([...partners])
+  })
+
+  it('keeps /klub/partneri in the same order', () => {
+    const { lead, rest } = stripPartners()
+    const page = partnersByTier().flatMap((group) => group.partners)
+    expect(page).toEqual([...lead, ...rest])
+  })
+
+  it('labels only the top row', () => {
+    expect(leadPartnerLabel({ name: 'A', tier: 'general' })).toBe('Generální partner')
+    expect(leadPartnerLabel({ name: 'A', tier: 'main' })).toBe('Hlavní partner')
+    expect(leadPartnerLabel({ name: 'A', tier: 'partner' })).toBeNull()
+    expect(leadPartnerLabel({ name: 'A', tier: 'supporter' })).toBeNull()
+  })
+})
+
+describe('logoGridColumns', () => {
+  it('keeps a short list in one row', () => {
+    expect(logoGridColumns(3, 1, 4)).toBe(3)
+    expect(logoGridColumns(2, 3, 4)).toBe(3)
+    expect(logoGridColumns(6, 4, 6)).toBe(6)
+  })
+
+  it('prefers the most columns that fill the last row', () => {
+    expect(logoGridColumns(10, 4, 6)).toBe(5)
+    expect(logoGridColumns(12, 4, 6)).toBe(6)
+    expect(logoGridColumns(8, 3, 4)).toBe(4)
+  })
+
+  it('otherwise leaves at least two logos in the last row', () => {
+    expect(logoGridColumns(10, 3, 4)).toBe(4)
+    expect(logoGridColumns(13, 4, 6)).toBe(5)
+    expect(logoGridColumns(11, 4, 6)).toBe(6)
+  })
+
+  it('never leaves one logo alone in the strip as it is today', () => {
+    const { rest } = stripPartners()
+    for (const [min, max] of [
+      [3, 4],
+      [4, 6],
+    ]) {
+      const columns = logoGridColumns(rest.length, min, max)
+      expect(rest.length % columns, `${min} to ${max}`).not.toBe(1)
+    }
   })
 })
 
