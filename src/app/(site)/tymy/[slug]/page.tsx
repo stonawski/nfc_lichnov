@@ -25,6 +25,7 @@ import { isAdultTeam, showsTeamForm, teamCategory } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
 import { staffEmptyText } from '@/content/recruitment'
 import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
+import { getGalleries } from '@/lib/galleries'
 import { getCurrentSeason, getCurrentTeamSeason, getPastMatches, getUpcoming } from '@/lib/matches'
 import { getRoster, getStaff } from '@/lib/roster'
 import { getStandings } from '@/lib/standings'
@@ -92,18 +93,23 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
 
   const adult = isAdultTeam(slug)
   const scores = recordsScores(slug)
-  const [standings, season, currentSeason, results, upcoming, roster, staff] = await Promise.all([
-    settle(getStandings(slug)),
-    settle(getCurrentTeamSeason(slug)),
-    settle(getCurrentSeason()),
-    // Every match that is no longer upcoming, with its status, as on /zapasy.
-    settle(getPastMatches(slug)),
-    // Matches awaiting their report („čeká na zápis") are never upcoming.
-    settle(getUpcoming({ teamSlug: slug, limit: MATCH_LIMIT })),
-    // Youth players are never loaded (CLAUDE.md, privacy): their names cannot reach the page.
-    adult ? settle(getRoster(slug)) : null,
-    settle(getStaff(slug)),
-  ])
+  const [standings, season, currentSeason, results, upcoming, roster, staff, galleries] =
+    await Promise.all([
+      settle(getStandings(slug)),
+      settle(getCurrentTeamSeason(slug)),
+      settle(getCurrentSeason()),
+      // Every match that is no longer upcoming, with its status, as on /zapasy.
+      settle(getPastMatches(slug)),
+      // Matches awaiting their report („čeká na zápis") are never upcoming.
+      settle(getUpcoming({ teamSlug: slug, limit: MATCH_LIMIT })),
+      // Youth players are never loaded (CLAUDE.md, privacy): their names cannot reach the page.
+      adult ? settle(getRoster(slug)) : null,
+      settle(getStaff(slug)),
+      // Only for the „Fotogalerie" button: without an album (or when loading fails) it stays away.
+      settle(getGalleries({ team: slug })),
+    ])
+  const gallery =
+    galleries.ok && galleries.value.length > 0 ? `/galerie?tym=${encodeURIComponent(slug)}` : null
 
   const competition = teamCompetitionLabel(slug)
   // A team without a `team_seasons` row this season plays no league matches (předpřípravka
@@ -319,6 +325,7 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
             : { note: `${team.name} hraje turnaje. Termíny dostanete od trenéra.` }
         }
         recordsScores={scores}
+        gallery={gallery}
       />
       {/* The navigation stays sticky (from 768 px) while the sections scroll under it. */}
       <div>

@@ -268,6 +268,8 @@ type TeamHeroProps = {
   matches: HeroMatches
   /** False for přípravky: their last match shows „odehráno", never a score. */
   recordsScores: boolean
+  /** The team's albums on /galerie (`/galerie?tym=<slug>`), or null when it has none. */
+  gallery: string | null
 }
 
 const stripClass =
@@ -317,7 +319,8 @@ function HeroStrip({ matches, recordsScores }: { matches: HeroMatches; recordsSc
 /**
  * Team page hero (DESIGN.md v2, 7, Týmy, and 5.1): the team photo in the backdrop frame (82 %
  * wide from 1024 px, stronger sand veil), our crest on a white tile, „NFC Lichnov" with the
- * category and season chips on glass, the competition as an eyebrow, the H1 and the facts. Below
+ * category and season chips on glass and, when the team has an album, „Fotogalerie" beside them,
+ * the competition as an eyebrow, the H1 and the facts. Below
  * 1024 px the photo starts under the text block. Then the strip with the last match and the
  * next match on white /90 with blur, and the link to all matches; a team without league
  * matches gets its note there instead.
@@ -333,6 +336,7 @@ export function TeamHero({
   form,
   matches,
   recordsScores,
+  gallery,
 }: TeamHeroProps) {
   return (
     <header className="relative -mt-21 sm:-mt-22">
@@ -360,6 +364,11 @@ export function TeamHero({
                 {season && <Chip variant="glass">Sezóna {season}</Chip>}
               </p>
             </div>
+            {gallery && (
+              <ButtonLink href={gallery} variant="dark" size="sm" iconEnd={ArrowRight}>
+                Fotogalerie
+              </ButtonLink>
+            )}
           </div>
 
           <p className="mt-10 mb-3 type-eyebrow text-brand-600 md:mt-14">{competition}</p>

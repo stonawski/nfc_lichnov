@@ -87,6 +87,21 @@ function AlbumPreview({ photos, sizes, preload }: AlbumPreviewProps) {
   )
 }
 
+/**
+ * `sizes` of the card photos. One photo fills the card. With two or three, each sits in a narrow,
+ * tall slot (a third of the card, 62 % while widened) and `object-cover` scales a landscape photo
+ * to the card height, so the file must be about 1.5 times the card height wide: regular cards are
+ * 304 / 336 px tall, the main album 440 / 520 / 592 px.
+ */
+function previewSizes(count: number, featured: boolean): string {
+  if (count > 1) {
+    return featured ? '(min-width: 1024px) 896px, (min-width: 768px) 784px, 672px' : '512px'
+  }
+  return featured
+    ? '(min-width: 1280px) 784px, (min-width: 1024px) 64vw, 100vw'
+    : '(min-width: 1280px) 384px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw'
+}
+
 type AlbumCardProps = {
   gallery: GallerySummary
   /** The main album: two grid rows, the title in the H2 look. */
@@ -114,8 +129,8 @@ export function AlbumCard({
 }: AlbumCardProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const date = formatEventDate(gallery.eventDate)
-  // The summary carries the cover only; more preview photos need them in the query.
-  const photos = gallery.coverImage ? [gallery.coverImage] : []
+  const photos = gallery.previewImages
+  const perex = featured ? gallery.description : null
 
   return (
     <Link
@@ -130,11 +145,7 @@ export function AlbumCard({
       <AlbumPreview
         photos={photos}
         preload={preload}
-        sizes={
-          featured
-            ? '(min-width: 1280px) 784px, (min-width: 1024px) 64vw, 100vw'
-            : '(min-width: 1280px) 384px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw'
-        }
+        sizes={previewSizes(photos.length, featured)}
       />
 
       <span
@@ -144,14 +155,21 @@ export function AlbumCard({
         )}
       >
         <span className="flex min-w-0 flex-col-reverse">
-          <Heading
-            className={cx(
-              'mt-2 text-balance break-words',
-              featured ? 'type-h2' : 'line-clamp-3 type-h3',
+          <span className="mt-2 block">
+            <Heading
+              className={cx(
+                'text-balance break-words',
+                featured ? 'type-h2' : 'line-clamp-3 type-h3',
+              )}
+            >
+              {bindShortWords(gallery.title)}
+            </Heading>
+            {perex && (
+              <span className="mt-3 line-clamp-2 block max-w-[42rem] type-body text-white">
+                {perex}
+              </span>
             )}
-          >
-            {bindShortWords(gallery.title)}
-          </Heading>
+          </span>
           <span className="flex flex-wrap items-center gap-x-2 type-meta text-on-dark-muted tabular-nums">
             {date && gallery.eventDate && (
               <>

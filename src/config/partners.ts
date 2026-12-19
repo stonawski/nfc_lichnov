@@ -164,6 +164,22 @@ export function stripPartners(list: readonly Partner[] = partners): {
   }
 }
 
+/** The page that lists every partner itself (DESIGN.md 7, Partneři). */
+export const PARTNERS_PATH = '/klub/partneri'
+
+export type PartnerStripVariant = 'full' | 'compact'
+
+/**
+ * Which partner strip a page shows above the footer (DESIGN.md 7, Patička a pás partnerů): the
+ * homepage the full grid, /klub/partneri none (it lists every partner itself), every other page
+ * the compact strip with the generální and hlavní partners and „Všichni partneři".
+ */
+export function partnerStripVariant(pathname: string | null): PartnerStripVariant | null {
+  const path = pathname?.replace(/\/+$/, '') || '/'
+  if (path === PARTNERS_PATH) return null
+  return path === '/' ? 'full' : 'compact'
+}
+
 /**
  * Columns of a logo grid with `count` cards, between `min` and `max`: a count that fits one row
  * stays in one row, otherwise the most columns that fill the last row, otherwise the most that
