@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
-import { Roster, StaffList } from '@/components/teams/roster'
+import { PlayerStrip } from '@/components/teams/player-strip'
+import { StaffList } from '@/components/teams/roster'
+import { SeasonStats } from '@/components/teams/season-stats'
 import { type TeamFact, TeamHero } from '@/components/teams/team-hero'
 import {
   type Loaded,
@@ -11,6 +13,7 @@ import {
   TeamSection,
   TeamSectionNav,
   TeamStandings,
+  type SectionTone,
   TeamTrainings,
 } from '@/components/teams/team-sections'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
@@ -65,7 +68,12 @@ async function settle<T>(load: Promise<T>): Promise<Loaded<T>> {
   }
 }
 
-type PageSection = SectionLink & { render: () => ReactNode }
+/**
+ * A section of the team page: `render` gives the content of a white or sand-100 section, `band`
+ * a full-width section of its own (the player strip) that gets the tone of the section after it.
+ */
+type PageSection = SectionLink &
+  ({ render: () => ReactNode; band?: never } | { band: (next: SectionTone) => ReactNode })
 
 export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
   const { slug } = await params
@@ -169,32 +177,55 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
   })
 
   if (roster) {
+    // Only teams that show player names get here (Muži): the strip and the season numbers.
+    const players = roster.ok && roster.value && roster.value.length > 0 ? roster.value : null
     sections.push({
       id: 'soupiska',
       label: 'Soupiska',
-      render: () => (
-        <>
-          <SectionHeading
-            id="soupiska-nadpis"
-            eyebrow="Soupiska"
-            title="Hráči"
-            accent="sezóny."
-            lead="Seřazení podle počtu odehraných zápasů."
-          />
-          <div className="mt-8">
-            {!roster.ok ? (
-              <ErrorState />
-            ) : roster.value && roster.value.length > 0 ? (
-              <Roster groups={roster.value} />
-            ) : (
-              <EmptyState title="Soupiska zatím není doplněná">
+      band: (next) => (
+        <PlayerStrip
+          id="soupiska"
+          titleId="soupiska-nadpis"
+          eyebrow="Soupiska"
+          title="Hráči"
+          accent="sezóny."
+          lead="Seřazení podle počtu odehraných zápasů."
+          label={`Hráči týmu ${team.name}`}
+          players={players}
+          state={
+            roster.ok ? (
+              <EmptyState onDark title="Soupiska zatím není doplněná">
                 Hráče doplníme, jakmile je svaz zveřejní.
               </EmptyState>
-            )}
-          </div>
-        </>
+            ) : (
+              <ErrorState onDark />
+            )
+          }
+          next={next}
+        />
       ),
     })
+
+    if (players) {
+      sections.push({
+        id: 'statistiky',
+        label: 'Statistiky',
+        render: () => (
+          <>
+            <SectionHeading
+              id="statistiky-nadpis"
+              eyebrow={seasonName ? `Sezóna ${seasonName}` : 'Aktuální sezóna'}
+              title="Statistiky"
+              accent="sezóny."
+              lead="Přepni metriku a porovnej hráče. Čísla jsou ze svazové evidence zápasů."
+            />
+            <div className="mt-8">
+              <SeasonStats players={players} season={seasonName} />
+            </div>
+          </>
+        ),
+      })
+    }
   }
 
   sections.push({
@@ -229,6 +260,12 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
     render: () => <TeamTrainings id="treninky" training={training} youth={!adult} />,
   })
 
+  // White and sand-100 alternate over the regular sections; a band keeps its own surface.
+  let regular = 0
+  const tones = sections.map((section): SectionTone | null =>
+    section.band ? null : regular++ % 2 === 0 ? 'white' : 'sand',
+  )
+
   return (
     <>
       <TeamHero
@@ -251,11 +288,15 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
           sections={sections.map(({ id, label }) => ({ id, label }))}
           programme={programme}
         />
-        {sections.map((section, index) => (
-          <TeamSection key={section.id} id={section.id} tone={index % 2 === 0 ? 'white' : 'sand'}>
-            {section.render()}
-          </TeamSection>
-        ))}
+        {sections.map((section, index) =>
+          section.band ? (
+            <Fragment key={section.id}>{section.band(tones[index + 1] ?? 'white')}</Fragment>
+          ) : (
+            <TeamSection key={section.id} id={section.id} tone={tones[index] ?? 'white'}>
+              {section.render()}
+            </TeamSection>
+          ),
+        )}
       </div>
     </>
   )
