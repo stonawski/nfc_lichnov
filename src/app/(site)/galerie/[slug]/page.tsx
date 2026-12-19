@@ -1,27 +1,31 @@
+import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { Container } from '@/components/container'
 import { GalleryGrid } from '@/components/galleries/gallery-grid'
 import { GalleryPhotos } from '@/components/galleries/gallery-photos'
-import { TeamChip } from '@/components/matches/team-chip'
-import { PageHeader } from '@/components/page-header'
-import { SectionHeader } from '@/components/section-header'
+import { ButtonLink } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { Container } from '@/components/ui/container'
+import { EmptyState } from '@/components/ui/data-state'
+import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdrop'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { club } from '@/config/club'
-import { teamColor } from '@/config/teams'
 import {
+  type Gallery,
   type GallerySummary,
   getGalleryBySlug,
   getPublishedGallerySlugs,
   getRelatedGalleries,
 } from '@/lib/galleries'
-import { formatEventDate, galleryHref, galleryMetaLine, photoCount } from '@/lib/gallery-view'
+import { galleryHref, galleryMetaLine } from '@/lib/gallery-view'
 import { absoluteUrl } from '@/lib/site-url'
+import { bindShortWords } from '@/lib/typography'
 
 export const revalidate = 300
 
-/** „Další galerie" under the photos. */
+/** „Další alba" under the photos. */
 const RELATED_LIMIT = 3
 
 /** Published galleries are prerendered; other slugs render on first visit and 404. */
@@ -70,7 +74,7 @@ export async function generateMetadata({
   }
 }
 
-/** A failed query hides „Další galerie" instead of failing the page. */
+/** A failed query hides „Další alba" instead of failing the page. */
 async function loadRelated(gallery: GallerySummary): Promise<GallerySummary[]> {
   try {
     return await getRelatedGalleries(gallery, RELATED_LIMIT)
@@ -80,74 +84,109 @@ async function loadRelated(gallery: GallerySummary): Promise<GallerySummary[]> {
   }
 }
 
+/** The album's team as a dark chip with its dot; active teams link to their page. */
+function TeamLink({ team }: { team: NonNullable<Gallery['team']> }) {
+  if (!team.active) {
+    // Inactive teams have no page.
+    return (
+      <Chip variant="dark" team={team.slug}>
+        {team.name}
+      </Chip>
+    )
+  }
+  return (
+    <Link
+      href={`/tymy/${encodeURIComponent(team.slug)}`}
+      className="group inline-flex min-h-11 items-center rounded-full focus-visible:outline-white"
+    >
+      <span className="sr-only">Tým </span>
+      <Chip
+        variant="dark"
+        team={team.slug}
+        className="group-hover:bg-white/16 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
+      >
+        {team.name}
+      </Chip>
+    </Link>
+  )
+}
+
+/**
+ * Album hero (DESIGN.md v2, 5.1 and 7, Galerie): the field photo with the dark veils on brand-900,
+ * moved up under the floating header. „Zpět na galerie", eyebrow mint, H1 white, date and photo
+ * count in on-dark-muted, the description in white and the team chip. From 1024 px the text keeps
+ * to the left 52 %, where the veil covers the photo by at least 66 % (5.3, white text); below
+ * 1024 px the photo shows under the text block.
+ */
+function AlbumHero({ gallery }: { gallery: Gallery }) {
+  return (
+    <header className="relative isolate -mt-21 overflow-hidden bg-brand-900 text-white sm:-mt-22">
+      <PhotoBackdrop tone="dark" />
+      <Container className="pt-33 pb-12 sm:pt-34 md:pt-42 md:pb-16">
+        <div className="flex flex-col items-start lg:max-w-[52%]">
+          <ButtonLink href="/galerie" variant="ghost" size="sm" iconStart={ArrowLeft}>
+            Zpět na galerie
+          </ButtonLink>
+          <p className="mt-8 type-eyebrow text-mint md:mt-10">Fotogalerie</p>
+          <h1 className="mt-3 type-h1 text-balance break-words hyphens-auto">
+            {bindShortWords(gallery.title)}
+          </h1>
+          <p className="mt-5 type-small text-on-dark-muted tabular-nums">
+            {galleryMetaLine(gallery.eventDate, gallery.photoCount)}
+          </p>
+          {gallery.description && (
+            <p className="mt-6 max-w-[60ch] type-lead text-white">
+              {bindShortWords(gallery.description)}
+            </p>
+          )}
+          {gallery.team && (
+            <div className="mt-5">
+              <TeamLink team={gallery.team} />
+            </div>
+          )}
+        </div>
+      </Container>
+      <PhotoBackdropBelow tone="dark" />
+      <div aria-hidden="true" className="h-40 sm:h-52 lg:hidden" />
+    </header>
+  )
+}
+
 export default async function GalleryPage({ params }: PageProps<'/galerie/[slug]'>) {
   const gallery = await getGalleryBySlug((await params).slug)
   if (!gallery) notFound()
 
   const related = await loadRelated(gallery)
-  const date = formatEventDate(gallery.eventDate)
-  const { team } = gallery
-  const teamChip = team && (
-    <TeamChip
-      team={{ slug: team.slug, name: team.name, color: teamColor(team.slug) }}
-      className={
-        team.active
-          ? 'group-hover:bg-forest group-hover:text-paper motion-safe:transition-colors'
-          : ''
-      }
-    />
-  )
 
   return (
     <>
-      <PageHeader
-        eyebrow="Fotogalerie"
-        title={gallery.title}
-        meta={
-          <p className="mt-3 text-small text-ink/70">
-            {date && gallery.eventDate && (
-              <>
-                <time dateTime={gallery.eventDate}>{date}</time>
-                {' · '}
-              </>
-            )}
-            {photoCount(gallery.photoCount)}
-          </p>
-        }
-        lead={gallery.description ?? undefined}
-      >
-        {team && (
-          <div className="mt-6">
-            {team.active ? (
-              // Inactive teams have no page.
-              <Link href={`/tymy/${encodeURIComponent(team.slug)}`} className="group inline-flex">
-                <span className="sr-only">Tým </span>
-                {teamChip}
-              </Link>
-            ) : (
-              teamChip
-            )}
-          </div>
-        )}
-      </PageHeader>
+      <AlbumHero gallery={gallery} />
 
-      <Container className="pb-16 md:pb-24">
-        {gallery.photos.length > 0 ? (
-          <GalleryPhotos title={gallery.title} photos={gallery.photos} />
-        ) : (
-          <p className="text-body-lg">V galerii zatím nejsou žádné fotky.</p>
-        )}
-      </Container>
+      <section aria-labelledby="fotky" className="bg-white">
+        <Container className="py-12 md:py-16 lg:py-20">
+          <h2 id="fotky" className="sr-only">
+            Fotky
+          </h2>
+          {gallery.photos.length > 0 ? (
+            <GalleryPhotos title={gallery.title} photos={gallery.photos} />
+          ) : (
+            <EmptyState title="V albu zatím nejsou fotky">
+              Fotky sem přidáme, jakmile je správce webu nahraje.
+            </EmptyState>
+          )}
+        </Container>
+      </section>
 
       {related.length > 0 && (
-        <section aria-labelledby="dalsi-galerie" className="bg-paper-2 py-12 md:py-16">
+        <section aria-labelledby="dalsi-alba" className="bg-sand-100 py-16 md:py-24">
           <Container>
-            <SectionHeader
-              id="dalsi-galerie"
-              title="Další galerie"
-              link={{ href: '/galerie', label: 'Všechny galerie' }}
+            <SectionHeading
+              id="dalsi-alba"
+              eyebrow="Fotogalerie"
+              title="Další alba"
+              link={{ href: '/galerie', label: 'Všechna alba' }}
             />
-            <GalleryGrid galleries={related} className="mt-6 md:mt-8" />
+            <GalleryGrid galleries={related} className="mt-8" />
           </Container>
         </section>
       )}

@@ -149,6 +149,8 @@
   --animate-dropdown-enter: rise-8 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-panel-enter: slide-in-20 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* One-time entrance of a grid (DESIGN.md v2, 8): 700 ms, 8 px up; callers set the 95 ms steps. */
+  --animate-reveal: rise-8 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes rise-8 {
     from {
