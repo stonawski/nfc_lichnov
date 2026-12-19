@@ -8,6 +8,7 @@ import {
   type PlayerStat,
   type PlayerTeamLink,
 } from '@/lib/club-view'
+import { fetchAllRows } from '@/lib/fetch-all'
 import { createClient } from '@/lib/supabase/server'
 import { getHomeTeams } from '@/lib/teams'
 
@@ -51,29 +52,34 @@ export async function getClubSeasons(): Promise<ClubSeason[]> {
 const loadPlayerStats = unstable_cache(
   async () => {
     const supabase = createClient()
-    // Rows the admin still has to check (new FAČR players, 0 goals and 0 matches) stay hidden.
-    const { data: rows, error } = await supabase
-      .from('club_player_stats')
-      .select('id, name, goals, matches, active, facr_player_id')
-      .eq('needs_review', false)
+    // Every page of both tables (PostgREST stops at 1000 rows). Rows the admin still has to
+    // check (new FAČR players, 0 goals and 0 matches) stay hidden. The current squads are read
+    // whole instead of sending every FAČR id in the URL.
+    const [rows, players] = await Promise.all([
+      fetchAllRows('Loading club player stats', (from, to) =>
+        supabase
+          .from('club_player_stats')
+          .select('id, name, goals, matches, active, facr_player_id')
+          .eq('needs_review', false)
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllRows('Loading player teams', (from, to) =>
+        supabase
+          .from('players')
+          .select('facr_player_id, teams!inner(slug)')
+          .not('facr_player_id', 'is', null)
+          .order('facr_player_id', { ascending: true })
+          .range(from, to),
+      ),
+    ])
 
-    if (error) throw new Error(`Loading club player stats failed: ${error.message}`)
-
-    const facrIds = rows.flatMap((row) => (row.facr_player_id === null ? [] : [row.facr_player_id]))
-    let links: PlayerTeamLink[] = []
-    if (facrIds.length > 0) {
-      const { data, error: linksError } = await supabase
-        .from('players')
-        .select('facr_player_id, teams!inner(slug)')
-        .in('facr_player_id', facrIds)
-
-      if (linksError) throw new Error(`Loading player teams failed: ${linksError.message}`)
-      links = data.flatMap((player) =>
-        player.facr_player_id === null
-          ? []
-          : [{ facrPlayerId: player.facr_player_id, teamSlug: player.teams.slug }],
-      )
-    }
+    const statIds = new Set(rows.map((row) => row.facr_player_id))
+    const links: PlayerTeamLink[] = players.flatMap((player) =>
+      player.facr_player_id === null || !statIds.has(player.facr_player_id)
+        ? []
+        : [{ facrPlayerId: player.facr_player_id, teamSlug: player.teams.slug }],
+    )
 
     // Names are hidden here, in the data layer, so no youth name reaches the page.
     return hideYouthNames(

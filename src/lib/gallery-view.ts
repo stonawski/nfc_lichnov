@@ -68,6 +68,22 @@ export function galleryCover(coverImage: string | null, firstPhoto: string | nul
   return coverImage?.trim() || firstPhoto?.trim() || null
 }
 
+/** An album card shows up to three photos side by side (DESIGN.md v2, 7, Galerie). */
+export const ALBUM_PREVIEW_COUNT = 3
+
+/**
+ * Photos of an album card: the cover first (`cover_image`, else the first photo), then the next
+ * photos in album order, each once, at most `ALBUM_PREVIEW_COUNT`. The first
+ * `ALBUM_PREVIEW_COUNT` photos of the album are always enough.
+ */
+export function galleryPreviews(
+  coverImage: string | null,
+  photos: readonly (string | null)[],
+): string[] {
+  const urls = [coverImage, ...photos].flatMap((url) => (url?.trim() ? [url.trim()] : []))
+  return [...new Set(urls)].slice(0, ALBUM_PREVIEW_COUNT)
+}
+
 /** URL hash of the photo at `index` (from 0): `#foto-1` is the first photo. */
 export function photoHash(index: number): string {
   return `#foto-${index + 1}`

@@ -9,6 +9,7 @@ import {
   leadPartnerLabel,
   logoGridColumns,
   type Partner,
+  type PartnerStripVariant,
   partners,
   stripPartners,
 } from '@/config/partners'
@@ -21,6 +22,9 @@ const TITLE_ID = 'pas-partneru'
  * Tailwind finds them. Below 640 px every row has two cards.
  */
 const HALF_WIDTH = 'basis-[calc((100%-0.5rem)/2)]'
+const THIRD_WIDTH = 'basis-[calc((100%-1rem)/3)]'
+/** The compact strip keeps its cards in one row below 640 px (up to three). */
+const COMPACT_WIDTH: Record<number, string> = { 1: 'basis-full', 2: HALF_WIDTH, 3: THIRD_WIDTH }
 const SM_WIDTH: Record<number, string> = {
   1: 'sm:basis-full',
   2: 'sm:basis-[calc((100%-0.75rem)/2)]',
@@ -103,23 +107,37 @@ function PartnerTile({
   )
 }
 
-/** Generální and hlavní partners: a larger card with the logo (or the name) and the role. */
-function LeadTile({ partner }: { partner: Partner }) {
+/**
+ * Generální and hlavní partners: a larger card with the logo (or the name) and the role. In the
+ * compact strip the three cards share one row below 640 px too, so the card is smaller there and
+ * the role may wrap.
+ */
+function LeadTile({ partner, compact }: { partner: Partner; compact: boolean }) {
   return (
     <PartnerTile
       partner={partner}
-      className="flex h-full min-h-32 flex-col items-center justify-center gap-3 rounded-lg p-4 text-center sm:min-h-36"
+      className={cx(
+        'flex h-full flex-col items-center justify-center rounded-lg text-center sm:min-h-36 sm:gap-3 sm:p-4',
+        compact ? 'gap-2 p-2' : 'min-h-32 gap-3 p-4',
+      )}
     >
-      <span className="flex h-16 w-full items-center justify-center sm:h-20">
+      <span
+        className={cx('flex w-full items-center justify-center sm:h-20', compact ? 'h-14' : 'h-16')}
+      >
         {partner.logo ? (
           <Logo partner={partner} box={LEAD_BOX} />
         ) : (
-          <span className="text-[1rem] leading-tight font-extrabold text-balance text-brand-900 sm:text-[1.125rem]">
+          <span
+            className={cx(
+              'leading-tight font-extrabold text-balance text-brand-900 sm:text-[1.125rem]',
+              compact ? 'text-[0.875rem]' : 'text-[1rem]',
+            )}
+          >
             {partner.name}
           </span>
         )}
       </span>
-      <span className="type-eyebrow text-ink-500">{leadPartnerLabel(partner)}</span>
+      <span className="type-eyebrow text-balance text-ink-500">{leadPartnerLabel(partner)}</span>
     </PartnerTile>
   )
 }
@@ -143,15 +161,18 @@ function RestTile({ partner }: { partner: Partner }) {
 }
 
 /**
- * The partner strip above the footer on every public page (DESIGN.md v2, 7, Patička a pás
- * partnerů): white, a sand-200 line on top, every logo in full colour and in view, nothing moves.
- * The generální and hlavní partners stand in larger cards in their own top row, the rest in a grid
- * of two columns below 640 px; no logo stands alone in a last row (`logoGridColumns`; below 640 px
- * the odd card spans the row: the first one on top, the last one below).
+ * The partner strip above the footer (DESIGN.md v2, 7, Patička a pás partnerů): white, a sand-200
+ * line on top, logos in full colour and in view, nothing moves. `full` (homepage): the generální
+ * and hlavní partners stand in larger cards in their own top row, the rest in a grid of two
+ * columns below 640 px; no logo stands alone in a last row (`logoGridColumns`; below 640 px the
+ * odd card spans the row: the first one on top, the last one below). `compact` (every other page,
+ * `partnerStripVariant`): only the top row, in one row on phones too, and „Všichni partneři".
  */
-export function PartnerStrip() {
+export function PartnerStrip({ variant }: { variant: PartnerStripVariant }) {
   if (partners.length === 0) return null
-  const { lead, rest } = stripPartners()
+  const compact = variant === 'compact'
+  const { lead, rest: all } = stripPartners()
+  const rest = compact ? [] : all
   const leadWidth = widthClass(lead.length, LEAD_COLUMNS)
   const restWidth = widthClass(rest.length, REST_COLUMNS)
 
@@ -177,11 +198,15 @@ export function PartnerStrip() {
                 key={partner.name}
                 className={cx(
                   'shrink-0',
-                  index === 0 && lead.length % 2 === 1 ? 'basis-full' : HALF_WIDTH,
+                  compact
+                    ? (COMPACT_WIDTH[lead.length] ?? THIRD_WIDTH)
+                    : index === 0 && lead.length % 2 === 1
+                      ? 'basis-full'
+                      : HALF_WIDTH,
                   leadWidth,
                 )}
               >
-                <LeadTile partner={partner} />
+                <LeadTile partner={partner} compact={compact} />
               </li>
             ))}
           </ul>

@@ -6,6 +6,20 @@ export type BackdropTone = 'light' | 'dark'
 
 const FIELD_PHOTO = '/hero-lichnov-field.webp'
 
+/*
+ * Below 1024 px the frame is the full width and up to 480 px high, so on a phone (390 × 480)
+ * `object-cover` scales the photo to the frame height and the photo is far wider than the
+ * screen: `sizes` is that width, not 100vw, or a 2× screen gets a file 2.6 times too small.
+ * The field photo (2.22 : 1) has its own crop for this frame, 1080 × 675 (1.6 : 1), cut from the
+ * full photo where `object-position: 66%` shows it, so the framing stays the same up to a 768 px
+ * wide window. The file caps what a phone downloads: about 1.4 times upscaled on a 2× screen
+ * (was 2.6), around 130 kB instead of 280 kB for a file without upscaling. Team photos come from phones,
+ * usually 16 : 9.
+ */
+const FIELD_PHOTO_BELOW = '/hero-lichnov-field-mobile.webp'
+const FIELD_PHOTO_BELOW_SIZES = '(min-width: 1024px) 16px, (min-width: 768px) 100vw, 768px'
+const TEAM_PHOTO_BELOW_SIZES = '(min-width: 1024px) 16px, (min-width: 854px) 100vw, 853px'
+
 type BackdropProps = {
   /** light: sand veils (default). dark: brand-900 veils, for article and album detail. */
   tone?: BackdropTone
@@ -84,10 +98,10 @@ export function PhotoBackdropBelow({ tone = 'light', src, team = false }: Backdr
     <div aria-hidden="true" className="pointer-events-none relative lg:hidden">
       <div className="absolute inset-x-0 top-0 -z-10 h-[min(60svh,480px)]">
         <Image
-          src={src ?? FIELD_PHOTO}
+          src={src ?? FIELD_PHOTO_BELOW}
           alt=""
           fill
-          sizes="(min-width: 1024px) 16px, 100vw"
+          sizes={src ? TEAM_PHOTO_BELOW_SIZES : FIELD_PHOTO_BELOW_SIZES}
           loading="eager"
           className={photoClass}
         />

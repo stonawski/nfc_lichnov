@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatEventDate,
   galleryCover,
+  galleryPreviews,
   galleryHref,
   galleryMetaLine,
   galleryPageTitle,
@@ -66,6 +67,26 @@ describe('galleryMetaLine', () => {
 
   it('shows only the count without an event date', () => {
     expect(galleryMetaLine(null, 4)).toBe('4 fotky')
+  })
+})
+
+describe('galleryPreviews', () => {
+  it('puts the cover first, then the album photos, each once and at most three', () => {
+    expect(galleryPreviews('c.webp', ['a.webp', 'b.webp', 'd.webp'])).toEqual([
+      'c.webp',
+      'a.webp',
+      'b.webp',
+    ])
+    expect(galleryPreviews('b.webp', ['a.webp', 'b.webp', 'd.webp'])).toEqual([
+      'b.webp',
+      'a.webp',
+      'd.webp',
+    ])
+  })
+
+  it('starts with the first photo without a cover and skips empty values', () => {
+    expect(galleryPreviews(null, ['a.webp', ' ', null, 'b.webp'])).toEqual(['a.webp', 'b.webp'])
+    expect(galleryPreviews('  ', [])).toEqual([])
   })
 })
 

@@ -13,6 +13,7 @@ import {
   type PartnerTier,
   partners,
   partnersByTier,
+  partnerStripVariant,
   stripPartners,
 } from '@/config/partners'
 
@@ -118,6 +119,23 @@ describe('stripPartners', () => {
   })
 })
 
+describe('partnerStripVariant', () => {
+  it('shows the full grid on the homepage only', () => {
+    expect(partnerStripVariant('/')).toBe('full')
+    expect(partnerStripVariant(null)).toBe('full')
+  })
+
+  it('leaves the strip out on /klub/partneri, which lists every partner', () => {
+    expect(partnerStripVariant('/klub/partneri')).toBeNull()
+    expect(partnerStripVariant('/klub/partneri/')).toBeNull()
+  })
+
+  it('shows the compact strip everywhere else', () => {
+    for (const path of ['/zapasy', '/klub', '/klub/partneri-x', '/tymy/muzi', '/neexistuje']) {
+      expect(partnerStripVariant(path)).toBe('compact')
+    }
+  })
+})
 describe('logoGridColumns', () => {
   it('keeps a short list in one row', () => {
     expect(logoGridColumns(3, 1, 4)).toBe(3)

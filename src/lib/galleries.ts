@@ -4,7 +4,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
-import { type GalleryPhoto, galleryCover, pickRelatedGalleries } from '@/lib/gallery-view'
+import {
+  ALBUM_PREVIEW_COUNT,
+  type GalleryPhoto,
+  galleryCover,
+  galleryPreviews,
+  pickRelatedGalleries,
+} from '@/lib/gallery-view'
 import type { SitemapPost } from '@/lib/sitemap-entries'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/supabase/types'
@@ -30,12 +36,14 @@ export type GallerySummary = {
   publishedAt: string | null
   /** `cover_image`, else the first photo, else null for the field photo fallback. */
   coverImage: string | null
+  /** Up to three photos for the album card, the cover first (`galleryPreviews`). */
+  previewImages: string[]
+  description: string | null
   photoCount: number
   team: GalleryTeam | null
 }
 
 export type Gallery = GallerySummary & {
-  description: string | null
   /** By `sort_order`, then upload time. */
   photos: GalleryPhoto[]
 }
@@ -55,30 +63,35 @@ const loadSummaries = unstable_cache(
     const { data, error } = await createClient()
       .from('galleries')
       .select(
-        `id, slug, title, cover_image, event_date, published_at, ${TEAM_SELECT}, photos:gallery_images(count), first_photo:gallery_images(image_url)`,
+        `id, slug, title, description, cover_image, event_date, published_at, ${TEAM_SELECT}, photos:gallery_images(count), first_photos:gallery_images(image_url)`,
       )
       .eq('published', true)
       .order('event_date', { ascending: false, nullsFirst: false })
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('id', { ascending: true })
-      .order('sort_order', { referencedTable: 'first_photo', ascending: true })
-      .order('created_at', { referencedTable: 'first_photo', ascending: true })
-      .order('id', { referencedTable: 'first_photo', ascending: true })
-      .limit(1, { referencedTable: 'first_photo' })
+      .order('sort_order', { referencedTable: 'first_photos', ascending: true })
+      .order('created_at', { referencedTable: 'first_photos', ascending: true })
+      .order('id', { referencedTable: 'first_photos', ascending: true })
+      .limit(ALBUM_PREVIEW_COUNT, { referencedTable: 'first_photos' })
 
     if (error) throw new Error(`Loading galleries failed: ${error.message}`)
-    return data.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      eventDate: row.event_date,
-      publishedAt: row.published_at,
-      coverImage: galleryCover(row.cover_image, row.first_photo[0]?.image_url ?? null),
-      photoCount: row.photos[0]?.count ?? 0,
-      team: toTeam(row.teams),
-    }))
+    return data.map((row) => {
+      const firstPhotos = row.first_photos.map((photo) => photo.image_url)
+      return {
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description?.trim() || null,
+        eventDate: row.event_date,
+        publishedAt: row.published_at,
+        coverImage: galleryCover(row.cover_image, firstPhotos[0] ?? null),
+        previewImages: galleryPreviews(row.cover_image, firstPhotos),
+        photoCount: row.photos[0]?.count ?? 0,
+        team: toTeam(row.teams),
+      }
+    })
   },
-  ['gallery-summaries'],
+  ['gallery-summaries-v2'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )
 
@@ -146,6 +159,10 @@ export async function queryGallery(
     eventDate: data.event_date,
     publishedAt: data.published_at,
     coverImage: galleryCover(data.cover_image, photos[0]?.url ?? null),
+    previewImages: galleryPreviews(
+      data.cover_image,
+      photos.slice(0, ALBUM_PREVIEW_COUNT).map((photo) => photo.url),
+    ),
     photoCount: photos.length,
     team: toTeam(data.teams),
     photos,
@@ -154,7 +171,7 @@ export async function queryGallery(
 
 const loadGallery = unstable_cache(
   async (slug: string) => queryGallery(createClient(), { slug }, { publishedOnly: true }),
-  ['gallery'],
+  ['gallery-v2'],
   { revalidate: REVALIDATE_SECONDS, tags: CACHE_TAGS },
 )
 
