@@ -396,7 +396,7 @@ Odkaz přes celou kartu: bílá, okraj sand-200, radius xl; najetí `shadow-soft
 
 Připnutá aktualita: tmavá karta s fotkou, radius xl, min. výška 304 px, štítek „Připnutá aktualita" s ikonou Pin, titulek ve vzhledu H2 bílá, perex bílá. Panel filtrů pod hero: card, radius lg, okraj sand-200, `shadow-sm`; pole hledání podle Formulářů s ikonou Search.
 
-Řádkový výpis (`news-row`, jen na `next`): řádek ve stylu karty bez fotky, radius lg. Stránkování: filtry.
+Výpis `/aktuality`: první strana začíná nejnovějším článkem v podobě připnuté aktuality (štítek „Nejnovější" na skle, bez ikony Pin, od 1024 px výška 480 px), ostatní články jsou karty v mřížce na sand-100. Panel filtrů nese druhy zpráv; hledání zatím není (potřebuje změnu dotazu). Stránkování: filtry (Novější, čísla stran, Starší).
 
 ### Detail článku
 

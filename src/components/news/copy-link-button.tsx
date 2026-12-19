@@ -1,8 +1,9 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
 
 /** How long „Zkopírováno" stays before the label returns. */
 const CONFIRMATION_MS = 2500
@@ -23,7 +24,7 @@ function copyWithSelection(text: string): boolean {
   }
 }
 
-/** „Kopírovat odkaz": copies `url` and confirms with „Zkopírováno" (also announced). */
+/** „Kopírovat odkaz" as a light button: copies `url` and confirms with „Zkopírováno" (announced). */
 export function CopyLinkButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)
 
@@ -44,7 +45,7 @@ export function CopyLinkButton({ url }: { url: string }) {
 
   return (
     <>
-      <Button variant="link" onClick={copy}>
+      <Button variant="light" iconStart={copied ? Check : undefined} onClick={copy}>
         {copied ? 'Zkopírováno' : 'Kopírovat odkaz'}
       </Button>
       <span role="status" className="sr-only">

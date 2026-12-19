@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { Container } from '@/components/container'
-import { FilterLinks } from '@/components/filter-links'
-import { NewsRows } from '@/components/news/news-row'
-import { NewsTile } from '@/components/news/news-tile'
+import { LeadNewsCard, NewsCard, newsGridClass } from '@/components/news/news-card'
 import { Pagination } from '@/components/news/pagination'
-import { PageHeader } from '@/components/page-header'
-import { getNewsList } from '@/lib/news'
+import { ButtonLink } from '@/components/ui/button'
+import { Container } from '@/components/ui/container'
+import { EmptyState, ErrorState } from '@/components/ui/data-state'
+import { FilterLinks } from '@/components/ui/filter'
+import { PageHeader } from '@/components/ui/page-header'
+import { SectionHeading } from '@/components/ui/section-heading'
+import { type NewsList, getNewsList } from '@/lib/news'
 import { firstParam, parsePage } from '@/lib/news-view'
 
 // Data is cached for 300 s in src/lib/news.ts; the filter and page come from the query string.
@@ -29,56 +31,119 @@ function listHref(category: string | undefined, page: number): string {
   return query ? `/aktuality?${query}` : '/aktuality'
 }
 
+/** Null when loading failed: the page shows the error state under its hero. */
+async function loadList(page: number, category: string | undefined): Promise<NewsList | null> {
+  try {
+    return await getNewsList({ page, category })
+  } catch (error) {
+    console.error(error)
+    return null
+  }
+}
+
+/** Category filter in the panel under the hero (DESIGN.md v2, 7, Karta aktuality). */
+function CategoryPanel({ list, category }: { list: NewsList; category: string | undefined }) {
+  return (
+    <div className="rounded-lg border border-sand-200 bg-card p-4 shadow-sm sm:p-5">
+      <p className="mb-3 type-eyebrow text-brand-600">Druh zprávy</p>
+      <FilterLinks
+        label="Druh zprávy"
+        options={[
+          { href: '/aktuality', label: 'Všechny', selected: category === undefined },
+          ...list.categories.map((option) => ({
+            href: listHref(option.slug, 1),
+            label: option.label,
+            selected: option.slug === list.activeCategory?.slug,
+          })),
+        ]}
+      />
+    </div>
+  )
+}
+
+/** Nothing published, or nothing in the chosen category. */
+function NoPosts({ filtered }: { filtered: boolean }) {
+  if (!filtered) {
+    return (
+      <EmptyState title="Zatím tu nejsou žádné aktuality">
+        Jakmile zveřejníme první článek, objeví se tady.
+      </EmptyState>
+    )
+  }
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <EmptyState title="V této kategorii zatím nic není" className="w-full">
+        Zkuste jiný druh zprávy, nebo se podívejte na všechny aktuality.
+      </EmptyState>
+      <ButtonLink href="/aktuality" variant="light">
+        Zobrazit všechny aktuality
+      </ButtonLink>
+    </div>
+  )
+}
+
 export default async function NewsPage({ searchParams }: PageProps<'/aktuality'>) {
   const params = await searchParams
   const page = parsePage(params.strana)
   const category = firstParam(params.kategorie)?.trim() || undefined
 
-  const { posts, pageCount, categories, activeCategory } = await getNewsList({ page, category })
+  const list = await loadList(page, category)
   // Pages past the last one do not exist; page 1 always does (empty state).
-  if (page > 1 && page > pageCount) notFound()
+  if (list && page > 1 && page > list.pageCount) notFound()
 
-  // The newest post opens the first page as a large tile; every other post is a row.
+  // The newest post opens the first page as a large dark card; the rest are cards in a grid.
+  const posts = list?.posts ?? []
   const lead = page === 1 ? posts[0] : undefined
-  const rows = lead ? posts.slice(1) : posts
+  const cards = lead ? posts.slice(1) : posts
+  const pagination = list && (
+    <Pagination
+      page={page}
+      pageCount={list.pageCount}
+      hrefFor={(target) => listHref(list.activeCategory?.slug, target)}
+    />
+  )
 
   return (
     <>
-      <PageHeader title="Aktuality" />
-      <Container className="pb-16 md:pb-24">
-        {categories.length > 0 && (
-          <FilterLinks
-            label="Kategorie"
-            options={[
-              { href: '/aktuality', label: 'Vše', selected: category === undefined },
-              ...categories.map((option) => ({
-                href: listHref(option.slug, 1),
-                label: option.label,
-                selected: option.slug === activeCategory?.slug,
-              })),
-            ]}
-          />
-        )}
+      <PageHeader
+        eyebrow="Klubový deník"
+        title="Co se děje"
+        accent="v klubu."
+        lead="Reportáže ze zápasů, pozvánky na akce a novinky ze života klubu."
+      />
 
-        {posts.length === 0 ? (
-          <p className="mt-8 text-body-lg md:mt-10">Zatím tu nic není.</p>
+      <Container className="flex flex-col gap-8 pb-16 md:pb-24">
+        {list && list.categories.length > 0 && <CategoryPanel list={list} category={category} />}
+        {!list ? (
+          <ErrorState />
+        ) : posts.length === 0 ? (
+          <NoPosts filtered={category !== undefined} />
         ) : (
-          <>
-            {lead && (
-              <div className="mt-8 md:mt-10">
-                <NewsTile post={lead} layout="lead" headingLevel={2} preload />
-              </div>
-            )}
-            {rows.length > 0 && <NewsRows posts={rows} className="mt-8 md:mt-10" />}
-          </>
+          lead && <LeadNewsCard post={lead} />
         )}
-
-        <Pagination
-          page={page}
-          pageCount={pageCount}
-          hrefFor={(target) => listHref(activeCategory?.slug, target)}
-        />
       </Container>
+
+      {cards.length > 0 && (
+        <section aria-labelledby="prehled" className="bg-sand-100 py-16 md:py-24">
+          <Container>
+            <SectionHeading
+              id="prehled"
+              eyebrow={
+                list && list.pageCount > 1 ? `Strana ${page} z ${list.pageCount}` : 'Přehled'
+              }
+              title={lead ? 'Další aktuality' : 'Starší aktuality'}
+            />
+            <ul className={`mt-8 ${newsGridClass}`}>
+              {cards.map((post) => (
+                <li key={post.id}>
+                  <NewsCard post={post} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+            {list && list.pageCount > 1 && <div className="mt-12">{pagination}</div>}
+          </Container>
+        </section>
+      )}
     </>
   )
 }

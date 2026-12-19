@@ -1,14 +1,17 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { ButtonLink } from '@/components/button'
-import { Container } from '@/components/container'
 import { ArticleView } from '@/components/news/article-view'
 import { CopyLinkButton } from '@/components/news/copy-link-button'
-import { NewsRows } from '@/components/news/news-row'
-import { SectionHeader } from '@/components/section-header'
+import { NewsCard } from '@/components/news/news-card'
+import { ButtonLink } from '@/components/ui/button'
+import { Container } from '@/components/ui/container'
+import { scrollFrameClass } from '@/components/ui/filter'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { club } from '@/config/club'
 import { newsCategoryLabel } from '@/config/news'
+import { cx } from '@/lib/cx'
 import { getMatchDetail } from '@/lib/matches'
 import { getNewsBySlug, getPublishedSlugs, getRelatedNews } from '@/lib/news'
 import { articleHref, facebookShareUrl } from '@/lib/news-view'
@@ -91,34 +94,48 @@ export default async function ArticlePage({ params }: PageProps<'/aktuality/[slu
         match={match}
         footer={
           <>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href="/aktuality" iconStart={ArrowLeft}>
+                Zpět na aktuality
+              </ButtonLink>
+              <CopyLinkButton url={shareUrl} />
+              <ButtonLink href={facebookShareUrl(shareUrl)} external variant="light">
+                Sdílet na Facebooku
+              </ButtonLink>
+            </div>
             {post.team && (
               <ButtonLink
                 href={`/tymy/${encodeURIComponent(post.team.slug)}`}
                 variant="link"
-                chevron
+                iconEnd={ArrowRight}
               >
                 Více o týmu {post.team.name}
               </ButtonLink>
             )}
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <ButtonLink href={facebookShareUrl(shareUrl)} external variant="link">
-                Sdílet na Facebooku
-              </ButtonLink>
-              <CopyLinkButton url={shareUrl} />
-            </div>
           </>
         }
       />
 
       {related.length > 0 && (
-        <section aria-labelledby="dalsi-aktuality" className="bg-paper-2 py-12 md:py-16">
+        <section aria-labelledby="dalsi-aktuality" className="bg-sand-100 py-16 md:py-24">
           <Container>
-            <SectionHeader
+            <SectionHeading
               id="dalsi-aktuality"
+              eyebrow="Čti dál"
               title="Další aktuality"
               link={{ href: '/aktuality', label: 'Všechny aktuality' }}
             />
-            <NewsRows posts={related} headingLevel={3} className="mt-6 md:mt-8" />
+            {/* A scrolling row on phones and tablets (DESIGN.md v2, 6.1); three cards fit from
+                1024 px. The row runs to the screen edges so the cards scroll out of view. */}
+            <div className={cx(scrollFrameClass, 'mt-8')}>
+              <ul className="-mx-5 scrollbar-none flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto scroll-fade-x px-5 pt-1 pb-4 md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:gap-6 lg:overflow-visible lg:[mask-image:none] lg:p-0">
+                {related.map((item) => (
+                  <li key={item.id} className="w-[min(82vw,328px)] shrink-0 snap-start">
+                    <NewsCard post={item} variant="rail" headingLevel={3} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Container>
         </section>
       )}
