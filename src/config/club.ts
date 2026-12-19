@@ -37,6 +37,12 @@ export const club = {
   eshopUrl: 'https://nfclichnov.kastomi.com/',
 } as const satisfies Club
 
+/** „Lichnov 286, 742 75 Lichnov": postcode and town stay on one line, a break goes after the comma. */
+export const clubAddressLine = `${club.address.street}, ${club.address.zip.replace(' ', ' ')} ${club.address.city}`
+
+/** „49.5681739 N, 18.1676489 E", ready to paste into a navigation app. */
+export const clubGpsLine = `${club.gps.lat} N, ${club.gps.lng} E`
+
 /** `tel:` link with the Czech country code. */
 export const clubPhoneHref = `tel:+420${club.phone.replace(/\s/g, '')}`
 

@@ -1,4 +1,4 @@
-import { club, clubMapUrl, mapSearchUrl } from '@/config/club'
+import { club, clubAddressLine, clubMapUrl, mapSearchUrl } from '@/config/club'
 import type { MatchClub, MatchResult, MatchStatus, MatchView, Scorer } from '@/lib/match-view'
 import { pluralForm } from '@/lib/plural'
 
@@ -42,9 +42,40 @@ export function audienceLabel(count: number): string {
   return `${audienceFormat.format(count)} ${pluralForm(count, ['divák', 'diváci', 'diváků'])}`
 }
 
-/** Our own grounds get the exact pin; every other pitch is a Mapy.cz search by its FAČR name. */
-export function pitchMapUrl(match: Pick<MatchView, 'pitch' | 'isHome'>): string | null {
+type VenueFields = Pick<MatchView, 'pitch' | 'isHome' | 'home'>
+
+/** A home match on our own pitch (FAČR labels it with the village, „Lichnov"). */
+export function isClubGround(match: Pick<MatchView, 'pitch' | 'isHome'>): boolean {
+  return match.isHome && match.pitch === club.address.city
+}
+
+/**
+ * Where the match is played, for people: our pitch with its full address (a second Lichnov lies
+ * near Bruntál), any other pitch by its FAČR label. Null when FAČR has no pitch.
+ */
+export function venueLine(match: Pick<MatchView, 'pitch' | 'isHome'>): string | null {
+  if (isClubGround(match)) return `Hřiště ${club.shortName}, ${clubAddressLine}`
+  return match.pitch
+}
+
+/** FAČR adds the surface to some labels („Děrné - tráva"); a map search does better without it. */
+const SURFACE_SUFFIX = /\s+-\s+(?:přírodní tráva|umělá tráva|tráva|UMT|UT)$/i
+
+/**
+ * Mapy.cz query of a pitch that is not ours. A bare FAČR label is often ambiguous („Suchdol",
+ * „Kunčice", „V.Albrechtice"), so an away pitch is searched together with the host club, whose
+ * name usually spells the place out („TJ Lokomotiva Suchdol n/O, Suchdol"). A home match on
+ * another pitch keeps the label alone: our own name says nothing about that place.
+ */
+export function pitchMapQuery(match: VenueFields): string | null {
   if (!match.pitch) return null
-  if (match.isHome && match.pitch === club.address.city) return clubMapUrl
-  return mapSearchUrl(match.pitch)
+  const place = match.pitch.replace(SURFACE_SUFFIX, '') || match.pitch
+  return match.isHome ? place : `${match.home.name}, ${place}`
+}
+
+/** Our own pitch gets the exact pin; every other pitch is a Mapy.cz search (`pitchMapQuery`). */
+export function pitchMapUrl(match: VenueFields): string | null {
+  if (isClubGround(match)) return clubMapUrl
+  const query = pitchMapQuery(match)
+  return query === null ? null : mapSearchUrl(query)
 }

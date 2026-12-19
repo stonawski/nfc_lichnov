@@ -1,12 +1,13 @@
-import { CalendarDays, Goal, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, Goal, MapPin } from 'lucide-react'
 import Image from 'next/image'
 
-import { STATUS_LABEL, pitchMapUrl } from '@/components/matches/match-text'
+import { STATUS_LABEL, isClubGround, pitchMapUrl, venueLine } from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
-import { buttonClass } from '@/components/ui/button'
+import { ButtonLink, buttonClass } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { CrestTile } from '@/components/ui/crest'
 import { TeamDot } from '@/components/ui/team-dot'
+import { arealVisitHref } from '@/content/areal'
 import { formatDateTime, formatTime } from '@/lib/kickoff'
 import {
   type GoalLine,
@@ -116,12 +117,15 @@ function ClubGoals({ club, lines }: { club: MatchClub; lines: GoalLine[] }) {
  * Match detail hero (DESIGN.md v2, 7, Detail zápasu): a brand-900 card, radius 2xl, with the
  * field photo at 12 % under a brand-900 → brand-700 /82 gradient. Team, competition and round as
  * an eyebrow, both clubs as the H1 with the score and outcome, kickoff box or status chip between
- * them, the goals with minutes under each club (only teams with public names), and the date,
- * pitch and map link under a white /10 line.
+ * them, the goals with minutes under each club (only teams with public names), and under a white
+ * /10 line the date, the venue (our pitch with its full address) and the map link; on our pitch
+ * also „Jak se k nám dostat" to the areál page.
  */
 export function MatchHero({ match }: { match: MatchDetail }) {
   const context = [match.competition, roundLabel(match.round)].filter(Boolean).join(' · ')
   const mapUrl = pitchMapUrl(match)
+  const venue = venueLine(match)
+  const ourGround = isClubGround(match)
   const goals = match.showsNames
     ? { home: goalLines(match.events, 'home'), away: goalLines(match.events, 'away') }
     : null
@@ -171,32 +175,46 @@ export function MatchHero({ match }: { match: MatchDetail }) {
         </div>
       )}
 
-      <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between md:mt-10">
+      <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 md:mt-10">
         <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
-          <li className="flex items-center gap-2 type-small text-on-dark-muted">
-            <CalendarDays size={16} aria-hidden="true" className="shrink-0" />
+          <li className="flex items-start gap-2 type-small text-on-dark-muted">
+            <CalendarDays size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
             <time dateTime={match.kickoff.toISOString()} className="tabular-nums">
               {capitalize(formatDateTime(match.kickoff))}
             </time>
           </li>
-          {match.pitch && (
-            <li className="flex items-center gap-2 type-small text-on-dark-muted">
-              <MapPin size={16} aria-hidden="true" className="shrink-0" />
-              {match.pitch}
+          {venue && (
+            <li className="flex items-start gap-2 type-small text-on-dark-muted">
+              <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              {venue}
             </li>
           )}
         </ul>
-        {mapUrl && (
-          <a
-            href={mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClass('ghost', 'sm', 'self-start sm:self-auto')}
-          >
-            <MapPin size={16} aria-hidden="true" className="shrink-0" />
-            <span>Hřiště na mapě</span>
-            <span className="sr-only"> (otevře se v novém okně)</span>
-          </a>
+        {(mapUrl || ourGround) && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {mapUrl && (
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass('ghost', 'sm')}
+              >
+                <MapPin size={16} aria-hidden="true" className="shrink-0" />
+                <span>Hřiště na mapě</span>
+                <span className="sr-only"> (otevře se v novém okně)</span>
+              </a>
+            )}
+            {ourGround && (
+              <ButtonLink
+                href={arealVisitHref}
+                variant="link-on-dark"
+                size="sm"
+                iconEnd={ArrowRight}
+              >
+                Jak se k nám dostat
+              </ButtonLink>
+            )}
+          </div>
         )}
       </div>
     </div>

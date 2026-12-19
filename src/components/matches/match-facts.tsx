@@ -4,9 +4,14 @@ import type { ReactNode } from 'react'
 import { STATUS_LABEL, audienceLabel } from '@/components/matches/match-text'
 import { ButtonLink } from '@/components/ui/button'
 import { TeamDot } from '@/components/ui/team-dot'
+import { club, clubPhoneHref } from '@/config/club'
 import type { MatchView } from '@/lib/match-view'
 
 type Fact = { term: string; value: ReactNode }
+
+/** A 44 px target inside the row without making the row taller (DESIGN.md v2, 9). */
+const phoneLinkClass =
+  '-my-3 inline-flex min-h-11 items-center whitespace-nowrap underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-600 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out'
 
 /** Facts that exist for this match, in a fixed order. */
 function factsOf(match: MatchView): Fact[] {
@@ -35,13 +40,26 @@ function factsOf(match: MatchView): Fact[] {
       : null,
     match.referee ? { term: 'Rozhodčí', value: match.referee } : null,
     match.audience === null ? null : { term: 'Diváci', value: audienceLabel(match.audience) },
+    // Before kickoff only: whoever is unsure whether the match is on calls the club.
+    match.status === 'scheduled'
+      ? {
+          term: 'Kontakt',
+          value: (
+            <a href={clubPhoneHref} className={phoneLinkClass}>
+              <span className="sr-only">Telefon klubu </span>
+              {club.phone}
+            </a>
+          ),
+        }
+      : null,
   ]
   return facts.filter((fact): fact is Fact => fact !== null)
 }
 
 /**
  * The panel next to the match hero (DESIGN.md v2, 7, Detail zápasu): card, radius xl, sand-200
- * border, with the facts of the match and a link to all matches of the team.
+ * border, with the facts of the match and a link to all matches of the team. Before kickoff a
+ * „Kontakt" row with the club phone and a note that fixtures come from FAČR once a day.
  */
 export function MatchFacts({ match }: { match: MatchView }) {
   return (
@@ -62,6 +80,11 @@ export function MatchFacts({ match }: { match: MatchView }) {
           </div>
         ))}
       </dl>
+      {match.status === 'scheduled' && (
+        <p className="mt-4 type-small text-ink-500">
+          Termíny přebíráme ze svazu jednou denně; v&nbsp;den zápasu volejte klub.
+        </p>
+      )}
       <ButtonLink
         href={`/zapasy?tym=${encodeURIComponent(match.team.slug)}`}
         variant="light"
