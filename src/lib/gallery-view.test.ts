@@ -5,6 +5,7 @@ import {
   galleryCover,
   galleryHref,
   galleryMetaLine,
+  galleryPageTitle,
   isClubGalleryMedia,
   lightboxSlides,
   parsePhotoHash,
@@ -20,6 +21,13 @@ describe('galleryHref', () => {
   it('encodes the slug', () => {
     expect(galleryHref({ slug: 'areal' })).toBe('/galerie/areal')
     expect(galleryHref({ slug: 'turnaj 2026' })).toBe('/galerie/turnaj%202026')
+  })
+})
+
+describe('galleryPageTitle', () => {
+  it('names the album as a gallery, so „Týmy" is not the Týmy page', () => {
+    expect(galleryPageTitle('Týmy')).toBe('Fotogalerie: Týmy')
+    expect(galleryPageTitle(' Areál ')).toBe('Fotogalerie: Areál')
   })
 })
 

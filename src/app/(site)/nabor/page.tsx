@@ -28,8 +28,9 @@ import { type HomeTeamTile, getHomeTeams } from '@/lib/teams'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Nábor',
-  description: 'Přiveď dítě na fotbal. Nábor nových hráčů do týmů NFC Lichnov.',
+  title: 'Nábor dětí',
+  description:
+    'Přiveď dítě na fotbal do NFC Lichnov. Děti od předpřípravky po dorost trénují přímo v Lichnově, první trénink je zdarma. Přihlášku vyplníš online.',
   alternates: { canonical: '/nabor' },
 }
 

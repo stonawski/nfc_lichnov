@@ -8,9 +8,9 @@ import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/data-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { clubEmailHref } from '@/config/club'
-import { partnersByTier } from '@/config/partners'
+import { fullRowPartners, partnersByTier } from '@/config/partners'
 import { clubLeads, supportCall } from '@/content/club'
+import { contactFormHref, contactTopicMailto } from '@/content/contact'
 
 export const metadata: Metadata = {
   title: 'Partneři',
@@ -67,14 +67,19 @@ export default function PartnersPage() {
             <div className="mt-8 flex flex-col gap-12 md:gap-16">
               {others.map((group) => {
                 const headingId = `partneri-${group.tier}`
+                const fullRow = fullRowPartners(group.partners)
                 return (
                   <section key={group.tier} aria-labelledby={headingId}>
                     <h3 id={headingId} className="type-h3 text-brand-900">
                       {group.label}
                     </h3>
-                    <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+                    {/* Below 768 px banner logos take both columns; dense flow fills the gaps. */}
+                    <ul className="mt-6 grid grid-flow-row-dense grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                       {group.partners.map((partner) => (
-                        <li key={partner.name}>
+                        <li
+                          key={partner.name}
+                          className={fullRow.has(partner.name) ? 'col-span-2 md:col-span-1' : ''}
+                        >
                           <PartnerCard partner={partner} />
                         </li>
                       ))}
@@ -97,10 +102,18 @@ export default function PartnersPage() {
             text={<p>{supportCall.text}</p>}
             actions={
               <>
-                <ButtonLink href="/kontakt" variant="on-dark" iconEnd={ArrowRight}>
+                <ButtonLink
+                  href={contactFormHref('spoluprace')}
+                  variant="on-dark"
+                  iconEnd={ArrowRight}
+                >
                   Ozvěte se
                 </ButtonLink>
-                <ButtonLink href={clubEmailHref} variant="ghost" iconStart={Mail}>
+                <ButtonLink
+                  href={contactTopicMailto('spoluprace')}
+                  variant="ghost"
+                  iconStart={Mail}
+                >
                   Napsat e-mail
                 </ButtonLink>
               </>

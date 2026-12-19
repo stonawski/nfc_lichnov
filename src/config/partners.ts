@@ -37,7 +37,8 @@ export const partners: readonly Partner[] = [
   {
     name: 'EPO Gearmot',
     tier: 'main',
-    logo: { src: '/sponsors/epogm.webp', width: 447, height: 447 },
+    // Trimmed to the logo with a 12 px white margin (the original file was two thirds padding).
+    logo: { src: '/sponsors/epo-gearmot.webp', width: 311, height: 297 },
   },
   {
     name: 'Nord PLD s.r.o.',
@@ -67,7 +68,8 @@ export const partners: readonly Partner[] = [
     tier: 'partner',
     // As on the old site: agrocar.cz does not answer over https.
     url: 'http://www.agrocar.cz/',
-    logo: { src: '/sponsors/agrocar.webp', width: 200, height: 150 },
+    // Trimmed to the wordmark with a 6 px white margin (the original 200 × 150 file was padding).
+    logo: { src: '/sponsors/agrocar-logo.webp', width: 194, height: 38 },
   },
   {
     name: 'ZD Javorník a.s.',
@@ -99,6 +101,42 @@ export const partners: readonly Partner[] = [
     logo: { src: '/sponsors/japstav.webp', width: 400, height: 299 },
   },
 ]
+
+/** From this width to height ratio a logo is a banner (DKZ Střalka, ZD Javorník, Allianz). */
+export const WIDE_LOGO_RATIO = 2.5
+
+export function isWideLogo(logo: PartnerLogo | undefined): boolean {
+  return logo !== undefined && logo.width / logo.height >= WIDE_LOGO_RATIO
+}
+
+/**
+ * The largest size of a logo inside a `maxWidth` × `maxHeight` box at the file's own ratio, in
+ * whole px. Small files are drawn larger than their pixels, so the box never depends on the file.
+ */
+export function fitLogo(
+  logo: PartnerLogo,
+  maxWidth: number,
+  maxHeight: number,
+): { width: number; height: number } {
+  const scale = Math.min(maxWidth / logo.width, maxHeight / logo.height)
+  return {
+    width: Math.max(1, Math.round(logo.width * scale)),
+    height: Math.max(1, Math.round(logo.height * scale)),
+  }
+}
+
+/**
+ * Below 768 px the logo cards of /klub/partneri stand in two columns: a banner logo takes both,
+ * and so does the last of an odd number of the other cards, so no row keeps a hole. Returns the
+ * names of the partners whose card spans both columns.
+ */
+export function fullRowPartners(list: readonly Partner[]): Set<string> {
+  const wide = list.filter((partner) => isWideLogo(partner.logo))
+  const others = list.filter((partner) => !isWideLogo(partner.logo))
+  const full = new Set(wide.map((partner) => partner.name))
+  if (others.length % 2 === 1) full.add(others[others.length - 1].name)
+  return full
+}
 
 export type PartnerGroup = { tier: PartnerTier; label: string; partners: Partner[] }
 

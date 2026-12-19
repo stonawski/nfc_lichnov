@@ -7,6 +7,7 @@ import {
   recruitmentTeam,
   seasonStartYear,
   suggestTeam,
+  recruitmentPhoto,
   youngestFirst,
 } from '@/config/recruitment'
 
@@ -91,6 +92,26 @@ describe('youngestFirst', () => {
   it('keeps unknown teams at the end in their order', () => {
     const teams = [{ slug: 'veterani' }, { slug: 'dorost' }, { slug: 'zeny' }]
     expect(youngestFirst(teams).map((team) => team.slug)).toEqual(['dorost', 'veterani', 'zeny'])
+  })
+})
+
+describe('recruitmentPhoto', () => {
+  it('takes the photo of the youngest youth team that has one', () => {
+    const teams = [
+      { slug: 'muzi', heroImage: 'https://r2.example/muzi.webp' },
+      { slug: 'dorost', heroImage: 'https://r2.example/dorost.webp' },
+      { slug: 'starsi-pripravka', heroImage: 'https://r2.example/sp.webp' },
+      { slug: 'predpripravka', heroImage: null },
+    ]
+    expect(recruitmentPhoto(teams)).toBe('https://r2.example/sp.webp')
+  })
+
+  it('never takes an adult team and gives null without a youth photo', () => {
+    expect(recruitmentPhoto([{ slug: 'muzi', heroImage: 'https://r2.example/muzi.webp' }])).toBe(
+      null,
+    )
+    expect(recruitmentPhoto([{ slug: 'dorost', heroImage: '' }])).toBe(null)
+    expect(recruitmentPhoto([])).toBe(null)
   })
 })
 
