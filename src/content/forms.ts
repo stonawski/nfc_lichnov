@@ -3,6 +3,7 @@
  * error messages live with the validation in `src/lib/forms/schema.ts`.
  */
 
+import { privacyLink } from '@/config/navigation'
 import type { FormStatus } from '@/lib/forms/state'
 import { bindShortWords } from '@/lib/typography'
 
@@ -80,4 +81,4 @@ export const recruitmentFormTexts: FormTexts = {
 
 /** Text of the link to the privacy page under both forms. */
 export const privacyLinkText = 'Jak chráníme osobní údaje'
-export const PRIVACY_PATH = '/ochrana-osobnich-udaju'
+export const PRIVACY_PATH = privacyLink.href

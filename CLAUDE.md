@@ -133,6 +133,14 @@ type scale, components, photography, language and the forbidden list.
   today Muži) show names; everyone else is "Hráč". This covers scorers, events and lineups of
   both sides, and names are stripped in the data layer, not only in the UI.
 - Gallery photos are published by the club; the site never adds names to photos of youth players.
+- Public pages set no cookies and use no browser storage; the only cookies are the Supabase
+  session of signed-in editors under /admin. No analytics, tracking or third-party scripts, and
+  images go through next/image, so a public page contacts no other host until a visitor clicks
+  „Přehrát video" (youtube-nocookie, Vimeo dnt). That is why there is no cookie banner.
+- /ochrana-osobnich-udaju (texts in `src/content/legal.ts`, cookies section `#cookies`) states
+  all of this. When a form field, a processor (Resend, Vercel, Supabase, Cloudflare), a cookie
+  or anything loaded from another service changes, update that file in the same PR. The form
+  fields are typed records there, so a new field does not compile until it is described.
 
 ## Copy
 

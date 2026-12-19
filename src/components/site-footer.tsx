@@ -7,6 +7,7 @@ import {
   contactLink,
   footerClubNav,
   footerExploreNav,
+  legalLinks,
   socialLinks,
   type NavLink,
 } from '@/config/navigation'
@@ -19,6 +20,10 @@ const linkClass = cx(
   'inline-flex min-h-11 items-center text-[16px] font-semibold text-on-dark-muted focus-visible:outline-white',
   'motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:text-white motion-safe:hover:translate-x-0.5',
 )
+
+/** Links in the bottom meta line: 12 px on-dark-subtle, 44 px target, hover white. */
+const metaLinkClass =
+  'inline-flex min-h-11 items-center hover:text-white focus-visible:outline-white'
 
 function Column({
   id,
@@ -164,14 +169,22 @@ export function SiteFooter() {
           {club.shortName}
         </p>
 
-        <div className="mt-12 flex flex-col gap-x-6 gap-y-1 type-meta text-on-dark-subtle sm:flex-row sm:items-center sm:justify-between lg:mt-16">
-          <p>
-            © {year} {club.legalName}
-          </p>
-          <a
-            href="https://spacekf.com"
-            className="inline-flex min-h-11 items-center hover:text-white focus-visible:outline-white"
-          >
+        <div className="mt-12 flex flex-col gap-x-6 type-meta text-on-dark-subtle sm:flex-row sm:items-center sm:justify-between lg:mt-16">
+          <div className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap sm:items-center">
+            <p className="flex min-h-11 items-center">
+              © {year} {club.legalName}
+            </p>
+            <ul className="flex flex-wrap gap-x-6">
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={metaLinkClass}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a href="https://spacekf.com" className={metaLinkClass}>
             Web: spacekf.com
           </a>
         </div>
