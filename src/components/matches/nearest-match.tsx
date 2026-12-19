@@ -1,20 +1,22 @@
 import { ArrowRight, MapPin, Trophy } from 'lucide-react'
 import Link from 'next/link'
 
+import { clubNameClass } from '@/components/matches/match-header'
 import { matchLabel } from '@/components/matches/match-text'
 import { CrestTile } from '@/components/ui/crest'
 import { TeamDot } from '@/components/ui/team-dot'
 import { formatDateTime, formatShortDate, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, roundLabel } from '@/lib/match-view'
 
-/** Crest tile 64 / 80 px over the club name (subtitle, h3 size from 768 px), white. */
+/**
+ * Crest tile 64 / 80 px over the club name (`clubNameClass`: 16 px below 480 px, subtitle, h3
+ * from 768 px), white. A long name wraps, it is never cut.
+ */
 function Club({ club }: { club: MatchClub }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-4 text-center">
       <CrestTile name={club.name} src={club.logo} size="lg" onDark eager />
-      <span className="line-clamp-3 type-subtitle text-balance break-words text-white md:type-h3">
-        {club.name}
-      </span>
+      <span className={clubNameClass}>{club.name}</span>
     </span>
   )
 }

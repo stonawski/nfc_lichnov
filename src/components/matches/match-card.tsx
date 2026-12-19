@@ -10,12 +10,12 @@ import { cx } from '@/lib/cx'
 import { formatShortDate, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, roundLabel } from '@/lib/match-view'
 
-/** Crest tile over the club name (16 px / 800, at most two lines on every screen size). */
+/** Crest tile over the club name (16 px / 800); a long name wraps, it is never cut. */
 function Club({ club }: { club: MatchClub }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-3 text-center">
       <CrestTile name={club.name} src={club.logo} />
-      <span className="line-clamp-2 text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-brand-900">
+      <span className="text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance break-words text-brand-900">
         {club.name}
       </span>
     </span>
@@ -130,7 +130,7 @@ export function MatchCard({ match, showDate = true, className }: MatchCardProps)
       )}
 
       {details.length > 0 && (
-        <span className="mt-auto border-t border-sand-200 pt-4 type-meta text-ink-500">
+        <span className="mt-auto border-t border-sand-200 pt-4 type-small text-ink-500">
           {details.join(' · ')}
         </span>
       )}

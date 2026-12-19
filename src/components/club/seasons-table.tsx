@@ -1,6 +1,5 @@
 import { Fragment } from 'react'
 
-import { Abbr } from '@/components/abbr'
 import { Chip } from '@/components/ui/chip'
 import { seasonNotes } from '@/content/club'
 import { type ClubSeason, isPenaltyRecord, SEASON_OUTCOME_LABELS } from '@/lib/club-view'
@@ -75,10 +74,10 @@ export function SeasonsTable({
                 Soutěž
               </th>
               <th scope="col" className={cx(headCell, numberCell, WIDE_ONLY)}>
-                <Abbr short="Z" title="Zápasy" />
+                Zápasy
               </th>
               <th scope="col" className={cx(headCell, numberCell, WIDE_ONLY)}>
-                <Abbr short="V–R–P" title="Výhry, remízy, prohry" />
+                Bilance
               </th>
               <th scope="col" className={cx(headCell, numberCell, WIDE_ONLY)}>
                 Skóre
@@ -87,9 +86,7 @@ export function SeasonsTable({
                 Body
               </th>
               <th scope="col" className={cx(headCell, numberCell)}>
-                <span className="md:hidden">
-                  <Abbr short="Místo" title="Umístění" />
-                </span>
+                <span className="md:hidden">Místo</span>
                 <span className="hidden md:inline">Umístění</span>
               </th>
               <th scope="col" className={cx(headCell, cell, WIDE_ONLY, 'pr-0')}>
@@ -127,7 +124,7 @@ export function SeasonsTable({
                   <td colSpan={8} className="pt-1 pb-3 pl-0 type-small text-ink-500 tabular-nums">
                     <span className="whitespace-nowrap">{plural(season.matches, MATCH_FORMS)}</span>
                     {' · '}
-                    <span className="whitespace-nowrap">{season.record}</span>
+                    <span className="whitespace-nowrap">bilance {season.record}</span>
                     {' · '}
                     <span className="whitespace-nowrap">skóre {season.score}</span>
                     {season.outcome && (
@@ -143,6 +140,7 @@ export function SeasonsTable({
         </table>
       </div>
       <div className="mt-4 space-y-1 type-small text-ink-500">
+        <p>Bilance uvádí výhry, remízy a prohry.</p>
         {firstPenaltySeason && (
           <p>
             Od ročníku {firstPenaltySeason.season} má bilance čtyři čísla: výhry, výhry na penalty,

@@ -1,6 +1,7 @@
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Fragment } from 'react'
 
 import { RESULT_LABEL, STATUS_LABEL, matchLabel } from '@/components/matches/match-text'
 import { ResultChip } from '@/components/matches/result-chip'
@@ -12,11 +13,11 @@ import { PhotoBackdrop, PhotoBackdropBelow } from '@/components/ui/photo-backdro
 import { cx } from '@/lib/cx'
 import { formatShortDate, formatTime } from '@/lib/kickoff'
 import { type MatchClub, type MatchView, OUR_CREST } from '@/lib/match-view'
-import type { FormLetter } from '@/lib/team-view'
+import { FORM_LABEL, type FormLetter, formCaption } from '@/lib/team-view'
 
 export type TeamFact = { label: string; value: string; detail?: string | null }
 
-const FORM_LABEL: Record<FormLetter, string> = { V: 'výhra', R: 'remíza', P: 'prohra' }
+const FORM_KEY = Object.keys(FORM_LABEL) as FormLetter[]
 
 /** Form circles (DESIGN.md v2, 7, Týmy): V brand-600 / white, R white / brand-900, P sand-100. */
 const FORM_CLASS: Record<FormLetter, string> = {
@@ -47,9 +48,7 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
       ))}
       {form.length > 0 && (
         <div className="flex flex-col">
-          <dt className="type-eyebrow text-ink-500">
-            Forma<span className="sr-only">, od nejstaršího zápasu</span>
-          </dt>
+          <dt className="type-eyebrow text-ink-500">Forma</dt>
           <dd className="mt-2">
             <ol className="flex gap-1.5">
               {form.map((letter, index) => (
@@ -66,6 +65,20 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
               ))}
             </ol>
           </dd>
+          {/* A visible key: the letters' words are not only for screen readers. */}
+          <dd className="mt-2 type-small text-ink-500">
+            {formCaption(form.length)}.
+            <span aria-hidden="true" className="block">
+              {FORM_KEY.map((letter, index) => (
+                <Fragment key={letter}>
+                  {index > 0 && ', '}
+                  <span className="whitespace-nowrap">
+                    <span className="font-bold text-ink-900">{letter}</span> {FORM_LABEL[letter]}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          </dd>
         </div>
       )}
     </dl>
@@ -73,8 +86,8 @@ function Facts({ facts, form }: { facts: TeamFact[]; form: FormLetter[] }) {
 }
 
 /**
- * Crest tile 32 px and the club name (14 px / 700, two lines): the name under the crest below
- * 640 px, beside it from 640 px, where the home side mirrors it.
+ * Crest tile 32 px and the club name (14 px / 700, wraps, never cut): the name under the crest
+ * below 640 px, beside it from 640 px, where the home side mirrors it.
  */
 function StripClub({ club, side }: { club: MatchClub; side: 'home' | 'away' }) {
   return (
@@ -85,7 +98,7 @@ function StripClub({ club, side }: { club: MatchClub; side: 'home' | 'away' }) {
       )}
     >
       <CrestTile name={club.name} src={club.logo} size="sm" />
-      <span className="line-clamp-2 text-[14px] leading-tight font-bold break-words text-brand-900">
+      <span className="text-[14px] leading-tight font-bold text-balance break-words text-brand-900">
         {club.name}
       </span>
     </span>

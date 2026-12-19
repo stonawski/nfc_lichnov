@@ -1,4 +1,4 @@
-import { Abbr } from '@/components/abbr'
+import { ColumnHead, type LegendItem, TableLegend } from '@/components/abbr'
 import { Crest } from '@/components/ui/crest'
 import { decidesDrawsByPenalties } from '@/config/competitions'
 import { cx } from '@/lib/cx'
@@ -8,6 +8,14 @@ import type { StandingRow, Standings } from '@/lib/standings'
 
 /** Below 640 px the table keeps # / Tým / Z / B (DESIGN.md v2, 7, Tabulka soutěže). */
 const WIDE_ONLY = 'hidden sm:table-cell'
+
+// Zápasy and Body are words from 640 px; V / R / P stay letters (no room for three more words
+// beside the club names in the panels), so the legend under the table explains them.
+const PLAYED: LegendItem = { short: 'Z', full: 'Zápasy' }
+const WINS: LegendItem = { short: 'V', full: 'Výhry' }
+const DRAWS: LegendItem = { short: 'R', full: 'Remízy' }
+const LOSSES: LegendItem = { short: 'P', full: 'Prohry' }
+const POINTS: LegendItem = { short: 'B', full: 'Body' }
 
 type StandingsTableProps = {
   standings: Standings
@@ -43,7 +51,8 @@ export function StandingsTable({
     <div className={className}>
       <div
         className={cx(
-          'overflow-x-auto',
+          // relative: keeps the sr-only heading words inside the scrolling frame.
+          'relative overflow-x-auto',
           framed && 'rounded-lg border border-sand-200 bg-white sm:rounded-xl',
         )}
       >
@@ -58,22 +67,22 @@ export function StandingsTable({
                 Tým
               </th>
               <th scope="col" className={cx(head, number)}>
-                <Abbr short="Z" title="Zápasy" />
+                <ColumnHead {...PLAYED} />
               </th>
               <th scope="col" className={cx(head, number, WIDE_ONLY)}>
-                <Abbr short="V" title="Výhry" />
+                <ColumnHead {...WINS} letterOnly />
               </th>
               <th scope="col" className={cx(head, number, WIDE_ONLY)}>
-                <Abbr short="R" title="Remízy" />
+                <ColumnHead {...DRAWS} letterOnly />
               </th>
               <th scope="col" className={cx(head, number, WIDE_ONLY)}>
-                <Abbr short="P" title="Prohry" />
+                <ColumnHead {...LOSSES} letterOnly />
               </th>
               <th scope="col" className={cx(head, number, WIDE_ONLY)}>
                 Skóre
               </th>
               <th scope="col" className={cx(head, number, 'pr-3 sm:pr-4')}>
-                <Abbr short="B" title="Body" />
+                <ColumnHead {...POINTS} />
               </th>
             </tr>
           </thead>
@@ -121,12 +130,17 @@ export function StandingsTable({
           </tbody>
         </table>
       </div>
-      <p className={cx('mt-3 type-meta text-ink-500', !framed && 'px-2 sm:px-3')}>
-        Zdroj: FAČR
-        {standings.updatedAt && `, aktualizováno ${formatLongDate(new Date(standings.updatedAt))}`}
-        {decidesDrawsByPenalties(standings.facrCompetitionId) &&
-          '. Remízy rozhoduje penaltový rozstřel: vítěz získá 2 body, poražený 1 bod.'}
-      </p>
+      <div className={cx('mt-3 space-y-1 type-small text-ink-500', !framed && 'px-2 sm:px-3')}>
+        <TableLegend items={[PLAYED, POINTS]} className="sm:hidden" />
+        <TableLegend items={[WINS, DRAWS, LOSSES]} className="hidden sm:block" />
+        <p>
+          Zdroj: FAČR
+          {standings.updatedAt &&
+            `, aktualizováno ${formatLongDate(new Date(standings.updatedAt))}`}
+          {decidesDrawsByPenalties(standings.facrCompetitionId) &&
+            '. Remízy rozhoduje penaltový rozstřel: vítěz získá 2 body, poražený 1 bod.'}
+        </p>
+      </div>
     </div>
   )
 }

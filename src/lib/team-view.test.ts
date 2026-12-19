@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { MatchResult, MatchStatus } from '@/lib/match-view'
-import { pointsLabel, teamForm, teamRecord } from '@/lib/team-view'
+import { FORM_LABEL, formCaption, pointsLabel, teamForm, teamRecord } from '@/lib/team-view'
 
 const match = (result: MatchResult | null, status: MatchStatus = 'played') => ({ status, result })
 
@@ -28,6 +28,25 @@ describe('teamForm', () => {
 
   it('is empty for teams without scores', () => {
     expect(teamForm([match(null), match(null)])).toEqual([])
+  })
+})
+
+describe('formCaption', () => {
+  it('declines the count and says where the oldest match is', () => {
+    expect(formCaption(1)).toBe('Poslední zápas')
+    expect(formCaption(2)).toBe('Poslední 2 zápasy, zleva nejstarší')
+    expect(formCaption(4)).toBe('Poslední 4 zápasy, zleva nejstarší')
+    expect(formCaption(5)).toBe('Posledních 5 zápasů, zleva nejstarší')
+  })
+})
+
+describe('FORM_LABEL', () => {
+  it('keys the letters in the order V, R, P', () => {
+    expect(Object.entries(FORM_LABEL)).toEqual([
+      ['V', 'výhra'],
+      ['R', 'remíza'],
+      ['P', 'prohra'],
+    ])
   })
 })
 

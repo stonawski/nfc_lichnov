@@ -62,7 +62,7 @@ export function Field({
       </div>
       <div className="mt-2">{children}</div>
       {hint && (
-        <p id={`${id}-napoveda`} className="mt-2 type-meta text-ink-500">
+        <p id={`${id}-napoveda`} className="mt-2 type-small text-ink-500">
           {hint}
         </p>
       )}
@@ -253,7 +253,7 @@ export function CheckboxField({ id, label, hint, error, className, ...input }: C
         <span className="type-body text-ink-900">{label}</span>
       </label>
       {hint && (
-        <p id={`${id}-napoveda`} className="ml-9 type-meta text-ink-500">
+        <p id={`${id}-napoveda`} className="ml-9 type-small text-ink-500">
           {hint}
         </p>
       )}

@@ -39,7 +39,8 @@ type HeaderProps = { title: string; team: HomeTeam; aside?: ReactNode; onDark?: 
 
 function CardHeader({ title, team, aside, onDark = false }: HeaderProps) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    // Below 640 px the competition line goes under the eyebrow, so neither has to wrap.
+    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <h2 className={cx('type-eyebrow', onDark ? 'text-mint' : 'text-brand-600')}>
         {title}
         <span className="sr-only">, {team.name}</span>
@@ -47,7 +48,7 @@ function CardHeader({ title, team, aside, onDark = false }: HeaderProps) {
       {aside && (
         <p
           className={cx(
-            'max-w-[60%] text-right type-meta',
+            'type-small sm:max-w-[60%] sm:text-right',
             onDark ? 'text-on-dark-muted' : 'text-ink-500',
           )}
         >
@@ -58,14 +59,14 @@ function CardHeader({ title, team, aside, onDark = false }: HeaderProps) {
   )
 }
 
-/** Crest lg and the club name (14 px / 800, at most two lines). */
+/** Crest lg and the club name (14 px / 800); a long name wraps, it is never cut. */
 function Club({ club, onDark = false }: { club: MatchClub; onDark?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col items-center gap-3 text-center">
       <Crest name={club.name} src={club.logo} size="lg" />
       <span
         className={cx(
-          'line-clamp-2 text-[14px] leading-[1.3] font-extrabold',
+          'text-[14px] leading-[1.3] font-extrabold text-balance break-words',
           onDark ? 'text-white' : 'text-brand-900',
         )}
       >
@@ -326,7 +327,7 @@ function ProgrammeCard({
                     <span className="text-[16px] leading-snug font-extrabold text-brand-900">
                       {opponent.name}
                     </span>
-                    <span className="type-meta text-ink-500">
+                    <span className="type-small text-ink-500">
                       {[venueLabel(fixture), fixture.round].filter(Boolean).join(' · ')}
                     </span>
                   </span>
