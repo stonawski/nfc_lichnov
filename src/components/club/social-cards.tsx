@@ -21,10 +21,17 @@ export function profileHandle(url: string): string {
 /**
  * One card per social profile (DESIGN.md v2, 7, Sociální sítě): card, radius lg, at least 208 px
  * high, the icon in a 56 px white tile (radius md) in the network's colour, the name in the
- * subtitle style with the profile handle under it, and ArrowUpRight. Hover lifts 2 px with shadow-soft; the card never fills with
- * the network colour. Links come from `src/config/club.ts` only.
+ * subtitle style with the profile handle under it, and ArrowUpRight. Hover lifts 2 px with
+ * shadow-soft; the card never fills with the network colour. Links come from
+ * `src/config/club.ts` only. `descriptions` adds one line per network from 640 px (home page).
  */
-export function SocialCards({ className }: { className?: string }) {
+export function SocialCards({
+  className,
+  descriptions,
+}: {
+  className?: string
+  descriptions?: Record<SocialNetwork, string>
+}) {
   return (
     <ul className={cx('grid gap-4 sm:grid-cols-3 lg:gap-6', className)}>
       {socialLinks.map((link) => (
@@ -59,6 +66,11 @@ export function SocialCards({ className }: { className?: string }) {
             <span className="min-w-0 max-sm:flex-1">
               <span className="block type-subtitle text-brand-900">{link.label}</span>
               <span className="mt-1 block type-small text-ink-500">{profileHandle(link.href)}</span>
+              {descriptions && (
+                <span className="mt-3 block type-small text-ink-900 max-sm:hidden">
+                  {descriptions[link.network]}
+                </span>
+              )}
             </span>
             <span className="sr-only"> (otevře se v novém okně)</span>
           </a>

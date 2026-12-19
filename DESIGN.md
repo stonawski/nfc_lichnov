@@ -259,7 +259,7 @@ Perex hero na fotce je proto ink-900, ne ink-500. Metadata v kartách s fotkou j
 
 ### 6.1 Mřížka
 
-- Obsah: `max-width: 1240px`, okraje 20 px, od 768 px 32 px. Užší bloky: 1180 px (tabulky, statistiky, galerie na homepage), 70ch (text článku a jednoduché textové stránky). Širší: lišta navigace 1210 px, patička 1460 px, e-shop 1480 px.
+- Obsah: `max-width: 1240px`, okraje 20 px, od 768 px 32 px. Užší bloky: 1180 px (tabulky, statistiky, galerie na homepage), 70ch (text článku a jednoduché textové stránky). Širší: lišta navigace 1210 px, patička 1460 px. E-shop drží text v šířce obsahu a jeho řada produktů běží od 1024 px až k pravému okraji obrazovky (u Daniela 1480 px).
 - Breakpointy: výchozí Tailwind 640 / 768 / 1024 / 1280 px, navíc 480 px. Desktopová navigace od 1024 px.
 - Sekce: 64 / 96 px nahoře i dole (`py-16 md:py-24`); kompaktní 56 / 80 px a 40 / 48 px. Odstup nadpisu sekce od obsahu 32 px.
 - Mřížky karet: 1 / 2 (768 px) / 3 (1024 px) sloupce, mezera 16 px (od 1024 px 24 px). Homepage zápasy od 1024 px 12 sloupců: poslední výsledek 7, další zápas 5.
@@ -461,9 +461,9 @@ Každý datový blok (zápasy, tabulka, aktuality, galerie, týmy, statistiky, p
 
 ### Sociální sítě a e-shop (homepage)
 
-Sociální sítě: jen odkazy, které jsou v `src/config/club.ts` nebo na `main`. Bílá sekce, nadpis „Navštivte nás na / sociálních sítích.", karta pro každou síť (card, radius lg, min. výška 208 px), ikona v bílé dlaždici 56 px (radius md) v barvě sítě. Najetí: posun o 2 px nahoru a `shadow-soft`; karta se nevyplňuje barvou sítě (bílý text na barvách sítí nemá 4.5:1). Barva sítě jen na ikoně.
+Sociální sítě: jen odkazy, které jsou v `src/config/club.ts` nebo na `main`. Bílá sekce, nadpis „Navštivte nás na / sociálních sítích.", karta pro každou síť (card, radius lg, min. výška 208 px), ikona v bílé dlaždici 56 px (radius md) v barvě sítě, název subtitle, profil small ink-500 a na homepage od 640 px jedna věta small ink-900 (`src/content/socials.ts`). Pod 640 px je karta jeden kompaktní řádek (ikona, název, šipka). Najetí: posun o 2 px nahoru a `shadow-soft`; karta se nevyplňuje barvou sítě (bílý text na barvách sítí nemá 4.5:1). Barva sítě jen na ikoně.
 
-E-shop: jen pokud existuje skutečná adresa obchodu. Bílá sekce, obří nápis „FANSHOP" brand-500 /14 (clamp(9rem, 20vw, 20rem)) jako dekorace s `aria-hidden`, vlevo nadpis a tlačítko, vpravo vodorovně posuvné karty produktů 280 až 328 × 480 až 512 px (radius lg, cena ve štítku, název h3, kulatá šipka 44 px).
+E-shop: jen pokud existuje skutečná adresa obchodu (`club.eshopUrl`). Bílá sekce s horní linkou sand-200 (navazuje na bílou sekci sítí; na sand-100 by akcent nadpisu přes nápis FANSHOP neměl 3:1), obří nápis „FANSHOP" brand-500 /14 (clamp(9rem, 20vw, 20rem)) jako dekorace s `aria-hidden`, vlevo eyebrow s ikonou ShoppingBag, nadpis „NFC nosíme / i mimo hřiště.", perex a tmavé tlačítko „Otevřít e-shop" (odkaz ven), vpravo (pod 1024 px pod nadpisem) eyebrow „Vybrané produkty", šipky 44 px a vodorovně posuvné karty produktů 280 až 328 × 480 až 512 px: bílá, okraj sand-200, radius lg, `shadow-sm`, cena ve štítku (card, 14 px / 800, tabulkové číslice; ne eyebrow, verzálky by z „Kč" udělaly „KČ"), kategorie eyebrow brand-600, název h3, kulatá šipka 44 px (brand-50, při najetí brand-900). Celá karta je odkaz na produkt v novém okně. Řada se posouvá dotykem, tažením myší (tažení produkt neotevře), šipkami a klávesami (šipky mezi kartami, Home a End). Pod řadou věta „Aktuální ceny a velikosti najdete v e-shopu." Výběr produktů a ceny jsou v `src/content/eshop.ts`, fotky jako kopie z obchodu v `public/shop/`.
 
 ### Admin
 
