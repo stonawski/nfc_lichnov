@@ -17,15 +17,55 @@ export type ClubMilestone = {
   paragraphs: string[]
 }
 
-/** Page leads (PageHeader). */
+/** Page leads (PageHeader). The H1 of /klub already says „Fotbal v Lichnově od roku 1963." */
 export const clubLeads = {
   // ověřit s klubem
-  about: bindShortWords('Fotbal v Lichnově od roku 1963. Šest týmů, jedno hřiště, jedna parta.'),
+  about: bindShortWords('Šest týmů, jedno hřiště, jedna parta.'),
   // ověřit s klubem
-  history: bindShortWords('Šedesát let fotbalu v Lichnově.'),
+  history: bindShortWords(
+    'Od TJ Sokol Lichnov po dnešní klub: milníky, všechny ročníky mužů a nejlepší střelci.',
+  ),
   // ověřit s klubem
   partners: bindShortWords('Děkujeme všem, kdo lichnovský fotbal podporují.'),
 }
+
+/** /klub/historie hero facts: years from the milestones below. */
+export const historyFacts: readonly { value: number; label: string }[] = [
+  { value: 1963, label: 'založení' },
+  { value: 1994, label: 'vznik NFC' },
+  { value: 1999, label: 'travnaté hřiště' },
+  { value: 2006, label: 'přípravka' },
+]
+
+/** Signpost cards at the end of /klub (ExploreCard). */
+export const clubExplore = [
+  {
+    href: '/klub/historie',
+    eyebrow: 'Od roku 1963',
+    title: 'Historie klubu',
+    text: bindShortWords(
+      'Od TJ Sokol Lichnov přes vznik NFC po travnaté hřiště, ročníky mužů a rekordy hráčů.',
+    ),
+  },
+  {
+    href: '/galerie',
+    eyebrow: 'Fotogalerie',
+    title: 'Klub v obrazech',
+    text: bindShortWords('Fotky ze zápasů, turnajů a akcí klubu.'),
+  },
+  {
+    href: '/klub/partneri',
+    eyebrow: 'Kdo nás podporuje',
+    title: 'Partneři',
+    text: bindShortWords('Obec, firmy a lidé, díky kterým se v Lichnově hraje fotbal.'),
+  },
+  {
+    href: '/kontakt',
+    eyebrow: 'Spojení na klub',
+    title: 'Kontakt',
+    text: bindShortWords('Adresa hřiště, e-mail, telefon a sociální sítě klubu.'),
+  },
+] as const
 
 /** /klub intro. */
 export const clubIntro: readonly string[] = [
@@ -37,6 +77,9 @@ export const clubIntro: readonly string[] = [
   // ověřit s klubem: today's teams and league, colours from the old site, „O klubu".
   'Dnes je NFC Lichnov zapsaný spolek. Mládež hraje od předpřípravky po dorost, muži hrají Okresní přebor Nový Jičín. Klubové barvy jsou zelená, modrá a bílá.',
 ].map(bindShortWords)
+
+// ověřit s klubem: old site, „O klubu" (also on Daniel's site).
+export const clubColours = 'Zelená, modrá, bílá'
 
 /** /klub/historie timeline, oldest first. Every year is dated in the old site's text. */
 export const clubMilestones: readonly ClubMilestone[] = [
@@ -105,17 +148,20 @@ export const seasonNotes = {
   covid: bindShortWords('Ročníky 2019/20 a 2020/21 nebyly dokončeny kvůli pandemii covidu-19.'),
 }
 
-/** Closing line of /klub/historie; the page adds the club e-mail as a mailto link. */
+/** Dark panel at the end of /klub/historie; the page adds the club e-mail as a mailto link. */
 export const memoriesCall = {
   // ověřit s klubem
-  before: bindShortWords('Máte staré fotky nebo vzpomínky? Pošlete je na'),
+  title: 'Máte staré fotky',
+  accent: 'nebo vzpomínky?',
+  before: bindShortWords('Pošlete je na'),
   after: '.',
 }
 
-/** Forest block at the end of /klub/partneri. */
+/** Dark panel at the end of /klub/partneri. */
 export const supportCall = {
   // ověřit s klubem
-  title: 'Chcete podpořit klub?',
+  title: 'Chcete podpořit',
+  accent: 'klub?',
   // ověřit s klubem
   text: bindShortWords('Rádi s vámi domluvíme spolupráci na míru.'),
 }

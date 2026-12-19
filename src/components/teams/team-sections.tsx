@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Clock3, type LucideIcon, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock3, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -9,6 +9,7 @@ import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { filterClass, filterRowClass, scrollFrameClass } from '@/components/ui/filter'
 import { TwoTone } from '@/components/ui/heading'
+import { InfoTile } from '@/components/ui/info-tile'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { StandingsTable } from '@/components/ui/standings-table'
 import type { TrainingParts } from '@/config/trainings'
@@ -168,29 +169,6 @@ export function MatchGroup({
         <EmptyState title={empty.title}>{empty.text}</EmptyState>
       )}
     </section>
-  )
-}
-
-/** Kontakt-style tile (DESIGN.md v2, 7, Klubové stránky): icon tile 48 px, eyebrow, subtitle. */
-function InfoTile({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-lg border border-sand-200 bg-card p-5 sm:rounded-xl sm:p-6">
-      <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
-        <Icon size={24} aria-hidden />
-      </span>
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="type-eyebrow text-ink-500">{label}</span>
-        <span className="type-subtitle text-brand-900 tabular-nums">{value}</span>
-      </span>
-    </div>
   )
 }
 
