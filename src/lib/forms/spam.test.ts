@@ -74,6 +74,18 @@ describe('createRateLimiter', () => {
     expect(limiter.allow('a', 1000)).toBe(true)
   })
 
+  it('forgets an address at the next send once its sends left the window', () => {
+    const limiter = createRateLimiter({ limit: 5, windowMs: 1000 })
+    limiter.allow('a', 0)
+    limiter.allow('b', 500)
+    expect(limiter.size()).toBe(2)
+    limiter.allow('c', 1200)
+    // „a" sent last at 0, so it is gone; „b" is still inside the window.
+    expect(limiter.size()).toBe(2)
+    limiter.allow('c', 2000)
+    expect(limiter.size()).toBe(1)
+  })
+
   it('stays bounded when many addresses send once', () => {
     const limiter = createRateLimiter({ limit: 1, windowMs: 60_000, maxKeys: 3 })
     for (const key of ['a', 'b', 'c', 'd']) expect(limiter.allow(key, 0)).toBe(true)

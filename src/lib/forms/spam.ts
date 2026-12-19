@@ -37,9 +37,15 @@ export function clientIp(headers: Pick<Headers, 'get'>): string {
 export type RateLimiter = {
   /** Records one send for `key` and says whether it is still within the limit. */
   allow(key: string, now: number): boolean
+  /** Keys (IP addresses) held in memory right now. */
+  size(): number
 }
 
-/** At most `limit` sends per `windowMs` per key. Old entries are pruned as keys come in. */
+/**
+ * At most `limit` sends per `windowMs` per key. Every send first drops the keys whose sends all
+ * left the window, so the memory holds only addresses of the last window (the privacy page,
+ * `src/content/legal.ts`, says so).
+ */
 export function createRateLimiter({
   limit,
   windowMs,
@@ -61,7 +67,7 @@ export function createRateLimiter({
 
   return {
     allow(key, now) {
-      if (hits.size >= maxKeys) prune(now)
+      prune(now)
       // Still full: forget the key seen longest ago, so memory stays bounded.
       if (hits.size >= maxKeys && !hits.has(key)) {
         const oldest = hits.keys().next().value
@@ -75,6 +81,9 @@ export function createRateLimiter({
       recent.push(now)
       hits.set(key, recent)
       return true
+    },
+    size() {
+      return hits.size
     },
   }
 }

@@ -85,6 +85,21 @@ export const footerExploreNav: NavLink[] = [
   { label: 'Galerie', href: '/galerie' },
 ]
 
+/** Id of the cookies section on the privacy page. */
+export const COOKIES_SECTION_ID = 'cookies'
+
+/** The privacy page (texts in src/content/legal.ts); the forms link to it too. */
+export const privacyLink: NavLink = {
+  label: 'Ochrana osobních údajů',
+  href: '/ochrana-osobnich-udaju',
+}
+
+/** Footer bottom line (DESIGN.md v2, 7, Patička): privacy and cookies. */
+export const legalLinks: NavLink[] = [
+  privacyLink,
+  { label: 'Cookies', href: `${privacyLink.href}#${COOKIES_SECTION_ID}` },
+]
+
 export const socialLinks: (NavLink & { network: SocialNetwork })[] = [
   { network: 'facebook', label: 'Facebook', href: club.socials.facebook, external: true },
   { network: 'instagram', label: 'Instagram', href: club.socials.instagram, external: true },

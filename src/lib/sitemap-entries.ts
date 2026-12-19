@@ -22,6 +22,7 @@ export const STATIC_PATHS = [
   '/klub/partneri',
   '/nabor',
   '/kontakt',
+  '/ochrana-osobnich-udaju',
 ] as const
 
 export type SitemapPost = {
