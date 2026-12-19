@@ -1,9 +1,11 @@
 import { createUploadUrl } from '@/app/admin/(panel)/clanky/actions'
 import {
+  HEIC_PROBLEM,
   IMAGE_TYPES,
   type MediaType,
   type UploadKind,
   VIDEO_TYPES,
+  isHeicFile,
   uploadProblem,
 } from '@/lib/admin/article-form'
 
@@ -40,9 +42,13 @@ export async function compressForWeb(file: File): Promise<File> {
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new UploadError('Fotku se nepodařilo načíst. Použijte JPG, PNG nebo WebP.', {
-      retryable: false,
-    })
+    // Safari opens HEIC and the canvas below turns it into WebP or JPEG; other browsers end here.
+    throw new UploadError(
+      isHeicFile(file)
+        ? HEIC_PROBLEM
+        : 'Fotku se nepodařilo načíst. Použijte JPG, PNG, WebP nebo AVIF.',
+      { retryable: false },
+    )
   }
 
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
@@ -83,12 +89,14 @@ export async function uploadArticleFile(
   kind: UploadKind,
 ): Promise<{ url: string; type: MediaType }> {
   const isVideo = original.type.startsWith('video/')
-  if (!isVideo && !original.type.startsWith('image/')) {
-    throw new UploadError(uploadProblem(original, kind) ?? 'Tento soubor nejde nahrát.')
+  if (!isVideo && !original.type.startsWith('image/') && !isHeicFile(original)) {
+    throw new UploadError(uploadProblem(original, kind) ?? 'Tento soubor nejde nahrát.', {
+      retryable: false,
+    })
   }
   if (isVideo) {
     const problem = uploadProblem(original, kind)
-    if (problem) throw new UploadError(problem)
+    if (problem) throw new UploadError(problem, { retryable: false })
   }
 
   const file = isVideo ? original : await compressForWeb(original)

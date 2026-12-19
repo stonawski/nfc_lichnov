@@ -14,6 +14,7 @@ import {
 
 import {
   PanelHeading,
+  YouthNamesNote,
   iconOnlyButtonClass,
   inputClass,
   linkClass,
@@ -21,12 +22,14 @@ import {
 } from '@/components/admin/form'
 import { describeUploadError, uploadGalleryPhoto } from '@/components/admin/gallery-upload'
 import { Chip } from '@/components/ui/chip'
-import { IMAGE_TYPES } from '@/lib/admin/article-form'
+import { IMAGE_TYPES, IPHONE_PHOTO_HINT } from '@/lib/admin/article-form'
 import {
   CAPTION_MAX,
   type GalleryPhotoInput,
   PHOTOS_MAX,
+  PHOTO_TYPE_PROBLEM,
   byFileName,
+  isPhotoCandidate,
   moveById,
   moveItem,
 } from '@/lib/admin/gallery-form'
@@ -38,6 +41,8 @@ import { isClubGalleryMedia, photoCount } from '@/lib/gallery-view'
 const CONCURRENCY = 3
 /** dataTransfer type of a photo dragged inside the grid, so file drops can tell it apart. */
 const PHOTO_DRAG = 'application/x-nfc-gallery-photo'
+/** The hint every caption field points to (what captions show, no children's names). */
+const CAPTIONS_HINT_ID = 'popisky-napoveda'
 
 type PhotosUpdate = (update: (photos: GalleryPhotoInput[]) => GalleryPhotoInput[]) => void
 
@@ -282,6 +287,7 @@ const PhotoTile = memo(function PhotoTile({
         value={photo.caption}
         maxLength={CAPTION_MAX}
         placeholder="Popisek"
+        aria-describedby={CAPTIONS_HINT_ID}
         onChange={(event) => onCaption(photo.id, event.target.value)}
         className={inputClass}
       />
@@ -392,13 +398,13 @@ export function GalleryPhotosField({
 
   function addFiles(list: FileList | File[]) {
     const files = byFileName([...list])
-    const images = files.filter((file) => file.type.startsWith('image/'))
+    const images = files.filter(isPhotoCandidate)
     const problems: Rejected[] = files
-      .filter((file) => !file.type.startsWith('image/'))
+      .filter((file) => !isPhotoCandidate(file))
       .map((file) => ({
         key: crypto.randomUUID(),
         name: file.name,
-        message: 'Nahrát jde jen fotka JPG, PNG, WebP nebo AVIF.',
+        message: PHOTO_TYPE_PROBLEM,
       }))
 
     const pending = jobs.filter((job) => job.status !== 'failed' && job.status !== 'done').length
@@ -531,10 +537,16 @@ export function GalleryPhotosField({
         >
           Vybrat fotky
         </button>
-        <p id="fotky-napoveda" className="max-w-[60ch] type-small text-ink-500">
-          JPG, PNG, WebP nebo AVIF. Před nahráním se zmenší na 2400 px. Přidají se na konec podle
-          názvu souboru, nahrávají se po třech.
-        </p>
+        <div
+          id="fotky-napoveda"
+          className="flex max-w-[60ch] flex-col gap-1 type-small text-ink-500"
+        >
+          <p>
+            JPG, PNG, WebP nebo AVIF. Před nahráním se zmenší na 2400 px. Přidají se na konec podle
+            názvu souboru, nahrávají se po třech.
+          </p>
+          <p>{IPHONE_PHOTO_HINT}</p>
+        </div>
         <input
           ref={inputRef}
           type="file"
@@ -584,6 +596,11 @@ export function GalleryPhotosField({
           </p>
         )}
       </div>
+      {photos.length > 0 && (
+        <p id={CAPTIONS_HINT_ID} className="mt-2 max-w-[70ch] type-small text-ink-500">
+          Popisek se na webu ukáže pod fotkou. <YouthNamesNote />
+        </p>
+      )}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

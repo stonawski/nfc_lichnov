@@ -163,8 +163,19 @@ export function normaliseContent(content: string): string {
 export type Validation = { ok: true; row: ArticleRow } | { ok: false; errors: FieldErrors }
 
 /**
+ * The public queries show every published post at once, whatever its date, so a future
+ * publication time would not schedule anything: the post would go out now and stay on top.
+ * A few minutes ahead are allowed for clock drift between the browser and the server.
+ */
+export const PUBLISH_AHEAD_TOLERANCE_MS = 5 * 60_000
+
+export const FUTURE_PUBLISH_PROBLEM =
+  'Plánované zveřejnění web zatím neumí. Nechte dnešní datum, nebo článek uložte jako koncept.'
+
+/**
  * Checks the editor's values and maps them to `news` columns. A published post without a
- * publication time gets `now`.
+ * publication time gets `now`; a published post dated in the future is refused (a draft may
+ * keep any date until it is published).
  */
 export function validateArticle(input: ArticleInput, now: Date): Validation {
   const errors: FieldErrors = {}
@@ -200,6 +211,12 @@ export function validateArticle(input: ArticleInput, now: Date): Validation {
     errors.publishedAt = 'Zadejte platné datum a čas publikace.'
   } else if (input.published && publishedAt === null) {
     publishedAt = now.toISOString()
+  } else if (
+    input.published &&
+    publishedAt !== null &&
+    Date.parse(publishedAt) > now.getTime() + PUBLISH_AHEAD_TOLERANCE_MS
+  ) {
+    errors.publishedAt = FUTURE_PUBLISH_PROBLEM
   }
 
   const ids = new Set<string>()
@@ -268,17 +285,43 @@ export const VIDEO_MAX_BYTES = 100 * 1024 * 1024
 
 export type UploadKind = 'cover' | 'media'
 
+/** Where an iPhone switches its camera from HEIC to JPG (Czech iOS labels). */
+export const IPHONE_PHOTO_HINT =
+  'Fotky z iPhonu: nahrajte je přímo z telefonu, nebo v iPhonu nastavte Fotoaparát › Formáty › Nejkompatibilnější.'
+
+/** What to do with a video the article cannot take. */
+export const VIDEO_UPLOAD_HINT =
+  'Delší video nebo video z iPhonu (.MOV) nahrajte na YouTube a vložte odkaz.'
+
+export const HEIC_PROBLEM = `Fotka je ve formátu HEIC z iPhonu a tento prohlížeč ji neumí otevřít. ${IPHONE_PHOTO_HINT}`
+
+export const MOV_PROBLEM =
+  'Video MOV z iPhonu web neumí přehrát. Nahrajte ho na YouTube a vložte odkaz do pole Odkaz na video.'
+
+/**
+ * HEIC or HEIF, the iPhone camera format. Only Safari can open it; other browsers often give
+ * such a file no type at all, so the name counts too.
+ */
+export function isHeicFile(file: { type: string; name?: string }): boolean {
+  if (/^image\/hei[cf](?:-sequence)?$/i.test(file.type)) return true
+  return /\.hei[cf]$/i.test(file.name ?? '')
+}
+
 /** Czech reason why the Edge Function would refuse this file, or null when it is fine. */
 export function uploadProblem(
-  file: { type: string; size: number },
+  file: { type: string; size: number; name?: string },
   kind: UploadKind,
 ): string | null {
   const isImage = (IMAGE_TYPES as readonly string[]).includes(file.type)
   const isVideo = (VIDEO_TYPES as readonly string[]).includes(file.type)
+  if (!isImage && isHeicFile(file)) return HEIC_PROBLEM
   if (kind === 'cover' && !isImage) return 'Titulní fotka musí být JPG, PNG, WebP nebo AVIF.'
+  if (file.type === 'video/quicktime' || /\.mov$/i.test(file.name ?? '')) return MOV_PROBLEM
   if (!isImage && !isVideo) return 'Nahrát jde fotka (JPG, PNG, WebP, AVIF) nebo video MP4 či WebM.'
   if (file.size <= 0) return 'Soubor je prázdný.'
   if (isImage && file.size > IMAGE_MAX_BYTES) return 'Fotka může mít nejvýše 12 MB.'
-  if (isVideo && file.size > VIDEO_MAX_BYTES) return 'Video může mít nejvýše 100 MB.'
+  if (isVideo && file.size > VIDEO_MAX_BYTES) {
+    return 'Video může mít nejvýše 100 MB. Delší video nahrajte na YouTube a vložte odkaz.'
+  }
   return null
 }

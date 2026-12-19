@@ -22,6 +22,7 @@ import {
   saveBarClass,
   statusToneClass,
   titleInputClass,
+  YouthNamesNote,
 } from '@/components/admin/form'
 import { GalleryPhotosField, type RemovedPhoto } from '@/components/admin/gallery-photos-field'
 import { GalleryStatusChip } from '@/components/admin/gallery-table'
@@ -364,7 +365,11 @@ export function GalleryEditor({
               id="popis"
               label="Popis"
               optional
-              hint="Krátký text pod názvem galerie."
+              hint={
+                <>
+                  Krátký text pod názvem galerie. <YouthNamesNote />
+                </>
+              }
               error={errors.description}
               aside={
                 <span
@@ -472,6 +477,11 @@ export function GalleryEditor({
                 <span className={statusToneClass[statusText.tone]}>{statusText.text}</span>
               )}
             </p>
+            {!exists && (
+              <span className="type-small text-ink-500">
+                Náhled půjde otevřít po prvním uložení.
+              </span>
+            )}
             {exists && (
               <span className="flex flex-wrap gap-x-5">
                 <a

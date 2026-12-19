@@ -8,10 +8,12 @@
  */
 
 import {
+  HEIC_PROBLEM,
   IMAGE_MAX_BYTES,
   IMAGE_TYPES,
   SLUG_MAX,
   SLUG_PATTERN,
+  isHeicFile,
   isUuid,
 } from '@/lib/admin/article-form'
 import { pragueDayKey } from '@/lib/kickoff'
@@ -285,10 +287,24 @@ export function effectiveCover(input: Pick<GalleryInput, 'coverImage' | 'photos'
   return input.coverImage ?? input.photos[0]?.url ?? null
 }
 
+export const PHOTO_TYPE_PROBLEM = 'Nahrát jde jen fotka JPG, PNG, WebP nebo AVIF.'
+
+/**
+ * A picked or dropped file worth trying: any image, and HEIC even without a type (Safari can
+ * open it and the upload converts it). Anything else is refused at once.
+ */
+export function isPhotoCandidate(file: { type: string; name: string }): boolean {
+  return file.type.startsWith('image/') || isHeicFile(file)
+}
+
 /** Czech reason why `media-upload-url` would refuse this photo, or null when it is fine. */
-export function photoUploadProblem(file: { type: string; size: number }): string | null {
+export function photoUploadProblem(file: {
+  type: string
+  size: number
+  name?: string
+}): string | null {
   if (!(IMAGE_TYPES as readonly string[]).includes(file.type)) {
-    return 'Nahrát jde jen fotka JPG, PNG, WebP nebo AVIF.'
+    return isHeicFile(file) ? HEIC_PROBLEM : PHOTO_TYPE_PROBLEM
   }
   if (file.size <= 0) return 'Soubor je prázdný.'
   if (file.size > IMAGE_MAX_BYTES) return 'Fotka může mít nejvýše 12 MB.'

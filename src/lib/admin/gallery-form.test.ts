@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
 import { R2_PUBLIC_ORIGIN } from '@/config/media'
+import { HEIC_PROBLEM } from '@/lib/admin/article-form'
 import {
   CAPTION_MAX,
   type GalleryInput,
   PHOTOS_MAX,
+  PHOTO_TYPE_PROBLEM,
   type PhotoRow,
   type StoredPhoto,
   byFileName,
   diffPhotos,
   effectiveCover,
   isCalendarDate,
+  isPhotoCandidate,
   moveById,
   moveItem,
   parseGalleryInput,
@@ -296,10 +299,25 @@ describe('photoUploadProblem', () => {
   })
 
   it('refuses videos, other files, empty and oversized photos', () => {
-    expect(photoUploadProblem({ type: 'video/mp4', size: 1024 })).toMatch(/jen fotka/)
-    expect(photoUploadProblem({ type: 'image/heic', size: 1024 })).toMatch(/jen fotka/)
+    expect(photoUploadProblem({ type: 'video/mp4', size: 1024 })).toBe(PHOTO_TYPE_PROBLEM)
+    expect(PHOTO_TYPE_PROBLEM).toMatch(/jen fotka.*AVIF/)
     expect(photoUploadProblem({ type: 'image/jpeg', size: 0 })).toBe('Soubor je prázdný.')
     expect(photoUploadProblem({ type: 'image/jpeg', size: 12 * 1024 * 1024 + 1 })).toMatch(/12 MB/)
+  })
+
+  it('explains HEIC from an iPhone', () => {
+    expect(photoUploadProblem({ type: 'image/heic', size: 1024 })).toBe(HEIC_PROBLEM)
+    expect(photoUploadProblem({ type: '', size: 1024, name: 'IMG_0001.HEIC' })).toBe(HEIC_PROBLEM)
+  })
+})
+
+describe('isPhotoCandidate', () => {
+  it('tries every image and HEIC without a type, refuses the rest at once', () => {
+    expect(isPhotoCandidate({ type: 'image/jpeg', name: 'a.jpg' })).toBe(true)
+    expect(isPhotoCandidate({ type: 'image/heic', name: 'a.heic' })).toBe(true)
+    expect(isPhotoCandidate({ type: '', name: 'IMG_0001.HEIC' })).toBe(true)
+    expect(isPhotoCandidate({ type: 'video/quicktime', name: 'IMG_0002.MOV' })).toBe(false)
+    expect(isPhotoCandidate({ type: '', name: 'zapis.pdf' })).toBe(false)
   })
 })
 
