@@ -1,5 +1,5 @@
 /**
- * Club texts for /klub, /klub/historie and /klub/partneri. They rarely change, so they live in
+ * Club texts for /klub, /klub/historie, /klub/statistiky and /klub/partneri. They rarely change, so they live in
  * code and are not editable in the admin.
  *
  * Source: the old site nfclichnov.wbs.cz, pages „O klubu", „Historie klubu" and „Minuty pravdy"
@@ -23,7 +23,11 @@ export const clubLeads = {
   about: bindShortWords('Šest týmů, jedno hřiště, jedna parta.'),
   // ověřit s klubem
   history: bindShortWords(
-    'Od TJ Sokol Lichnov po dnešní klub: milníky, všechny ročníky mužů a nejlepší střelci.',
+    'Od TJ Sokol Lichnov po dnešní klub: milníky, rekordy a vzpomínky na šedesát let fotbalu.',
+  ),
+  // ověřit s klubem
+  stats: bindShortWords(
+    'Rekordy hráčů, góly a zápasy všech hráčů, postupy, sestupy a každý ročník mužů od roku 1964.',
   ),
   // ověřit s klubem
   partners: bindShortWords('Děkujeme všem, kdo lichnovský fotbal podporují.'),
@@ -146,6 +150,17 @@ export const clubMilestones: readonly ClubMilestone[] = [
 export const seasonNotes = {
   // ověřit s klubem: old site, „Minuty pravdy" („nebyly dokončeny kvůli pandemii Covid 19").
   covid: bindShortWords('Ročníky 2019/20 a 2020/21 nebyly dokončeny kvůli pandemii covidu-19.'),
+}
+
+/** Dark panel at the end of /klub/statistiky, back to the club's story. */
+export const historyCall = {
+  // ověřit s klubem
+  title: 'Za každým číslem',
+  accent: 'je příběh.',
+  // ověřit s klubem
+  text: bindShortWords(
+    'Jak se z TJ Sokol Lichnov stal NFC Lichnov a kdy přišlo travnaté hřiště, najdete v historii klubu.',
+  ),
 }
 
 /** Dark panel at the end of /klub/historie; the page adds the club e-mail as a mailto link. */

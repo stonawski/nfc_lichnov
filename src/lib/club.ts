@@ -54,7 +54,7 @@ const loadPlayerStats = unstable_cache(
     // Rows the admin still has to check (new FAČR players, 0 goals and 0 matches) stay hidden.
     const { data: rows, error } = await supabase
       .from('club_player_stats')
-      .select('id, name, goals, matches, facr_player_id')
+      .select('id, name, goals, matches, active, facr_player_id')
       .eq('needs_review', false)
 
     if (error) throw new Error(`Loading club player stats failed: ${error.message}`)
@@ -82,12 +82,19 @@ const loadPlayerStats = unstable_cache(
         name: row.name,
         goals: row.goals,
         matches: row.matches,
+        active: row.active,
         facrPlayerId: row.facr_player_id,
       })),
       links,
-    ).map(({ id, name, goals, matches }): PlayerStat => ({ id, name, goals, matches }))
+    ).map(({ id, name, goals, matches, active }): PlayerStat => ({
+      id,
+      name,
+      goals,
+      matches,
+      active,
+    }))
   },
-  ['club-player-stats'],
+  ['club-player-stats-v2'],
   { revalidate: REVALIDATE, tags: ['club-stats', 'players'] },
 )
 

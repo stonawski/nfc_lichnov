@@ -52,6 +52,11 @@ export function getMainNav(teams: NavTeam[]): NavItem[] {
       children: [
         { label: 'O klubu', href: '/klub', description: 'Kdo jsme a jak klub funguje' },
         { label: 'Historie', href: '/klub/historie', description: 'Příběh fotbalu v Lichnově' },
+        {
+          label: 'Statistiky',
+          href: '/klub/statistiky',
+          description: 'Rekordy hráčů a ročníky mužů',
+        },
         { label: 'Galerie', href: '/galerie', description: 'Fotky ze zápasů a akcí klubu' },
         { label: 'Partneři', href: '/klub/partneri', description: 'Kdo klub podporuje' },
       ],
@@ -65,6 +70,7 @@ export function getMainNav(teams: NavTeam[]): NavItem[] {
 export const footerClubNav: NavLink[] = [
   { label: 'O klubu', href: '/klub' },
   { label: 'Historie', href: '/klub/historie' },
+  { label: 'Statistiky', href: '/klub/statistiky' },
   { label: 'Partneři', href: '/klub/partneri' },
   { label: 'Nábor', href: '/nabor' },
   eshopLink,

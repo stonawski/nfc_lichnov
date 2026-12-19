@@ -1,10 +1,10 @@
 import { Mail } from 'lucide-react'
 import type { Metadata } from 'next'
-import { type ReactNode, Suspense } from 'react'
+import { Suspense } from 'react'
 
+import { ClubSection } from '@/components/club/club-section'
 import { DarkPanel } from '@/components/club/dark-panel'
-import { PlayerStats } from '@/components/club/player-stats'
-import { SeasonsTable } from '@/components/club/seasons-table'
+import { hasRecords, RecordCards, recordGridClass } from '@/components/club/record-cards'
 import { Timeline } from '@/components/club/timeline'
 import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
@@ -14,110 +14,39 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubEmailHref } from '@/config/club'
 import { clubLeads, clubMilestones, historyFacts, memoriesCall } from '@/content/club'
 import { getClubPlayerStats, getClubSeasons } from '@/lib/club'
-import { cx } from '@/lib/cx'
+import { clubRecords } from '@/lib/club-view'
+import { loadOrNull } from '@/lib/load-or-null'
 
-// „Minuty pravdy" and the player records come from Supabase (club_seasons, club_player_stats).
+// The record cards come from Supabase (club_seasons, club_player_stats); the full tables are on
+// /klub/statistiky.
 export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Historie klubu',
   description:
-    'Historie NFC Lichnov od založení v roce 1963: milníky klubu, všechny zaznamenané ročníky mužů a nejlepší střelci.',
+    'Historie NFC Lichnov od založení v roce 1963: milníky klubu, vznik NFC, travnaté hřiště a rekordy hráčů.',
 }
 
 const MILESTONES_ID = 'milniky'
-const SEASONS_ID = 'minuty-pravdy'
-const PLAYERS_ID = 'historicti-strelci'
+const RECORDS_ID = 'v-cislech'
 const MEMORIES_ID = 'vzpominky'
 
-/** The archive is optional: a failed load leaves its section with the error state. */
-async function loadOrNull<T>(load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load()
-  } catch (error) {
-    console.error(error)
-    return null
-  }
-}
+async function Records() {
+  const [players, seasons] = await Promise.all([
+    loadOrNull(getClubPlayerStats),
+    loadOrNull(getClubSeasons),
+  ])
+  if (players === null || seasons === null) return <ErrorState />
 
-function Section({
-  id,
-  tone,
-  children,
-}: {
-  id: string
-  tone: 'white' | 'sand'
-  children: ReactNode
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className={cx('py-16 md:py-24', tone === 'white' ? 'bg-white' : 'bg-sand-100')}
-    >
-      <Container>{children}</Container>
-    </section>
-  )
-}
-
-function SeasonsHeading({ lead }: { lead?: string }) {
-  return (
-    <SectionHeading
-      id={SEASONS_ID}
-      eyebrow="Archiv mužů"
-      title="Minuty"
-      accent="pravdy."
-      lead={lead}
-    />
-  )
-}
-
-async function Seasons() {
-  const seasons = await loadOrNull(getClubSeasons)
-  // Newest first.
-  const newest = seasons?.at(0)
-  const oldest = seasons?.at(-1)
-
-  if (seasons === null) {
+  const records = clubRecords(players, seasons)
+  if (!hasRecords(records)) {
     return (
-      <>
-        <SeasonsHeading />
-        <ErrorState className="mt-8" />
-      </>
-    )
-  }
-  if (!newest || !oldest) {
-    return (
-      <>
-        <SeasonsHeading />
-        <EmptyState title="Archiv ročníků chystáme" className="mt-8">
-          Ročníky mužů se tady objeví, jakmile je klub zapíše.
-        </EmptyState>
-      </>
-    )
-  }
-  return (
-    <>
-      <SeasonsHeading
-        lead={`Ročníky mužů od ${oldest.season} do ${newest.season}, nejnovější nahoře.`}
-      />
-      <div className="mt-8">
-        <SeasonsTable seasons={seasons} labelledBy={SEASONS_ID} />
-      </div>
-    </>
-  )
-}
-
-async function Scorers() {
-  const players = await loadOrNull(getClubPlayerStats)
-  if (players === null) return <ErrorState />
-  if (players.length === 0) {
-    return (
-      <EmptyState title="Statistiky hráčů chystáme">
-        Góly a zápasy hráčů se tady objeví, jakmile je klub zapíše.
+      <EmptyState title="Rekordy chystáme">
+        Rekordy hráčů a ročníků se tady objeví, jakmile je klub zapíše.
       </EmptyState>
     )
   }
-  return <PlayerStats players={players} />
+  return <RecordCards records={records} />
 }
 
 export default function HistoryPage() {
@@ -140,35 +69,23 @@ export default function HistoryPage() {
         <Timeline milestones={clubMilestones} />
       </Container>
 
-      <Section id={SEASONS_ID} tone="sand">
-        <Suspense
-          fallback={
-            <>
-              <SeasonsHeading />
-              <Skeleton count={6} className="mt-8" />
-            </>
-          }
-        >
-          <Seasons />
-        </Suspense>
-      </Section>
-
-      <Section id={PLAYERS_ID} tone="white">
+      <ClubSection id={RECORDS_ID} tone="sand">
         <SectionHeading
-          id={PLAYERS_ID}
-          eyebrow="Rekordy hráčů"
-          title="Historičtí"
-          accent="střelci."
-          lead="Góly a zápasy hráčů v celé historii klubu. Jména hráčů mládeže na webu neuvádíme."
+          id={RECORDS_ID}
+          eyebrow="Klubové statistiky"
+          title="Historie"
+          accent="v číslech."
+          lead="Rekordy hráčů a ročníky mužů. Celé pořadí hráčů, postupy, sestupy a všechny ročníky najdete ve statistikách."
+          link={{ href: '/klub/statistiky', label: 'Klubové statistiky' }}
         />
         <div className="mt-8">
-          <Suspense fallback={<Skeleton count={6} className="max-w-[760px]" />}>
-            <Scorers />
+          <Suspense fallback={<Skeleton shape="card" count={3} className={recordGridClass} />}>
+            <Records />
           </Suspense>
         </div>
-      </Section>
+      </ClubSection>
 
-      <Section id={MEMORIES_ID} tone="sand">
+      <ClubSection id={MEMORIES_ID} tone="white">
         <DarkPanel
           id={MEMORIES_ID}
           eyebrow="Pro pamětníky"
@@ -192,7 +109,7 @@ export default function HistoryPage() {
             </ButtonLink>
           }
         />
-      </Section>
+      </ClubSection>
     </>
   )
 }
