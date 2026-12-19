@@ -9,6 +9,7 @@ import { type HomeTeamTile, getHomeTeams } from '@/lib/teams'
 export const metadata: Metadata = {
   title: 'Týmy',
   description: 'Týmy NFC Lichnov od předpřípravky po muže: zápasy, tabulky a tréninky.',
+  alternates: { canonical: '/tymy' },
 }
 
 async function loadTeams(): Promise<HomeTeamTile[] | null> {

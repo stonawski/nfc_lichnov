@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { JsonLd } from '@/components/json-ld'
 import { MatchEvents } from '@/components/matches/match-events'
 import { MatchFacts } from '@/components/matches/match-facts'
 import { MatchHero } from '@/components/matches/match-header'
@@ -12,9 +13,11 @@ import { Container } from '@/components/ui/container'
 import { EmptyState } from '@/components/ui/data-state'
 import { PhotoBackdrop } from '@/components/ui/photo-backdrop'
 import { recordsScores } from '@/config/competitions'
+import { breadcrumbJsonLd } from '@/lib/json-ld'
 import { formatDateTime } from '@/lib/kickoff'
 import { type MatchDetail, roundLabel } from '@/lib/match-view'
 import { getMatchDetail } from '@/lib/matches'
+import { SITE_URL } from '@/lib/site-url'
 
 export const revalidate = 300
 
@@ -31,6 +34,7 @@ export async function generateMetadata({ params }: PageProps<'/zapasy/[id]'>): P
   return {
     title: `${match.home.name} vs ${match.away.name}`,
     description: [...context, formatDateTime(match.kickoff)].join(', ') + '.',
+    alternates: { canonical: `/zapasy/${match.id}` },
   }
 }
 
@@ -113,6 +117,15 @@ export default async function MatchPage({ params }: PageProps<'/zapasy/[id]'>) {
 
   return (
     <article>
+      <JsonLd
+        data={breadcrumbJsonLd(
+          [
+            { name: 'Zápasy', path: '/zapasy' },
+            { name: `${match.home.name} vs ${match.away.name}`, path: `/zapasy/${match.id}` },
+          ],
+          SITE_URL,
+        )}
+      />
       <div className="relative -mt-21 sm:-mt-22">
         <PhotoBackdrop />
         <Container className="pt-29 pb-12 sm:pt-30 md:pt-34 md:pb-16">

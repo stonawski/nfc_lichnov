@@ -234,6 +234,8 @@ Nadpisy jsou ve větné sazbě a často končí tečkou. Typický Danielův prve
 
 Ořezy: karta aktuality 16:10, fotka v článku 4:3, video 16:9, album v detailu v původním poměru (sloupce), karta člena realizačního týmu 4:4.2 (od 640 px), pás hráčů na výšku (`object-top`), OG 1200 × 630.
 
+Obrázek pro sdílení (Open Graph a Twitter, `src/lib/og.tsx`): plocha brand-900 1200 × 630, fotka v pravém rámu 720 × 630 (titulní fotka článku nebo alba, fotka týmu, jinak fotka hřiště) pod závojem brand-900 zleva `1 → .90 (20 %) → .82 (34 %) → .30 (66 %) → .12`, takže textový sloupec (72 až 712 px) leží na aspoň 82 %. Vlevo nahoře znak v bílém kruhu 88 px a „NFC Lichnov" 32 px / 800 bílá, uprostřed linka 40 × 4 px mint a eyebrow mint (kategorie, „Fotogalerie", soutěž týmu), titulek 50 až 80 px / 800 bílá (nejvýš tři řádky), volitelný druhý řádek `on-dark-muted`, pod ním datum nebo počet fotek 28 px / 700 `on-dark-muted`; dole pruh 8 px brand-500. Výchozí obrázek: „Fotbal v / Lichnově." s fotkou hřiště.
+
 Bez fotky: Danielova fotka hřiště v ploše brand-900 s krytím 35 až 70 % (podle karty), u hráčů `public/player-placeholder.webp`, u realizačního týmu `public/staff-placeholder.webp` (obojí z `main`). Nikdy šedý obdélník, nikdy ikona fotoaparátu.
 
 Fotky jsou vždy z Lichnova (zápas, trénink, areál, klubovna, ples). Nikdy fotobanka v produkci. Mládež: obličeje zblízka jen se souhlasem rodičů evidovaným v adminu; bez souhlasu záběry zezadu, z dálky, nebo bez dětí. Web nikdy nepřidává jména k fotkám mládeže.

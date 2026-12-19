@@ -23,6 +23,7 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Historie klubu',
+  alternates: { canonical: '/klub/historie' },
   description:
     'Historie NFC Lichnov od založení v roce 1963: milníky klubu, vznik NFC, travnaté hřiště a rekordy hráčů.',
 }

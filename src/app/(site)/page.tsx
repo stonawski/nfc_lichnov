@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 import { HomeEshop } from '@/components/home/home-eshop'
@@ -10,8 +11,16 @@ import { HomeTeamsSection, HomeTeamsSkeleton } from '@/components/home/home-team
 import { HomeSocials } from '@/components/home/home-socials'
 import { HomeRecruitment } from '@/components/home/recruitment'
 import { HomeUpcomingMatches, HomeUpcomingSkeleton } from '@/components/home/upcoming-matches'
+import { JsonLd } from '@/components/json-ld'
+import { clubJsonLd } from '@/lib/json-ld'
+import { SITE_URL } from '@/lib/site-url'
 
 export const revalidate = 300
+
+/** Title and description are the root layout's defaults. */
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
 
 /**
  * Home page in Daniel's order (DESIGN.md v2, 6.2): the hero with the match board, the news
@@ -23,6 +32,7 @@ export const revalidate = 300
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={clubJsonLd(SITE_URL)} />
       <HomeHero />
       <Suspense fallback={<HomeNewsSkeleton />}>
         <HomeNews />

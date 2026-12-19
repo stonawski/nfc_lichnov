@@ -6,6 +6,7 @@ import { cache } from 'react'
 
 import { type NewsCategory, groupNewsCategories } from '@/config/news'
 import { NEWS_PAGE_SIZE } from '@/lib/news-view'
+import type { SitemapPost } from '@/lib/sitemap-entries'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/supabase/types'
 
@@ -294,6 +295,21 @@ const loadRelated = unstable_cache(
  */
 export async function getRelatedNews(id: string, limit: number): Promise<NewsTeaser[]> {
   return loadRelated(id, limit)
+}
+
+/** Published posts for /sitemap.xml: only the slug, the flag and the two dates. */
+export async function getSitemapPosts(): Promise<SitemapPost[]> {
+  const { data, error } = await createClient()
+    .from('news')
+    .select('slug, published, published_at, updated_at')
+    .eq('published', true)
+  if (error) throw new Error(`Loading posts for the sitemap failed: ${error.message}`)
+  return data.map((row) => ({
+    slug: row.slug,
+    published: row.published === true,
+    publishedAt: row.published_at,
+    updatedAt: row.updated_at,
+  }))
 }
 
 /** Slugs of all published posts, for prerendering the article pages. */

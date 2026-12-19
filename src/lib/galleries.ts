@@ -5,6 +5,7 @@ import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { type GalleryPhoto, galleryCover, pickRelatedGalleries } from '@/lib/gallery-view'
+import type { SitemapPost } from '@/lib/sitemap-entries'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/supabase/types'
 
@@ -166,6 +167,21 @@ export async function getRelatedGalleries(
   limit: number,
 ): Promise<GallerySummary[]> {
   return pickRelatedGalleries(await loadSummaries(), gallery, limit)
+}
+
+/** Published galleries for /sitemap.xml: only the slug, the flag and the two dates. */
+export async function getSitemapGalleries(): Promise<SitemapPost[]> {
+  const { data, error } = await createClient()
+    .from('galleries')
+    .select('slug, published, published_at, updated_at')
+    .eq('published', true)
+  if (error) throw new Error(`Loading galleries for the sitemap failed: ${error.message}`)
+  return data.map((row) => ({
+    slug: row.slug,
+    published: row.published,
+    publishedAt: row.published_at,
+    updatedAt: row.updated_at,
+  }))
 }
 
 /** Slugs of all published galleries, for prerendering the gallery pages. */

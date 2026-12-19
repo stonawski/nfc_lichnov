@@ -25,6 +25,7 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: 'Nábor',
   description: 'Přiveď dítě na fotbal. Nábor nových hráčů do týmů NFC Lichnov.',
+  alternates: { canonical: '/nabor' },
 }
 
 const STEPS_ID = 'jak-zacit'

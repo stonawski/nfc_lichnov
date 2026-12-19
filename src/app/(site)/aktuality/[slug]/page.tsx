@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { JsonLd } from '@/components/json-ld'
 import { ArticleView } from '@/components/news/article-view'
 import { CopyLinkButton } from '@/components/news/copy-link-button'
 import { NewsCard } from '@/components/news/news-card'
@@ -12,10 +13,12 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { club } from '@/config/club'
 import { newsCategoryLabel } from '@/config/news'
 import { cx } from '@/lib/cx'
+import { articleJsonLd, breadcrumbJsonLd } from '@/lib/json-ld'
 import { getMatchDetail } from '@/lib/matches'
-import { getNewsBySlug, getPublishedSlugs, getRelatedNews } from '@/lib/news'
+import { getNewsBySlug, getPublishedSlugs, getRelatedNews, type NewsArticle } from '@/lib/news'
 import { articleHref, facebookShareUrl } from '@/lib/news-view'
-import { absoluteUrl } from '@/lib/site-url'
+import { metaDescription } from '@/lib/seo'
+import { absoluteUrl, SITE_URL } from '@/lib/site-url'
 
 export const revalidate = 300
 
@@ -38,7 +41,7 @@ export async function generateMetadata({
   const post = await getNewsBySlug((await params).slug)
   if (!post) notFound()
 
-  const description = post.excerpt || `${post.title}. Aktuality z webu ${club.shortName}.`
+  const description = articleDescription(post)
   const url = articleHref(post)
 
   return {
@@ -55,16 +58,19 @@ export async function generateMetadata({
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
       section: newsCategoryLabel(post.category),
-      // Without a cover, `images` stays out so opengraph-image.tsx in this folder is used.
-      ...(post.coverImage && { images: [{ url: post.coverImage, alt: post.title }] }),
+      // No `images`: opengraph-image.tsx in this folder draws the card with the cover.
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.title,
-      description,
-      ...(post.coverImage && { images: [{ url: post.coverImage, alt: post.title }] }),
-    },
+    twitter: { card: 'summary_large_image', title: post.title, description },
   }
+}
+
+/** The excerpt, else the start of the text, else a sentence with the title. */
+function articleDescription(post: NewsArticle): string {
+  return (
+    metaDescription(post.excerpt) ||
+    metaDescription(post.content) ||
+    `${post.title}. Aktuality z webu ${club.shortName}.`
+  )
 }
 
 /** A failed query hides its block instead of failing the page. */
@@ -89,6 +95,28 @@ export default async function ArticlePage({ params }: PageProps<'/aktuality/[slu
 
   return (
     <>
+      <JsonLd
+        data={[
+          articleJsonLd(
+            {
+              title: post.title,
+              description: articleDescription(post),
+              path: articleHref(post),
+              image: post.coverImage,
+              publishedAt: post.publishedAt,
+              updatedAt: post.updatedAt,
+            },
+            SITE_URL,
+          ),
+          breadcrumbJsonLd(
+            [
+              { name: 'Aktuality', path: '/aktuality' },
+              { name: post.title, path: articleHref(post) },
+            ],
+            SITE_URL,
+          ),
+        ]}
+      />
       <ArticleView
         post={post}
         match={match}
