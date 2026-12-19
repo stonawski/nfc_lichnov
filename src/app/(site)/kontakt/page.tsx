@@ -5,6 +5,7 @@ import { DarkPanel } from '@/components/club/dark-panel'
 import { ExploreGrid } from '@/components/club/explore-card'
 import { PersonRows } from '@/components/club/person-rows'
 import { SocialCards } from '@/components/club/social-cards'
+import { ContactForm } from '@/components/forms/contact-form'
 import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { InfoTile } from '@/components/ui/info-tile'
@@ -12,6 +13,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubEmailHref, clubMapUrl, clubPhoneHref } from '@/config/club'
 import { contactLead, contactRoutes, visitCall } from '@/content/contact'
+import { contactFormTexts } from '@/content/forms'
 
 export const metadata: Metadata = {
   title: 'Kontakt',
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/kontakt' },
 }
 
+const FORM_ID = 'napiste-nam'
 const ROUTES_ID = 'kam-se-obratit'
 const SOCIAL_ID = 'socialni-site'
 const VISIT_ID = 'na-zapas'
@@ -44,6 +47,26 @@ export default function ContactPage() {
           </InfoTile>
         </div>
       </Container>
+
+      <section
+        id={FORM_ID}
+        aria-labelledby={`${FORM_ID}-nadpis`}
+        className="bg-white py-16 md:py-24"
+      >
+        <Container>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+            <SectionHeading
+              id={`${FORM_ID}-nadpis`}
+              eyebrow={contactFormTexts.eyebrow}
+              title={contactFormTexts.title}
+              accent={contactFormTexts.accent}
+              lead={contactFormTexts.lead}
+              className="lg:sticky lg:top-28 lg:self-start"
+            />
+            <ContactForm />
+          </div>
+        </Container>
+      </section>
 
       <section aria-labelledby={ROUTES_ID} className="bg-sand-100 py-16 md:py-24">
         <Container>

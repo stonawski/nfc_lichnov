@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  birthYearRange,
+  RECRUITMENT_TEAMS,
+  recruitmentTeam,
+  seasonStartYear,
+  suggestTeam,
+} from '@/config/recruitment'
+
+const AUTUMN = new Date(2026, 11, 19) // season 2026/27
+const SPRING = new Date(2027, 3, 10) // still season 2026/27
+const SUMMER = new Date(2027, 6, 1) // season 2027/28 starts on 1 July
+
+function suggested(year: number, now = AUTUMN) {
+  return suggestTeam(year, now)?.slug ?? null
+}
+
+describe('seasonStartYear', () => {
+  it('starts the season on 1 July', () => {
+    expect(seasonStartYear(AUTUMN)).toBe(2026)
+    expect(seasonStartYear(SPRING)).toBe(2026)
+    expect(seasonStartYear(new Date(2027, 5, 30))).toBe(2026)
+    expect(seasonStartYear(SUMMER)).toBe(2027)
+  })
+})
+
+describe('suggestTeam', () => {
+  it('maps the FAČR categories of season 2026/27', () => {
+    expect(suggested(2023)).toBe('predpripravka')
+    expect(suggested(2020)).toBe('predpripravka') // U7
+    expect(suggested(2019)).toBe('mladsi-pripravka')
+    expect(suggested(2018)).toBe('mladsi-pripravka') // U9
+    expect(suggested(2017)).toBe('starsi-pripravka')
+    expect(suggested(2016)).toBe('starsi-pripravka') // U11
+    expect(suggested(2015)).toBe('starsi-zaci') // no mladší žáci in the club
+    expect(suggested(2012)).toBe('starsi-zaci') // U15
+    expect(suggested(2011)).toBe('dorost')
+    expect(suggested(2008)).toBe('dorost') // U19
+  })
+
+  it('suggests nothing for players too old for dorost', () => {
+    expect(suggested(2007)).toBeNull()
+    expect(suggested(1990)).toBeNull()
+  })
+
+  it('keeps the same team for the whole season and moves on in July', () => {
+    expect(suggested(2016, SPRING)).toBe('starsi-pripravka')
+    expect(suggested(2016, SUMMER)).toBe('starsi-zaci')
+  })
+
+  it('ignores a year that is not a whole number', () => {
+    expect(suggestTeam(Number.NaN, AUTUMN)).toBeNull()
+    expect(suggestTeam(2018.5, AUTUMN)).toBeNull()
+  })
+})
+
+describe('birthYearRange', () => {
+  it('accepts children from 3 to 19 in the current year', () => {
+    expect(birthYearRange(AUTUMN)).toEqual({ min: 2007, max: 2023 })
+    expect(birthYearRange(SPRING)).toEqual({ min: 2008, max: 2024 })
+  })
+})
+
+describe('recruitment teams', () => {
+  it('are ordered from the youngest and found by slug', () => {
+    const limits = RECRUITMENT_TEAMS.map((team) => team.under)
+    expect(limits).toEqual([...limits].sort((a, b) => a - b))
+    expect(recruitmentTeam('dorost')?.name).toBe('Dorost')
+    expect(recruitmentTeam('muzi')).toBeUndefined()
+  })
+})

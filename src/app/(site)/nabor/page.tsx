@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 
 import { DarkPanel } from '@/components/club/dark-panel'
 import { TrainingCards } from '@/components/club/training-cards'
+import { RecruitmentForm } from '@/components/forms/recruitment-form'
 import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/data-state'
@@ -11,6 +12,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { club, clubEmailHref, clubPhoneHref } from '@/config/club'
 import { isAdultTeam } from '@/config/teams'
+import { recruitmentFormTexts } from '@/content/forms'
 import {
   recruitmentCall,
   recruitmentLead,
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
 
 const STEPS_ID = 'jak-zacit'
 const TRAININGS_ID = 'treninky'
+const FORM_ID = 'prihlaska'
 const CALL_ID = 'ozvi-se'
 
 async function YouthTrainings() {
@@ -60,7 +63,10 @@ export default function RecruitmentPage() {
         lead={recruitmentLead}
       >
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={`#${TRAININGS_ID}`} iconEnd={ArrowDown}>
+          <ButtonLink href={`#${FORM_ID}`} iconEnd={ArrowDown}>
+            Přihlásit dítě
+          </ButtonLink>
+          <ButtonLink href={`#${TRAININGS_ID}`} variant="light" iconEnd={ArrowDown}>
             Kdy trénujeme
           </ButtonLink>
           <ButtonLink href={clubPhoneHref} variant="light" iconStart={Phone}>
@@ -125,7 +131,41 @@ export default function RecruitmentPage() {
         </Container>
       </section>
 
-      <section aria-labelledby={CALL_ID} className="bg-white py-16 md:py-24">
+      <section
+        id={FORM_ID}
+        aria-labelledby={`${FORM_ID}-nadpis`}
+        className="bg-white py-16 md:py-24"
+      >
+        <Container>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionHeading
+                id={`${FORM_ID}-nadpis`}
+                eyebrow={recruitmentFormTexts.eyebrow}
+                title={recruitmentFormTexts.title}
+                accent={recruitmentFormTexts.accent}
+                lead={recruitmentFormTexts.lead}
+              />
+              <p className="mt-6 flex items-center gap-3 type-body text-ink-900">
+                <Phone size={20} aria-hidden="true" className="shrink-0 text-brand-600" />
+                <span>
+                  Raději telefonem? Zavolej na{' '}
+                  <a
+                    href={clubPhoneHref}
+                    className="font-bold whitespace-nowrap text-brand-600 underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-900"
+                  >
+                    {club.phone}
+                  </a>
+                  .
+                </span>
+              </p>
+            </div>
+            <RecruitmentForm />
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby={CALL_ID} className="bg-sand-100 py-16 md:py-24">
         <Container>
           <DarkPanel
             id={CALL_ID}
