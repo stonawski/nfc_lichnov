@@ -11,6 +11,7 @@ import {
   matchResult,
   matchStatus,
   ourSide,
+  pastMatches,
   selectScores,
   toEventViews,
   toLineups,
@@ -388,6 +389,47 @@ describe('toMatchView', () => {
 
   it('treats an audience of 0 as unknown', () => {
     expect(toMatchView(match({ audience_count: 0 }), LICHNOV, NOW).audience).toBeNull()
+  })
+
+  it('keeps referee and audience of a played match', () => {
+    const view = toMatchView(match(), LICHNOV, NOW)
+    expect(view.referee).toBe('Karel Polák')
+    expect(view.audience).toBe(120)
+  })
+
+  it('drops draft referee and audience of matches without a closed report', () => {
+    for (const state of [1, 2]) {
+      const view = toMatchView(match({ state, audience_count: 50 }), LICHNOV, NOW)
+      expect(view.status).not.toBe('played')
+      expect(view.referee).toBeNull()
+      expect(view.audience).toBeNull()
+    }
+  })
+})
+
+describe('pastMatches', () => {
+  const at = (hours: number) => new Date(NOW + hours * HOUR)
+  const season = [
+    { id: 'played', status: 'played' as const, kickoff: at(-200) },
+    { id: 'awaiting', status: 'awaiting-report' as const, kickoff: at(-100) },
+    { id: 'unknown', status: 'unknown' as const, kickoff: at(-50) },
+    { id: 'kicked-off', status: 'scheduled' as const, kickoff: at(-2) },
+    { id: 'next', status: 'scheduled' as const, kickoff: at(20) },
+    { id: 'later', status: 'scheduled' as const, kickoff: at(200) },
+  ]
+
+  it('keeps every match that is not upcoming, newest first', () => {
+    expect(pastMatches(season, NOW).map((m) => m.id)).toEqual([
+      'kicked-off',
+      'unknown',
+      'awaiting',
+      'played',
+    ])
+  })
+
+  it('does not change its input', () => {
+    pastMatches(season, NOW)
+    expect(season[0].id).toBe('played')
   })
 })
 

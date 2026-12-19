@@ -23,7 +23,7 @@ import { recordsScores, teamCompetitionLabel } from '@/config/competitions'
 import { isAdultTeam } from '@/config/teams'
 import { trainingParts } from '@/config/trainings'
 import { breadcrumbJsonLd, teamJsonLd } from '@/lib/json-ld'
-import { getCurrentTeamSeason, getRecentResults, getUpcoming } from '@/lib/matches'
+import { getCurrentSeason, getCurrentTeamSeason, getPastMatches, getUpcoming } from '@/lib/matches'
 import { getRoster, getStaff } from '@/lib/roster'
 import { getStandings } from '@/lib/standings'
 import { SITE_URL } from '@/lib/site-url'
@@ -32,7 +32,7 @@ import { getHomeTeams, getTeamBySlug } from '@/lib/teams'
 
 export const revalidate = 300
 
-/** „Poslední výsledky" and „Další zápasy" list this many matches each. */
+/** „Poslední zápasy" and „Další zápasy" list this many matches each. */
 const MATCH_LIMIT = 5
 
 /** Every active team is prerendered; other slugs render on first visit (and 404 if unknown). */
@@ -90,10 +90,12 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
 
   const adult = isAdultTeam(slug)
   const scores = recordsScores(slug)
-  const [standings, season, results, upcoming, roster, staff] = await Promise.all([
+  const [standings, season, currentSeason, results, upcoming, roster, staff] = await Promise.all([
     settle(getStandings(slug)),
     settle(getCurrentTeamSeason(slug)),
-    settle(getRecentResults(slug, MATCH_LIMIT)),
+    settle(getCurrentSeason()),
+    // Every match that is no longer upcoming, with its status, as on /zapasy.
+    settle(getPastMatches(slug)),
     // Matches awaiting their report („čeká na zápis") are never upcoming.
     settle(getUpcoming({ teamSlug: slug, limit: MATCH_LIMIT })),
     // Youth players are never loaded (CLAUDE.md, privacy): their names cannot reach the page.
@@ -102,10 +104,17 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
   ])
 
   const competition = teamCompetitionLabel(slug)
-  const seasonName = season.ok ? (season.value?.season ?? null) : null
+  // A team without a `team_seasons` row this season plays no league matches (předpřípravka
+  // plays tournaments): no match strip, no Zápasy section and no links to /zapasy. When the
+  // row failed to load, the match sections stay and show their own states.
+  const playsLeague = !season.ok || season.value !== null
+  const seasonName = season.ok
+    ? (season.value?.season ?? (currentSeason.ok ? currentSeason.value : null))
+    : null
   const training = trainingParts(slug)
-  const programme = `/zapasy?tym=${encodeURIComponent(slug)}`
-  const recent = results.ok ? results.value : []
+  const programme = playsLeague ? `/zapasy?tym=${encodeURIComponent(slug)}` : null
+  const past = results.ok ? results.value : []
+  const recent = past.slice(0, MATCH_LIMIT)
   const next = upcoming.ok ? upcoming.value : []
 
   // Facts under the H1: the table position and record (teams with a table), the form (never for
@@ -119,7 +128,8 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
     ...(record ? [{ label: 'Bilance', value: record, detail: 'výhry / remízy / prohry' }] : []),
     ...(training ? [{ label: 'Tréninky', value: training.shortDays, detail: training.time }] : []),
   ]
-  const form = scores ? teamForm(recent) : []
+  // The last five played matches; matches awaiting their report never count.
+  const form = scores ? teamForm(past) : []
 
   const sections: PageSection[] = []
 
@@ -140,49 +150,52 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
     })
   }
 
-  sections.push({
-    id: 'zapasy',
-    label: 'Zápasy',
-    render: () => (
-      <>
-        <SectionHeading
-          id="zapasy-nadpis"
-          eyebrow="Zápasy"
-          title="Program"
-          accent={scores ? 'a výsledky.' : 'a odehrané zápasy.'}
-          link={{ href: programme, label: 'Celý rozpis' }}
-        />
-        <div className="mt-8">
-          {results.ok && upcoming.ok ? (
-            <div className="flex flex-col gap-12 md:gap-16">
-              <MatchGroup
-                id="dalsi-zapasy"
-                title="Další zápasy"
-                matches={next}
-                empty={{
-                  title: 'Další zápasy zatím nejsou v rozpisu',
-                  text: 'Doplníme je, jakmile je svaz zveřejní.',
-                }}
-              />
-              <MatchGroup
-                id="posledni-vysledky"
-                title={scores ? 'Poslední výsledky' : 'Odehrané zápasy'}
-                matches={recent}
-                empty={{
-                  title: 'Zatím nemáme odehraný zápas',
-                  text: scores
-                    ? 'Výsledky doplníme hned po prvním utkání sezóny.'
-                    : 'Odehrané zápasy se tady objeví po prvním utkání sezóny.',
-                }}
-              />
-            </div>
-          ) : (
-            <ErrorState />
-          )}
-        </div>
-      </>
-    ),
-  })
+  if (programme) {
+    sections.push({
+      id: 'zapasy',
+      label: 'Zápasy',
+      render: () => (
+        <>
+          <SectionHeading
+            id="zapasy-nadpis"
+            eyebrow="Zápasy"
+            title="Program"
+            accent={scores ? 'a výsledky.' : 'a odehrané zápasy.'}
+            link={{ href: programme, label: 'Celý rozpis' }}
+          />
+          <div className="mt-8">
+            {results.ok && upcoming.ok ? (
+              <div className="flex flex-col gap-12 md:gap-16">
+                <MatchGroup
+                  id="dalsi-zapasy"
+                  title="Další zápasy"
+                  matches={next}
+                  empty={{
+                    title: 'Další zápasy zatím nejsou v rozpisu',
+                    text: 'Doplníme je, jakmile je svaz zveřejní.',
+                  }}
+                />
+                <MatchGroup
+                  id="posledni-zapasy"
+                  // Played, awaiting the report or undocumented: each card shows its status.
+                  title="Poslední zápasy"
+                  matches={recent}
+                  empty={{
+                    title: 'Zatím nemáme odehraný zápas',
+                    text: scores
+                      ? 'Výsledky doplníme hned po prvním utkání sezóny.'
+                      : 'Odehrané zápasy se tady objeví po prvním utkání sezóny.',
+                  }}
+                />
+              </div>
+            ) : (
+              <ErrorState />
+            )}
+          </div>
+        </>
+      ),
+    })
+  }
 
   if (roster) {
     // Only teams that show player names get here (Muži): the strip and the season numbers.
@@ -297,10 +310,12 @@ export default async function TeamPage({ params }: PageProps<'/tymy/[slug]'>) {
         season={seasonName}
         facts={facts}
         form={form}
-        last={recent[0] ?? null}
-        next={next[0] ?? null}
+        matches={
+          programme
+            ? { last: past[0] ?? null, next: next[0] ?? null, programme }
+            : { note: `${team.name} hraje turnaje. Termíny dostanete od trenéra.` }
+        }
         recordsScores={scores}
-        programme={programme}
       />
       {/* The navigation stays sticky (from 768 px) while the sections scroll under it. */}
       <div>

@@ -1,14 +1,16 @@
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { MatchList } from '@/components/matches/match-list'
 import { NearestMatch } from '@/components/matches/nearest-match'
 import { TeamFilter } from '@/components/matches/team-filter'
+import { ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { EmptyState, ErrorState } from '@/components/ui/data-state'
 import { PageHeader } from '@/components/ui/page-header'
 import { SectionHeading } from '@/components/ui/section-heading'
-import { type MatchView, isUpcoming } from '@/lib/match-view'
+import { type MatchView, isUpcoming, pastMatches } from '@/lib/match-view'
 import { type SeasonTeam, getSeasonMatches, getSeasonTeams } from '@/lib/matches'
 
 export const metadata: Metadata = {
@@ -28,22 +30,44 @@ const VISIBLE = 6
  */
 type Programme = { nearest: MatchView | null; program: MatchView[]; past: MatchView[] }
 
-type Season = Programme & { teams: SeasonTeam[]; active: string | undefined; total: number }
+type Season = Programme & {
+  teams: SeasonTeam[]
+  /** The `?tym=` slug, or null for every team. */
+  active: string | null
+  /** `?tym=` names a team without league matches this season (předpřípravka) or no team. */
+  unknown: boolean
+  total: number
+}
 
 function splitSeason(matches: MatchView[], now: number): Programme {
   const [nearest = null, ...program] = matches.filter((match) => isUpcoming(match, now))
-  const past = matches.filter((match) => !isUpcoming(match, now)).reverse()
-  return { nearest, program, past }
+  return { nearest, program, past: pastMatches(matches, now) }
 }
 
 /** The `?tym=` filter is read per request; the match data itself is cached for five minutes. */
-async function loadSeason(requested: string | undefined): Promise<Season | null> {
+async function loadSeason(requested: string | null): Promise<Season | null> {
   try {
     const teams = await getSeasonTeams()
-    // An unknown slug shows every team rather than an empty page.
-    const active = teams.find((team) => team.slug === requested)?.slug
-    const matches = await getSeasonMatches(active)
-    return { teams, active, total: matches.length, ...splitSeason(matches, Date.now()) }
+    // An unknown slug gets a notice, never another team's matches.
+    if (requested && !teams.some((team) => team.slug === requested)) {
+      return {
+        teams,
+        active: requested,
+        unknown: true,
+        total: 0,
+        nearest: null,
+        program: [],
+        past: [],
+      }
+    }
+    const matches = await getSeasonMatches(requested ?? undefined)
+    return {
+      teams,
+      active: requested,
+      unknown: false,
+      total: matches.length,
+      ...splitSeason(matches, Date.now()),
+    }
   } catch (error) {
     console.error(error)
     return null
@@ -115,7 +139,7 @@ function SeasonMatches({ nearest, program, past }: Programme) {
 
 export default async function MatchesPage({ searchParams }: PageProps<'/zapasy'>) {
   const { tym } = await searchParams
-  const season = await loadSeason(typeof tym === 'string' ? tym : undefined)
+  const season = await loadSeason(typeof tym === 'string' && tym !== '' ? tym : null)
 
   return (
     <>
@@ -133,6 +157,19 @@ export default async function MatchesPage({ searchParams }: PageProps<'/zapasy'>
       {!season ? (
         <Container className="pb-16 md:pb-24">
           <ErrorState />
+        </Container>
+      ) : season.unknown ? (
+        <Container className="pb-16 md:pb-24">
+          <EmptyState
+            title="Pro tento tým zápasy nevedeme"
+            action={
+              <ButtonLink href="/zapasy" variant="light" size="sm" iconEnd={ArrowRight}>
+                Zápasy všech týmů
+              </ButtonLink>
+            }
+          >
+            Svaz pro něj v této sezóně žádné soutěžní zápasy nevypsal.
+          </EmptyState>
         </Container>
       ) : season.total > 0 ? (
         <SeasonMatches nearest={season.nearest} program={season.program} past={season.past} />

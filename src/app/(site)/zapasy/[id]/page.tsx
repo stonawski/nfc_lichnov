@@ -53,26 +53,38 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
   )
 }
 
-/** Why a match has no report yet, by its status (DESIGN.md v2, 7, Stavy zápasu). */
+/**
+ * Why a match has no report yet, by its status (DESIGN.md v2, 7, Stavy zápasu). Přípravky play
+ * without results, so their report only ever brings the lineup.
+ */
 function NoReport({ match }: { match: MatchDetail }) {
+  const scored = recordsScores(match.team.slug)
+
   if (match.status === 'scheduled') {
-    return (
+    return scored ? (
       <EmptyState title="Průběh a sestavu doplníme po zápase">
         Jakmile svaz zveřejní zápis o utkání, najdete tady góly, karty, střídání a sestavu.
+      </EmptyState>
+    ) : (
+      <EmptyState title="Sestavu doplníme po zápase">
+        Jakmile svaz zveřejní zápis o utkání, najdete tady sestavu. Přípravky hrají bez výsledků.
       </EmptyState>
     )
   }
   if (match.status === 'awaiting-report') {
     return (
       <EmptyState title="Čekáme na zápis o utkání">
-        Zápas se odehrál, ale svaz zatím nezveřejnil zápis. Výsledek, průběh a sestavu doplníme,
-        jakmile bude k dispozici.
+        {scored
+          ? 'Zápas se odehrál, ale svaz zatím nezveřejnil zápis. Výsledek, průběh a sestavu doplníme, jakmile bude k dispozici.'
+          : 'Zápas se odehrál, ale svaz zatím nezveřejnil zápis. Sestavu doplníme, jakmile bude k dispozici.'}
       </EmptyState>
     )
   }
   return (
     <EmptyState title="Stav zápasu svaz neuvádí">
-      Výsledek, průběh a sestavu doplníme, jakmile je svaz zveřejní.
+      {scored
+        ? 'Výsledek, průběh a sestavu doplníme, jakmile je svaz zveřejní.'
+        : 'Sestavu doplníme, jakmile ji svaz zveřejní.'}
     </EmptyState>
   )
 }

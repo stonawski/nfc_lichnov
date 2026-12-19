@@ -68,8 +68,9 @@ export type MatchView = {
   /** Readable competition name (`@/config/competitions`). */
   competition: string
   pitch: string | null
+  /** From the match report: only for played matches. */
   referee: string | null
-  /** Only when FAČR reports a positive number. */
+  /** From the match report: only for played matches with a positive number. */
   audience: number | null
   /** Our goal scorers in order of their first goal. Empty for teams without public names. */
   scorers: Scorer[]
@@ -193,6 +194,17 @@ export function awaitingReportBefore(now: number): string {
 /** Scheduled and not kicked off yet at `now`: the only matches that count as upcoming. */
 export function isUpcoming(match: Pick<MatchView, 'status' | 'kickoff'>, now: number): boolean {
   return match.status === 'scheduled' && match.kickoff.getTime() >= now
+}
+
+/**
+ * Matches that are no longer upcoming at `now`, newest first: played, awaiting the report, any
+ * other state, or kicked off less than `REPORT_GRACE_MS` ago. `matches` come in kickoff order.
+ */
+export function pastMatches<T extends Pick<MatchView, 'status' | 'kickoff'>>(
+  matches: readonly T[],
+  now: number,
+): T[] {
+  return matches.filter((match) => !isUpcoming(match, now)).reverse()
 }
 
 function scorePair(home: number | null, away: number | null): Score | null {
@@ -346,8 +358,12 @@ export function toMatchView(
     round: row.round,
     competition: competitionLabel(slug, row.facr_competition_id, row.competition_name),
     pitch: row.pitch_name || null,
-    referee: row.referee_name || null,
-    audience: row.audience_count && row.audience_count > 0 ? row.audience_count : null,
+    // Report data: other states can carry a draft (a „čeká na zápis" match with 50 spectators).
+    referee: status === 'played' ? row.referee_name || null : null,
+    audience:
+      status === 'played' && row.audience_count && row.audience_count > 0
+        ? row.audience_count
+        : null,
     scorers: showsPlayerNames(slug) && score ? scorersOf(row.match_events, side) : [],
   }
 }

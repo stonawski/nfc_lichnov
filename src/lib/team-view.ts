@@ -12,8 +12,8 @@ const LETTER: Record<MatchResult, FormLetter> = { win: 'V', draw: 'R', loss: 'P'
 
 /**
  * The team's form as V / R / P, oldest first so it reads left to right. Only played matches
- * with a result count (CLAUDE.md: přípravky never have one). `recent` is newest first, like
- * `getRecentResults`.
+ * with a result count (CLAUDE.md: přípravky never have one), so matches awaiting their report are
+ * skipped. `recent` is newest first, like `getPastMatches`.
  */
 export function teamForm(
   recent: readonly { status: MatchStatus; result: MatchResult | null }[],
