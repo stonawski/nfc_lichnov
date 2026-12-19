@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowLeft, ArrowRight, CircleAlert } from 'lucide-react'
 import Image from 'next/image'
 import {
   type DragEvent,
@@ -11,9 +12,15 @@ import {
   useState,
 } from 'react'
 
-import { PanelHeading, inputClass, smallButtonClass } from '@/components/admin/form'
+import {
+  PanelHeading,
+  iconOnlyButtonClass,
+  inputClass,
+  linkClass,
+  smallButtonClass,
+} from '@/components/admin/form'
 import { describeUploadError, uploadGalleryPhoto } from '@/components/admin/gallery-upload'
-import { Chip } from '@/components/chip'
+import { Chip } from '@/components/ui/chip'
 import { IMAGE_TYPES } from '@/lib/admin/article-form'
 import {
   CAPTION_MAX,
@@ -78,9 +85,9 @@ function ProgressBar({ value, label }: { value: number; label: string }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 100)}
-      className="h-1 bg-line"
+      className="h-1 overflow-hidden rounded-full bg-sand-200"
     >
-      <div className="h-full bg-club-green" style={{ width: `${value * 100}%` }} />
+      <div className="h-full rounded-full bg-brand-500" style={{ width: `${value * 100}%` }} />
     </div>
   )
 }
@@ -105,8 +112,8 @@ function UploadProgress({
   const busy = running.length + queued > 0
 
   return (
-    <div className="mt-4 border border-line bg-paper-2 p-4">
-      <p aria-live="polite" className="text-small font-bold">
+    <div className="mt-4 rounded-lg border border-sand-200 bg-card p-4">
+      <p aria-live="polite" className="type-small font-bold">
         {busy ? `Nahrávám fotky: ${done} z ${active} hotovo` : `Nahráno ${photoCount(done)}.`}
         {failed.length > 0 && (
           <span className="text-error">
@@ -124,10 +131,10 @@ function UploadProgress({
       {running.length > 0 && (
         <ul className="mt-4 flex flex-col gap-3">
           {running.map((job) => (
-            <li key={job.id} className="text-small">
+            <li key={job.id} className="type-small">
               <div className="flex justify-between gap-3">
                 <span className="min-w-0 truncate">{job.name}</span>
-                <span className="shrink-0 text-ink/70 tabular-nums">
+                <span className="shrink-0 text-ink-500 tabular-nums">
                   {job.progress === 0 ? 'Připravuji…' : percent(job.progress)}
                 </span>
               </div>
@@ -138,12 +145,12 @@ function UploadProgress({
           ))}
         </ul>
       )}
-      {queued > 0 && <p className="mt-3 text-small text-ink/70">Čeká na nahrání: {queued}</p>}
+      {queued > 0 && <p className="mt-3 type-small text-ink-500">Čeká na nahrání: {queued}</p>}
 
       {failed.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-3">
+        <ul className="mt-4 flex flex-col gap-2 border-t border-sand-200 pt-3">
           {failed.map((job) => (
-            <li key={job.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small">
+            <li key={job.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small">
               <span className="min-w-0 flex-1 basis-60">
                 <span className="font-bold">{job.name}</span>
                 <span className="font-medium text-error">: {job.error}</span>
@@ -218,7 +225,8 @@ const PhotoTile = memo(function PhotoTile({
       onDrop={(event) => onDrop(index, event)}
       className={cx(
         'relative flex min-w-0 flex-col gap-2',
-        dropSide && 'before:absolute before:inset-y-0 before:z-10 before:w-1 before:bg-club-green',
+        dropSide &&
+          'before:absolute before:inset-y-0 before:z-10 before:w-1 before:rounded-full before:bg-brand-500',
         dropSide === 'before' && 'before:-left-2',
         dropSide === 'after' && 'before:-right-2',
       )}
@@ -228,7 +236,7 @@ const PhotoTile = memo(function PhotoTile({
         onDragStart={(event) => onDragStart(index, event)}
         onDragEnd={onDragEnd}
         title="Přetažením změníte pořadí"
-        className="relative aspect-[4/3] cursor-grab overflow-hidden bg-forest active:cursor-grabbing"
+        className="relative aspect-[4/3] cursor-grab overflow-hidden rounded-md bg-brand-900 active:cursor-grabbing"
       >
         <Image
           src={photo.url}
@@ -243,16 +251,16 @@ const PhotoTile = memo(function PhotoTile({
 
       {/* Every row fits a 150px tile (two columns on a 360px phone) and wraps beyond that. */}
       <div className="flex items-center gap-1">
-        <span className="mr-auto text-small font-bold tabular-nums">{position}.</span>
+        <span className="mr-auto type-small font-bold tabular-nums">{position}.</span>
         <button
           id={`${photo.id}-drive`}
           type="button"
           onClick={() => onMove(photo.id, index, -1)}
           disabled={index === 0}
           aria-label={`Posunout fotku ${position} o místo dopředu`}
-          className={`${smallButtonClass} w-10 px-0`}
+          className={iconOnlyButtonClass}
         >
-          <span aria-hidden="true">←</span>
+          <ArrowLeft size={16} aria-hidden="true" />
         </button>
         <button
           id={`${photo.id}-dal`}
@@ -260,9 +268,9 @@ const PhotoTile = memo(function PhotoTile({
           onClick={() => onMove(photo.id, index, 1)}
           disabled={index === count - 1}
           aria-label={`Posunout fotku ${position} o místo dozadu`}
-          className={`${smallButtonClass} w-10 px-0`}
+          className={iconOnlyButtonClass}
         >
-          <span aria-hidden="true">→</span>
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -275,33 +283,29 @@ const PhotoTile = memo(function PhotoTile({
         maxLength={CAPTION_MAX}
         placeholder="Popisek"
         onChange={(event) => onCaption(photo.id, event.target.value)}
-        className={`${inputClass} py-1.5`}
+        className={inputClass}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <span className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1">
           {cover === 'chosen' && (
             <>
               <Chip>Titulní</Chip>
-              <button
-                type="button"
-                onClick={() => onCover(null)}
-                className="text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
-              >
+              <button type="button" onClick={() => onCover(null)} className={linkClass}>
                 Zrušit<span className="sr-only"> titulní fotku</span>
               </button>
             </>
           )}
           {cover === 'automatic' && (
             <span title="Dokud nevyberete jinou, je titulní první fotka.">
-              <Chip variant="outline">Titulní</Chip>
+              <Chip variant="status">Titulní</Chip>
             </span>
           )}
           {cover === null && (
             <button
               type="button"
               onClick={() => onCover(photo.url)}
-              className="text-left text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+              className={`${linkClass} text-left`}
             >
               Jako titulní<span className="sr-only"> nastavit fotku {position}</span>
             </button>
@@ -512,11 +516,12 @@ export function GalleryPhotosField({
 
       <div
         className={cx(
-          'mt-4 flex flex-col items-center gap-3 border-2 border-dashed px-5 py-8 text-center motion-safe:transition-colors',
-          draggingFiles ? 'border-club-green bg-paper-2' : 'border-ink/25',
+          'mt-4 flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-5 py-8 text-center sm:rounded-xl',
+          'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+          draggingFiles ? 'border-brand-500 bg-brand-50' : 'border-field-line bg-white',
         )}
       >
-        <p className="font-bold">Přetáhněte sem fotky, nebo je vyberte</p>
+        <p className="type-subtitle text-brand-900">Přetáhněte sem fotky, nebo je vyberte</p>
         <button
           id="fotky"
           type="button"
@@ -526,7 +531,7 @@ export function GalleryPhotosField({
         >
           Vybrat fotky
         </button>
-        <p id="fotky-napoveda" className="max-w-[60ch] text-small text-ink/70">
+        <p id="fotky-napoveda" className="max-w-[60ch] type-small text-ink-500">
           JPG, PNG, WebP nebo AVIF. Před nahráním se zmenší na 2400 px. Přidají se na konec podle
           názvu souboru, nahrávají se po třech.
         </p>
@@ -545,12 +550,13 @@ export function GalleryPhotosField({
       </div>
 
       {error && (
-        <p id="fotky-chyba" className="mt-2 text-small font-medium text-error">
-          {error}
+        <p id="fotky-chyba" className="mt-2 flex items-start gap-1.5 type-small text-error">
+          <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>{error}</span>
         </p>
       )}
       {rejected.length > 0 && (
-        <div role="alert" className="mt-3 text-small">
+        <div role="alert" className="mt-3 type-small">
           {rejected.map((problem) => (
             <p key={problem.key} className="mt-1 font-medium text-error">
               {problem.name && `${problem.name}: `}
@@ -568,11 +574,11 @@ export function GalleryPhotosField({
       )}
 
       <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <p className="text-small font-bold">
+        <p className="type-small font-bold">
           {photos.length > 0 ? photoCount(photos.length) : 'Galerie zatím nemá žádné fotky.'}
         </p>
         {photos.length > 0 && (
-          <p className="max-w-[70ch] text-small text-ink/70">
+          <p className="max-w-[70ch] type-small text-ink-500">
             {photos.length > 1 && 'Pořadí změníte přetažením fotky nebo šipkami. '}
             Titulní fotka je na dlaždici galerie; když žádnou nevyberete, je to první fotka.
           </p>
@@ -582,7 +588,7 @@ export function GalleryPhotosField({
         {announcement}
       </p>
       {lastRemoved && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 border-l-4 border-forest bg-paper-2 px-4 py-2 text-small">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 rounded-lg bg-card px-4 py-1 type-small ring-1 ring-sand-200 ring-inset">
           <span>Fotka {lastRemoved.index + 1} je odebraná. Ze serveru zmizí po uložení.</span>
           <button
             id="vratit-fotku"
@@ -592,7 +598,7 @@ export function GalleryPhotosField({
               setAnnouncement(`Fotka ${lastRemoved.index + 1} je zpátky.`)
               focusLater(`${lastRemoved.photo.id}-odebrat`)
             }}
-            className="font-bold underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+            className={linkClass}
           >
             Vrátit
           </button>

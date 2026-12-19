@@ -1,8 +1,9 @@
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { Notice } from '@/components/admin/form'
 import { GalleryTable } from '@/components/admin/gallery-table'
-import { ButtonLink } from '@/components/button'
+import { ButtonLink } from '@/components/ui/button'
 import { listGalleries } from '@/lib/admin/galleries'
 import { requireEditor } from '@/lib/admin/guard'
 import { GALLERY_LIST_PATH, NEW_GALLERY_PATH } from '@/lib/admin/paths'
@@ -17,8 +18,8 @@ export default async function GalleriesPage({ searchParams }: PageProps<'/admin/
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-display-lg text-forest">Galerie</h1>
-        <ButtonLink href={NEW_GALLERY_PATH} chevron>
+        <h1 className="type-h2 text-brand-900">Galerie</h1>
+        <ButtonLink href={NEW_GALLERY_PATH} iconEnd={ArrowRight}>
           Nová galerie
         </ButtonLink>
       </div>

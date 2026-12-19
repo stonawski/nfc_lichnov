@@ -1,8 +1,9 @@
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { Notice } from '@/components/admin/form'
 import { NewsTable } from '@/components/admin/news-table'
-import { ButtonLink } from '@/components/button'
+import { ButtonLink } from '@/components/ui/button'
 import { requireEditor } from '@/lib/admin/guard'
 import { listArticles } from '@/lib/admin/news'
 import { NEW_ARTICLE_PATH, NEWS_LIST_PATH } from '@/lib/admin/paths'
@@ -17,8 +18,8 @@ export default async function ArticlesPage({ searchParams }: PageProps<'/admin/c
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-display-lg text-forest">Články</h1>
-        <ButtonLink href={NEW_ARTICLE_PATH} chevron>
+        <h1 className="type-h2 text-brand-900">Články</h1>
+        <ButtonLink href={NEW_ARTICLE_PATH} iconEnd={ArrowRight}>
           Nový článek
         </ButtonLink>
       </div>

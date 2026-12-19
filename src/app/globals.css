@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens from DESIGN.md section 2 (Tokeny), names and values verbatim.
- * Tailwind's default palette, shadows and radii are cleared so only brand tokens exist
- * (DESIGN.md: no shadows, no radius over 2 px). `static` emits every token as a CSS variable.
+ * Design tokens from DESIGN.md v2, section 2, names and values verbatim. Tailwind's default
+ * palette, shadows and radii are cleared so only these tokens exist. `static` emits every token
+ * as a CSS variable.
  */
 /* prettier-ignore */
 @theme static {
@@ -14,27 +14,6 @@
   --text-shadow-*: initial;
   --radius-*: initial;
 
-  --color-club-green: #00923F;  /* akcenty, štítky, pruhy, podtržení */
-  --color-green-deep: #006B2E;  /* plná tlačítka, „doma/venku" na papíru */
-  --color-forest:     #0F3B2A;  /* header, patička, karty zápasů, panely */
-  --color-forest-2:   #0B2E1F;  /* vnitřní plochy v lesní, číslice odpočtu */
-  --color-paper:      #FAF8F3;  /* pozadí stránek */
-  --color-paper-2:    #F2EEE4;  /* střídavé sekce */
-  --color-ink:        #1F1A17;  /* text, přechody na fotkách */
-  --color-white:      #FFFFFF;  /* jen text na zelených plochách */
-  --color-line:       rgb(31 26 23 / 0.15);
-
-  --team-muzi: #00923F; --team-dorost: #1F6FB2; --team-starsi-zaci: #C0392B;
-  --team-starsi-pripravka: #E67E22; --team-mladsi-pripravka: #8E44AD; --team-predpripravka: #16A085;
-}
-
-/*
- * Design v2 tokens (DESIGN.md v2, section 2), next to the v1 tokens above until the whole site
- * is restyled; the admin migration then removes v1. New and restyled code uses only these.
- * `white` and the team colours are shared by both versions.
- */
-/* prettier-ignore */
-@theme static {
   /* 2.1 brand */
   --color-brand-50:  #F5FFF8;  /* zvýrazněný řádek Lichnova, světlé štítky, box výkopu */
   --color-brand-500: #00923F;  /* akcentní text od 24 px (19 px tučně), ikony, pruhy, fokus */
@@ -45,6 +24,7 @@
   --color-mint:      #91D3A6;  /* jediný zelený akcent na tmavých plochách */
 
   /* 2.1 světlé plochy */
+  --color-white:     #FFFFFF;  /* bílé karty a sekce, pole formulářů */
   --color-sand-50:   #FAF8F3;  /* pozadí stránky */
   --color-sand-100:  #F3EFE6;  /* střídavé sekce, najetí položek */
   --color-sand-200:  #E2DED4;  /* dekorativní linky, okraje karet */
@@ -60,7 +40,7 @@
   /* 2.1 ovládací prvky */
   --color-field-line: #80908A;  /* okraj polí formuláře, 3.35 na bílé */
 
-  /* 2.2 stavové barvy (v1 used #B3261E for error; both versions now share this one) */
+  /* 2.2 stavové barvy */
   --color-error:        #B91C1C;
   --color-error-bg:     #FEF2F2;
   --color-error-line:   #FECACA;
@@ -92,11 +72,15 @@
 
   /* 6.1 extra breakpoint next to Tailwind's 640 / 768 / 1024 / 1280 */
   --breakpoint-xs: 30rem;
+
+  /* 2.3 barvy týmů */
+  --team-muzi: #00923F; --team-dorost: #1F6FB2; --team-starsi-zaci: #C0392B;
+  --team-starsi-pripravka: #E67E22; --team-mladsi-pripravka: #8E44AD; --team-predpripravka: #16A085;
 }
 
 /*
  * Team colours as utilities (bg-team-muzi, border-team-dorost, ...).
- * DESIGN.md: decorative only (chip stripe, card dot, calendar). Never a surface, never text.
+ * DESIGN.md v2, 2.3: only the 8 px dot next to the team name. Never a surface, never text.
  */
 @theme inline {
   --color-team-muzi: var(--team-muzi);
@@ -110,17 +94,15 @@
   --font-sans: var(--font-figtree);
 }
 
-/* Motion from DESIGN.md section 6 (Pohyb): 150 to 300 ms on this curve (ease-brand). */
+/* Animations (DESIGN.md v2, 8, Pohyb), all on the ease-out curve unless noted. */
 @theme {
-  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
-
   /*
-   * Flip countdown (DESIGN.md section 6, Karta „Následující zápas"): 400 ms per digit. The old
-   * top half falls for 200 ms, then the new bottom half lands. Only rendered under
+   * Flip countdown (DESIGN.md v2, 7, Zápasy na homepage): 400 ms per digit. The old top half
+   * falls for 200 ms, then the new bottom half lands. Only rendered under
    * prefers-reduced-motion: no-preference (components hide the flaps otherwise).
    */
   --animate-flip-top: flip-top 200ms cubic-bezier(0.55, 0, 1, 0.45) both;
-  --animate-flip-bottom: flip-bottom 200ms var(--ease-brand) 200ms both;
+  --animate-flip-bottom: flip-bottom 200ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 
   @keyframes flip-top {
     from {
@@ -210,9 +192,9 @@
 }
 
 /*
- * Design v2 type scale (DESIGN.md v2, section 3). Named `type-*` so they live next to the v1
- * `text-*` styles; nothing is smaller than 12 px. Times, scores, dates and tables use
- * tabular-nums.
+ * Type scale (DESIGN.md v2, section 3), named `type-*` so it never clashes with Tailwind's
+ * `text-*` size and colour utilities; nothing is smaller than 12 px. Times, scores, dates and
+ * tables use tabular-nums.
  */
 @utility type-h1 {
   font-size: clamp(3rem, 7vw, 6.5rem);
@@ -557,94 +539,13 @@
     repeating-linear-gradient(128deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 8px);
 }
 
-/* Type scale from DESIGN.md section 3 (Typografie). Times and scores always use tabular-nums. */
-@utility text-display-xl {
-  font-size: clamp(40px, 5vw, 72px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
-@utility text-display-lg {
-  font-size: clamp(32px, 3.6vw, 48px);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
-
-@utility text-display-md {
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-
-/* Skóre: 28 až 44 px podle komponenty (výsledek 44 px, odpočet 40 px desktop / 28 px mobil). */
-@utility text-score {
-  font-size: clamp(28px, 3vw, 44px);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Číslo (fakta): big fact numbers such as the /klub facts row, display-xl size at weight 900. */
-@utility text-figure {
-  font-size: clamp(40px, 5vw, 72px);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Eyebrow / štítek: tracking +0.06 až +0.10em; štítek (chip) +0.06em. */
-@utility text-eyebrow {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-@utility text-body-lg {
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.5;
-}
-
-/* Body: 400 or 500 (font-medium). */
-@utility text-body {
-  font-size: 18px;
-  letter-spacing: 0;
-  line-height: 1.55;
-
-  @media (width < 768px) {
-    font-size: 17px;
-  }
-}
-
-@utility text-small {
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.4;
-}
-
-@utility text-button {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
 @layer base {
   /* Light only: no dark mode. */
   :root {
     color-scheme: light;
   }
 
-  /* v2 page defaults (DESIGN.md v2, 2.1 and 3). The admin keeps v1 text in its layout for now. */
+  /* Page defaults (DESIGN.md v2, 2.1 and 3), the admin included. */
   html {
     background-color: var(--color-sand-50);
     color: var(--color-ink-900);

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import { ArticleEditor } from '@/components/admin/article-editor'
+import { BackLink } from '@/components/admin/back-link'
 import type { ArticleInput } from '@/lib/admin/article-form'
 import { requireEditor } from '@/lib/admin/guard'
 import { getEditorOptions } from '@/lib/admin/news'
@@ -32,10 +32,8 @@ export default async function NewArticlePage() {
 
   return (
     <>
-      <Link href={NEWS_LIST_PATH} className="text-small font-medium hover:underline">
-        ‹ Články
-      </Link>
-      <div className="mt-4">
+      <BackLink href={NEWS_LIST_PATH}>Články</BackLink>
+      <div className="mt-2">
         <ArticleEditor initial={initial} isNew storedCategory={null} options={options} />
       </div>
     </>

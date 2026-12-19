@@ -13,8 +13,8 @@ export default async function ForgotPasswordPage({
 
   return (
     <>
-      <h1 className="text-display-lg text-forest">Zapomenuté heslo</h1>
-      <p className="mt-3 text-small text-ink/80">
+      <h1 className="type-h3 text-brand-900">Zapomenuté heslo</h1>
+      <p className="mt-2 type-small text-ink-500">
         Zadejte e-mail, kterým se přihlašujete. Pošleme na něj odkaz pro nastavení nového hesla.
       </p>
       {expired && (

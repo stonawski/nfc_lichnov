@@ -1,85 +1,80 @@
-import type { ReactNode } from 'react'
+import { Check, ChevronDown, CircleAlert } from 'lucide-react'
+import type { ReactNode, SelectHTMLAttributes } from 'react'
 
+import { buttonClass } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { cx } from '@/lib/cx'
 
 /**
- * Admin form parts. DESIGN.md section 6 (Formuláře): fields on paper, 1px line, 2px club green
- * focus, errors in --color-error, labels in eyebrow style. 16px text so phones do not zoom.
+ * Admin form parts on top of the public v2 fields (DESIGN.md v2, 7, Formuláře a pole: „Admin
+ * používá stejná pole"). `Field` and `describedBy` come straight from `ui/field`; required fields
+ * carry no mark, optional ones say „(nepovinné)".
  */
-export const inputClass = cx(
-  'block w-full border border-line bg-paper px-3 py-2.5 text-[16px] leading-snug text-ink',
-  'placeholder:text-ink/50 focus-visible:outline-2 focus-visible:outline-offset-[-1px]',
-  'focus-visible:outline-club-green aria-invalid:border-error',
-  'disabled:cursor-not-allowed disabled:bg-paper-2 disabled:text-ink/60',
-)
+export { Field, describedBy } from '@/components/ui/field'
 
-/** Small secondary buttons inside the forms (reorder, remove, upload). */
-export const smallButtonClass = cx(
-  'inline-flex min-h-10 items-center justify-center gap-1.5 border border-ink/40 px-3 text-[15px]',
-  'font-bold text-ink hover:border-ink hover:bg-paper-2 disabled:cursor-not-allowed disabled:opacity-50',
-)
+/** The v2 field: 48 px, white, radius md, field-line border, 16 px text. */
+export const inputClass = fieldClass
 
-/** Destructive action: error red outline, filled on hover. */
-export const dangerButtonClass = cx(
-  'inline-flex items-center justify-center border-2 border-error px-5 py-3 text-button text-error',
-  'hover:bg-error hover:text-white disabled:cursor-not-allowed disabled:opacity-50',
-)
-
-/** Ids for a field's hint and error, for `aria-describedby`. */
-export function describedBy(id: string, { hint, error }: { hint?: boolean; error?: boolean }) {
-  return cx(hint && `${id}-napoveda`, error && `${id}-chyba`) || undefined
-}
-
-type FieldProps = {
-  id: string
-  label: string
-  required?: boolean
-  /** Right of the label, such as a character counter. */
-  aside?: ReactNode
-  hint?: ReactNode
-  error?: string
-  children: ReactNode
-  className?: string
-}
-
-export function Field({
-  id,
-  label,
-  required,
-  aside,
-  hint,
-  error,
-  children,
+/**
+ * A select in the v2 field look: no native arrow, ChevronDown in ink-500 on the right (the same
+ * control as `SelectField`, for selects the editors wire up themselves).
+ */
+export function SelectControl({
   className,
-}: FieldProps) {
+  children,
+  ...select
+}: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <div className={className}>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-eyebrow text-ink/80">
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-error">
-              {' '}
-              *
-            </span>
-          )}
-        </label>
-        {aside}
-      </div>
-      <div className="mt-2">{children}</div>
-      {hint && (
-        <p id={`${id}-napoveda`} className="mt-1.5 text-small text-ink/70">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-chyba`} className="mt-1.5 text-small font-medium text-error">
-          {error}
-        </p>
-      )}
+    <div className="relative">
+      <select className={cx(fieldClass, 'appearance-none pr-12', className)} {...select}>
+        {children}
+      </select>
+      <ChevronDown
+        size={20}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-500"
+      />
     </div>
   )
 }
+
+/** The title field of an editor: the same field with 20 px / 700 text. */
+export const titleInputClass = cx(fieldClass, 'text-[20px]! font-bold!')
+
+/** The save bar that sticks to the bottom of an editor: card with a sand-200 line on top. */
+export const saveBarClass =
+  'sticky bottom-0 z-10 -mx-5 mt-10 border-t border-sand-200 bg-card px-5 py-3 md:-mx-8 md:px-8'
+
+/** Colour of the save status next to „Uložit". */
+export const statusToneClass: Record<'error' | 'success' | 'muted', string> = {
+  error: 'font-medium text-error',
+  success: 'font-bold text-brand-600',
+  muted: 'text-ink-500',
+}
+
+/** Secondary actions inside the forms (upload, remove, retry): the light sm button. */
+export const smallButtonClass = buttonClass('light', 'sm')
+
+/** A light sm button that holds only an icon (move up, down, left, right): 44 × 44 px. */
+export const iconOnlyButtonClass = buttonClass('light', 'sm', 'w-11 px-0!')
+
+/** Destructive action: error red ring on white, filled on hover. */
+export const dangerButtonClass = cx(
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-6 type-button text-error',
+  'ring-1 ring-error ring-inset hover:bg-error hover:text-white',
+  'motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out',
+  'disabled:cursor-not-allowed disabled:bg-sand-100 disabled:text-ink-500 disabled:ring-0',
+)
+
+/** Text actions in the admin (Náhled, Podle názvu, Vrátit): the v2 link look, 44 px high. */
+export const linkClass = cx(
+  'inline-flex min-h-11 items-center rounded-sm type-small font-bold text-brand-600',
+  'underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-900',
+)
+
+/** A link inside a Notice: keeps the notice's colour, 2 px brand-500 underline. */
+export const noticeLinkClass =
+  'font-bold underline decoration-brand-500 decoration-2 underline-offset-4 hover:text-brand-900'
 
 type NoticeProps = {
   tone: 'success' | 'error' | 'info'
@@ -87,28 +82,34 @@ type NoticeProps = {
   className?: string
 }
 
-/** A message above or in a form: a 4px bar on the left in green or error red. */
+const noticeTones: Record<NoticeProps['tone'], string> = {
+  success: 'bg-brand-50 text-brand-700 ring-brand-900/10',
+  error: 'bg-error-bg text-error ring-error-line',
+  info: 'bg-card text-ink-900 ring-sand-200',
+}
+
+/** A message above or in a form: success in light green, errors in the v2 error colours. */
 export function Notice({ tone, children, className }: NoticeProps) {
+  const Icon = tone === 'success' ? Check : tone === 'error' ? CircleAlert : null
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx(
-        'border-l-4 bg-paper-2 px-4 py-3 text-small',
-        tone === 'success' && 'border-club-green',
-        tone === 'error' && 'border-error text-error',
-        tone === 'info' && 'border-forest',
+        'flex items-start gap-3 rounded-lg px-4 py-3 type-small ring-1 ring-inset',
+        noticeTones[tone],
         className,
       )}
     >
-      {children}
+      {Icon && <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />}
+      <div className="min-w-0">{children}</div>
     </div>
   )
 }
 
-/** Section heading inside the editor's columns. */
+/** Section heading inside the editor's columns: an eyebrow over a sand-200 line. */
 export function PanelHeading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="border-b border-line pb-2 text-eyebrow text-forest">
+    <h2 id={id} className="border-b border-sand-200 pb-3 type-eyebrow text-brand-600">
       {children}
     </h2>
   )

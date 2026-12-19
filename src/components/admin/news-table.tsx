@@ -3,8 +3,10 @@
 import Link from 'next/link'
 import { useDeferredValue, useState } from 'react'
 
-import { inputClass } from '@/components/admin/form'
-import { Chip } from '@/components/chip'
+import { linkClass } from '@/components/admin/form'
+import { Chip } from '@/components/ui/chip'
+import { EmptyState } from '@/components/ui/data-state'
+import { SearchField } from '@/components/ui/field'
 import { newsCategoryLabel } from '@/config/news'
 import { type AdminArticleSummary, filterByTitle } from '@/lib/admin/news-list'
 import { articleEditPath, articlePreviewPath } from '@/lib/admin/paths'
@@ -15,11 +17,21 @@ import { type PluralForms, plural } from '@/lib/plural'
 const ARTICLES: PluralForms = ['článek', 'články', 'článků']
 
 export function StatusChip({ published }: { published: boolean }) {
-  return published ? <Chip>Publikováno</Chip> : <Chip variant="outline">Koncept</Chip>
+  return published ? <Chip>Publikováno</Chip> : <Chip variant="status">Koncept</Chip>
 }
 
-const actionClass =
-  'font-bold underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current'
+/**
+ * The admin list frame: white, sand-200 line, radius xl (lg below 640 px), rows split by
+ * sand-200 lines. Shared by the article and gallery lists.
+ */
+export const adminTableFrameClass =
+  'mt-6 rounded-lg border border-sand-200 bg-white px-4 sm:rounded-xl md:px-6'
+export const adminTableClass = 'w-full border-collapse text-left type-small'
+export const adminTheadRowClass = 'border-b border-sand-200 type-eyebrow text-ink-500'
+export const adminRowClass =
+  'grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-b border-sand-200 py-4 last:border-b-0 md:table-row md:py-0'
+export const adminTitleLinkClass =
+  'type-body font-bold text-brand-900 hover:text-brand-600 hover:underline'
 
 /** All posts, newest first, with a title search (diacritics optional). */
 export function NewsTable({ articles }: { articles: AdminArticleSummary[] }) {
@@ -30,20 +42,15 @@ export function NewsTable({ articles }: { articles: AdminArticleSummary[] }) {
   return (
     <>
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="w-full max-w-[360px]">
-          <label htmlFor="hledat" className="text-eyebrow text-ink/80">
-            Hledat podle názvu
-          </label>
-          <input
-            id="hledat"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            autoComplete="off"
-            className={`${inputClass} mt-2`}
-          />
-        </div>
-        <p role="status" className="text-small text-ink/70">
+        <SearchField
+          id="hledat"
+          label="Hledat podle názvu"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          autoComplete="off"
+          className="w-full max-w-[360px]"
+        />
+        <p role="status" className="type-small text-ink-500">
           {query
             ? `${plural(rows.length, ARTICLES)} z ${articles.length}`
             : plural(articles.length, ARTICLES)}
@@ -51,89 +58,88 @@ export function NewsTable({ articles }: { articles: AdminArticleSummary[] }) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-8 border-t border-line pt-6">
+        <EmptyState
+          title={articles.length === 0 ? 'Zatím tu nejsou žádné články.' : 'Nic nenalezeno.'}
+          className="mt-6"
+        >
           {articles.length === 0
-            ? 'Zatím tu nejsou žádné články.'
-            : 'Názvu neodpovídá žádný článek.'}
-        </p>
+            ? 'První článek přidáte tlačítkem „Nový článek“.'
+            : 'Názvu neodpovídá žádný článek. Zkuste kratší nebo jiné slovo.'}
+        </EmptyState>
       ) : (
-        <table className="mt-6 w-full border-collapse text-left text-small">
-          <thead className="max-md:sr-only">
-            <tr className="border-b-2 border-forest text-eyebrow text-ink/80">
-              <th scope="col" className="py-3 pr-4">
-                Název
-              </th>
-              <th scope="col" className="py-3 pr-4">
-                Kategorie
-              </th>
-              <th scope="col" className="py-3 pr-4">
-                Stav
-              </th>
-              <th scope="col" className="py-3 pr-4">
-                Publikováno
-              </th>
-              <th scope="col" className="py-3">
-                <span className="sr-only">Akce</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((article) => (
-              <tr
-                key={article.id}
-                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-b border-line py-3 md:table-row md:py-0"
-              >
-                <td className="col-span-2 md:py-3 md:pr-4">
-                  <Link
-                    href={articleEditPath(article.id)}
-                    className="text-[17px] font-bold text-forest hover:underline"
-                  >
-                    {article.title}
-                  </Link>
-                  {article.featured && (
-                    <span className="ml-2 text-[12px] font-bold tracking-[0.06em] text-green-deep uppercase">
-                      Zvýrazněný
-                    </span>
-                  )}
-                  <span className="mt-1 block text-ink/70 md:hidden">
-                    {newsCategoryLabel(article.category)}
-                    {article.publishedAt && ` · ${formatDate(new Date(article.publishedAt))}`}
-                  </span>
-                </td>
-                <td className="hidden py-3 pr-4 md:table-cell">
-                  {newsCategoryLabel(article.category)}
-                </td>
-                <td className="md:py-3 md:pr-4">
-                  <StatusChip published={article.published} />
-                </td>
-                <td className="hidden py-3 pr-4 whitespace-nowrap tabular-nums md:table-cell">
-                  {article.publishedAt ? formatDate(new Date(article.publishedAt)) : '–'}
-                </td>
-                <td className="self-center md:py-3">
-                  <span className="flex justify-end gap-4 whitespace-nowrap">
-                    <Link href={articleEditPath(article.id)} className={actionClass}>
-                      Upravit
-                    </Link>
-                    <a
-                      href={
-                        article.published ? articleHref(article) : articlePreviewPath(article.id)
-                      }
-                      target="_blank"
-                      rel="noopener"
-                      className={actionClass}
-                    >
-                      Zobrazit
-                      <span className="sr-only">
-                        {article.published ? ' na webu' : ' náhled konceptu'} (otevře se v novém
-                        okně)
-                      </span>
-                    </a>
-                  </span>
-                </td>
+        <div className={adminTableFrameClass}>
+          <table className={adminTableClass}>
+            <thead className="max-md:sr-only">
+              <tr className={adminTheadRowClass}>
+                <th scope="col" className="py-4 pr-4">
+                  Název
+                </th>
+                <th scope="col" className="py-4 pr-4">
+                  Kategorie
+                </th>
+                <th scope="col" className="py-4 pr-4">
+                  Stav
+                </th>
+                <th scope="col" className="py-4 pr-4">
+                  Publikováno
+                </th>
+                <th scope="col" className="py-4">
+                  <span className="sr-only">Akce</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((article) => (
+                <tr key={article.id} className={adminRowClass}>
+                  <td className="col-span-2 md:py-3 md:pr-4">
+                    <Link href={articleEditPath(article.id)} className={adminTitleLinkClass}>
+                      {article.title}
+                    </Link>
+                    {article.featured && (
+                      <span className="ml-2 type-eyebrow whitespace-nowrap text-brand-600">
+                        Zvýrazněný
+                      </span>
+                    )}
+                    <span className="mt-1 block text-ink-500 md:hidden">
+                      {newsCategoryLabel(article.category)}
+                      {article.publishedAt && ` · ${formatDate(new Date(article.publishedAt))}`}
+                    </span>
+                  </td>
+                  <td className="hidden py-3 pr-4 md:table-cell">
+                    {newsCategoryLabel(article.category)}
+                  </td>
+                  <td className="self-center md:py-3 md:pr-4">
+                    <StatusChip published={article.published} />
+                  </td>
+                  <td className="hidden py-3 pr-4 whitespace-nowrap tabular-nums md:table-cell">
+                    {article.publishedAt ? formatDate(new Date(article.publishedAt)) : '–'}
+                  </td>
+                  <td className="self-center md:py-3">
+                    <span className="flex justify-end gap-4 whitespace-nowrap">
+                      <Link href={articleEditPath(article.id)} className={linkClass}>
+                        Upravit
+                      </Link>
+                      <a
+                        href={
+                          article.published ? articleHref(article) : articlePreviewPath(article.id)
+                        }
+                        target="_blank"
+                        rel="noopener"
+                        className={linkClass}
+                      >
+                        Zobrazit
+                        <span className="sr-only">
+                          {article.published ? ' na webu' : ' náhled konceptu'} (otevře se v novém
+                          okně)
+                        </span>
+                      </a>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )

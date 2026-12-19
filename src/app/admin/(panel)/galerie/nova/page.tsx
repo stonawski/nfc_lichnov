@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
+import { BackLink } from '@/components/admin/back-link'
 import { GalleryEditor } from '@/components/admin/gallery-editor'
 import type { GalleryInput } from '@/lib/admin/gallery-form'
 import { requireEditor } from '@/lib/admin/guard'
@@ -28,10 +28,8 @@ export default async function NewGalleryPage() {
 
   return (
     <>
-      <Link href={GALLERY_LIST_PATH} className="text-small font-medium hover:underline">
-        ‹ Galerie
-      </Link>
-      <div className="mt-4">
+      <BackLink href={GALLERY_LIST_PATH}>Galerie</BackLink>
+      <div className="mt-2">
         <GalleryEditor initial={initial} isNew teams={teams} />
       </div>
     </>

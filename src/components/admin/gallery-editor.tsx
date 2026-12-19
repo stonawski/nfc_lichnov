@@ -11,11 +11,23 @@ import {
   saveGallery,
 } from '@/app/admin/(panel)/galerie/actions'
 import { DeleteSection } from '@/components/admin/delete-section'
-import { Field, Notice, PanelHeading, describedBy, inputClass } from '@/components/admin/form'
+import {
+  Field,
+  Notice,
+  PanelHeading,
+  SelectControl,
+  describedBy,
+  inputClass,
+  linkClass,
+  saveBarClass,
+  statusToneClass,
+  titleInputClass,
+} from '@/components/admin/form'
 import { GalleryPhotosField, type RemovedPhoto } from '@/components/admin/gallery-photos-field'
 import { GalleryStatusChip } from '@/components/admin/gallery-table'
 import { useUnsavedChanges } from '@/components/admin/use-unsaved-changes'
-import { Button } from '@/components/button'
+import { Button } from '@/components/ui/button'
+import { CheckboxField } from '@/components/ui/field'
 import { SLUG_MAX, SLUG_PATTERN, slugify } from '@/lib/admin/article-form'
 import {
   GALLERY_DESCRIPTION_MAX,
@@ -67,9 +79,6 @@ function withoutErrors(errors: GalleryFieldErrors, fields: string[]): GalleryFie
 }
 
 const sameGallery = (a: GalleryInput, b: GalleryInput) => JSON.stringify(a) === JSON.stringify(b)
-
-const linkClass =
-  'font-bold underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current'
 
 /**
  * The gallery form: everything is local state until „Uložit“ sends it to the `saveGallery`
@@ -277,9 +286,9 @@ export function GalleryEditor({
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <GalleryStatusChip published={saved.published && exists} />
-        {!exists && <span className="text-small text-ink/70">Zatím neuloženo</span>}
+        {!exists && <span className="type-small text-ink-500">Zatím neuloženo</span>}
       </div>
-      <h1 className="mt-3 text-display-lg text-balance text-forest">
+      <h1 className="mt-3 type-h2 text-balance text-brand-900">
         {exists ? saved.title || 'Bez názvu' : 'Nová galerie'}
       </h1>
       {coverDropped && (
@@ -299,7 +308,7 @@ export function GalleryEditor({
       >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
           <div className="flex min-w-0 flex-col gap-6">
-            <Field id="nazev" label="Název" required error={errors.title}>
+            <Field id="nazev" label="Název" error={errors.title}>
               <input
                 id="nazev"
                 value={values.title}
@@ -310,14 +319,13 @@ export function GalleryEditor({
                 }}
                 aria-invalid={errors.title ? true : undefined}
                 aria-describedby={describedBy('nazev', { error: Boolean(errors.title) })}
-                className={`${inputClass} text-[20px] font-bold`}
+                className={titleInputClass}
               />
             </Field>
 
             <Field
               id="adresa"
               label="Adresa galerie"
-              required
               hint={slugHint}
               error={errors.slug}
               aside={
@@ -327,7 +335,7 @@ export function GalleryEditor({
                     setSlugTouched(false)
                     update({ slug: slugify(values.title) })
                   }}
-                  className="text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current"
+                  className={linkClass}
                 >
                   Podle názvu
                 </button>
@@ -355,12 +363,13 @@ export function GalleryEditor({
             <Field
               id="popis"
               label="Popis"
+              optional
               hint="Krátký text pod názvem galerie."
               error={errors.description}
               aside={
                 <span
-                  className={`text-small tabular-nums ${
-                    descriptionLength > GALLERY_DESCRIPTION_MAX ? 'text-error' : 'text-ink/70'
+                  className={`type-meta tabular-nums ${
+                    descriptionLength > GALLERY_DESCRIPTION_MAX ? 'text-error' : 'text-ink-500'
                   }`}
                 >
                   {descriptionLength} / {GALLERY_DESCRIPTION_MAX}
@@ -386,21 +395,13 @@ export function GalleryEditor({
           <aside className="flex flex-col gap-10">
             <section aria-labelledby="publikace-nadpis" className="flex flex-col gap-5">
               <PanelHeading id="publikace-nadpis">Publikace</PanelHeading>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  id="publikovano"
-                  type="checkbox"
-                  checked={values.published}
-                  onChange={(event) => update({ published: event.target.checked })}
-                  className="mt-0.5 size-5 shrink-0 accent-green-deep"
-                />
-                <span>
-                  <span className="block font-bold">Publikováno</span>
-                  <span className="block text-small text-ink/70">
-                    Vypnuté = skrytá galerie, vidí ji jen správci.
-                  </span>
-                </span>
-              </label>
+              <CheckboxField
+                id="publikovano"
+                label={<span className="font-bold">Publikováno</span>}
+                hint="Vypnuté = skrytá galerie, vidí ji jen správci."
+                checked={values.published}
+                onChange={(event) => update({ published: event.target.checked })}
+              />
             </section>
 
             <section aria-labelledby="zarazeni-nadpis" className="flex flex-col gap-5">
@@ -408,6 +409,7 @@ export function GalleryEditor({
               <Field
                 id="datum-akce"
                 label="Datum akce"
+                optional
                 hint="Den zápasu nebo akce. Podle něj se galerie řadí."
                 error={errors.eventDate}
               >
@@ -425,11 +427,10 @@ export function GalleryEditor({
                 />
               </Field>
               <Field id="tym" label="Tým" error={errors.teamId}>
-                <select
+                <SelectControl
                   id="tym"
                   value={values.teamId}
                   onChange={(event) => update({ teamId: event.target.value })}
-                  className={inputClass}
                 >
                   <option value="">Celý klub</option>
                   {teams.map((team) => (
@@ -438,7 +439,7 @@ export function GalleryEditor({
                       {team.active ? '' : ' (neaktivní)'}
                     </option>
                   ))}
-                </select>
+                </SelectControl>
               </Field>
             </section>
           </aside>
@@ -461,32 +462,18 @@ export function GalleryEditor({
           />
         </div>
 
-        <div className="sticky bottom-0 z-10 -mx-5 mt-10 border-t border-line bg-paper px-5 py-3 md:-mx-8 md:px-8">
+        <div className={saveBarClass}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Button
-              type="submit"
-              disabled={saving || uploading}
-              className="disabled:cursor-wait disabled:opacity-60"
-            >
+            <Button type="submit" disabled={saving || uploading} className="disabled:cursor-wait">
               {saving ? 'Ukládám…' : 'Uložit'}
             </Button>
-            <p role="status" aria-live="polite" className="min-w-0 flex-1 text-small">
+            <p role="status" aria-live="polite" className="min-w-0 flex-1 type-small">
               {statusText && (
-                <span
-                  className={
-                    statusText.tone === 'error'
-                      ? 'font-medium text-error'
-                      : statusText.tone === 'success'
-                        ? 'font-bold text-green-deep'
-                        : 'text-ink/70'
-                  }
-                >
-                  {statusText.text}
-                </span>
+                <span className={statusToneClass[statusText.tone]}>{statusText.text}</span>
               )}
             </p>
             {exists && (
-              <span className="flex flex-wrap gap-x-5 gap-y-1 text-small">
+              <span className="flex flex-wrap gap-x-5">
                 <a
                   href={galleryPreviewPath(values.id)}
                   target="_blank"

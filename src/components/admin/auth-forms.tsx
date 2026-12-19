@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 
-import { Field, Notice, inputClass } from '@/components/admin/form'
-import { Button } from '@/components/button'
+import { Field, Notice, inputClass, linkClass } from '@/components/admin/form'
+import { Button } from '@/components/ui/button'
 import {
   type NewPasswordState,
   type ResetState,
@@ -16,10 +16,7 @@ import {
 import { PASSWORD_MIN_LENGTH } from '@/lib/admin/auth-errors'
 import { FORGOT_PASSWORD_PATH, LOGIN_PATH, RETURN_PARAM } from '@/lib/admin/paths'
 
-const linkClass =
-  'text-small font-medium underline decoration-club-green decoration-2 underline-offset-4 hover:decoration-current'
-
-const submitClass = 'w-full disabled:cursor-wait disabled:opacity-60'
+const submitClass = 'w-full disabled:cursor-wait'
 
 export function LoginForm({ returnTo }: { returnTo: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {
@@ -75,12 +72,12 @@ export function ForgotPasswordForm() {
   if (state.sent) {
     return (
       <div role="status" className="mt-8">
-        <p className="text-display-md text-forest">E-mail je na cestě.</p>
+        <p className="type-subtitle text-brand-900">E-mail je na cestě.</p>
         <p className="mt-3">
           Pokud k adrese {state.email} patří účet, přijde na ni odkaz pro nastavení nového hesla.
           Otevřete ho ve stejném prohlížeči. Odkaz má omezenou platnost.
         </p>
-        <Link href={LOGIN_PATH} className={`${linkClass} mt-6 inline-block`}>
+        <Link href={LOGIN_PATH} className={`${linkClass} mt-4`}>
           Zpět na přihlášení
         </Link>
       </div>

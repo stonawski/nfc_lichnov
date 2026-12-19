@@ -1,9 +1,16 @@
 'use client'
 
+import { ArrowDown, ArrowUp, CircleAlert } from 'lucide-react'
 import Image from 'next/image'
 import { useRef, useState } from 'react'
 
-import { Field, PanelHeading, inputClass, smallButtonClass } from '@/components/admin/form'
+import {
+  Field,
+  PanelHeading,
+  iconOnlyButtonClass,
+  inputClass,
+  smallButtonClass,
+} from '@/components/admin/form'
 import { UploadError, acceptFor, uploadArticleFile } from '@/components/admin/upload'
 import {
   type ArticleMedia,
@@ -123,19 +130,21 @@ export function MediaField({
   return (
     <section aria-labelledby="media-nadpis">
       <PanelHeading id="media-nadpis">Fotky a videa</PanelHeading>
-      <p className="mt-3 text-small text-ink/70">
+      <p className="mt-3 type-small text-ink-500">
         Zobrazí se pod textem článku v tomto pořadí: fotky v mřížce, videa pod nimi.
       </p>
 
       {items.length > 0 ? (
-        <ol className="mt-4 border-t border-line">
+        <ol className="mt-4 border-t border-sand-200">
           {items.map((item, index) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-3"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-sand-200 py-3"
             >
-              <span className="w-6 shrink-0 text-small text-ink/70 tabular-nums">{index + 1}.</span>
-              <div className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden bg-forest">
+              <span className="w-6 shrink-0 type-small text-ink-500 tabular-nums">
+                {index + 1}.
+              </span>
+              <div className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-brand-900">
                 {item.type === 'image' ? (
                   <Image
                     src={item.url}
@@ -146,10 +155,10 @@ export function MediaField({
                     className="object-cover"
                   />
                 ) : (
-                  <span className="text-eyebrow text-paper">Video</span>
+                  <span className="type-eyebrow text-white">Video</span>
                 )}
               </div>
-              <span className="min-w-0 flex-1 basis-40 truncate text-small" title={item.url}>
+              <span className="min-w-0 flex-1 basis-40 truncate type-small" title={item.url}>
                 {item.type === 'image' ? fileLabel(item.url) : videoLabel(item.url)}
               </span>
               <span className="ml-auto flex shrink-0 gap-1">
@@ -158,18 +167,18 @@ export function MediaField({
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
                   aria-label={`Posunout položku ${index + 1} výš`}
-                  className={`${smallButtonClass} w-10 px-0`}
+                  className={iconOnlyButtonClass}
                 >
-                  <span aria-hidden="true">↑</span>
+                  <ArrowUp size={16} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => move(index, 1)}
                   disabled={index === items.length - 1}
                   aria-label={`Posunout položku ${index + 1} níž`}
-                  className={`${smallButtonClass} w-10 px-0`}
+                  className={iconOnlyButtonClass}
                 >
-                  <span aria-hidden="true">↓</span>
+                  <ArrowDown size={16} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -184,7 +193,7 @@ export function MediaField({
           ))}
         </ol>
       ) : (
-        <p className="mt-4 border-y border-line py-3 text-small text-ink/70">
+        <p className="mt-4 border-y border-sand-200 py-3 type-small text-ink-500">
           Článek zatím nemá žádné fotky ani videa.
         </p>
       )}
@@ -213,8 +222,8 @@ export function MediaField({
             if (files.length > 0) void upload(files)
           }}
         />
-        <div aria-live="polite" className="text-small">
-          {uploading && <p className="mt-2 text-ink/70">Nahrávám {uploading}…</p>}
+        <div aria-live="polite" className="type-small">
+          {uploading && <p className="mt-2 text-ink-500">Nahrávám {uploading}…</p>}
           {problems.map((problem) => (
             <p key={problem.key} className="mt-2 font-medium text-error">
               {problem.name && `${problem.name}: `}
@@ -223,8 +232,9 @@ export function MediaField({
           ))}
         </div>
         {error && (
-          <p id="media-chyba" className="mt-2 text-small font-medium text-error">
-            {error}
+          <p id="media-chyba" className="mt-2 flex items-start gap-1.5 type-small text-error">
+            <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <span>{error}</span>
           </p>
         )}
       </div>
@@ -232,6 +242,7 @@ export function MediaField({
       <Field
         id="video-odkaz"
         label="Odkaz na video"
+        optional
         hint="YouTube, Vimeo nebo soubor MP4 či WebM."
         error={videoError ?? undefined}
         className="mt-6"
