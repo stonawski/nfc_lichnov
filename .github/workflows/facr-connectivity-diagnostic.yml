@@ -1,0 +1,45 @@
+name: "FAČR HTTPS connectivity diagnostic (one-off)"
+
+on:
+  push:
+    branches:
+      - chatgpt/facr-github-connectivity-test
+    paths:
+      - .github/workflows/facr-connectivity-diagnostic.yml
+
+permissions: {}
+
+jobs:
+  connectivity:
+    name: "No-token HTTPS connectivity"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: "Test public HTTPS connectivity without credentials"
+        shell: bash
+        run: |
+          set -u
+
+          probe() {
+            local label="$1"
+            local target="$2"
+            shift 2
+            local rc=0
+
+            echo "::group::${label}"
+            echo "Target: ${target}"
+            curl --silent --show-error --output /dev/null --retry 0 \
+              --connect-timeout 8 --max-time 12 \
+              --write-out 'HTTP=%{http_code} DNS=%{time_namelookup}s TCP=%{time_connect}s TLS=%{time_appconnect}s TOTAL=%{time_total}s REMOTE_IP=%{remote_ip}\n' \
+              "$@" "${target}" || rc=$?
+            echo "CURL_EXIT=${rc}"
+            echo "::endgroup::"
+          }
+
+          echo "No credentials or cookies; HTTP 401/403 counts as reachable."
+          probe "Control: example.com" "https://example.com/"
+          probe "Control: supabase.com" "https://supabase.com/"
+          probe "FAČR: root over IPv4" "https://is.mobil-api.fotbal.cz/v1/" --ipv4
+          probe "FAČR: matches over IPv4" "https://is.mobil-api.fotbal.cz/v1/matches?competition_id=72171&page=1" --ipv4
+          probe "FAČR: root over IPv6" "https://is.mobil-api.fotbal.cz/v1/" --ipv6
+          echo "Diagnostics completed. Check individual CURL_EXIT and HTTP codes."
